@@ -353,6 +353,13 @@ exports.updateDetails = async (req, res) => {
       { $set: { docName: doc.name, category: doc.category, docType: doc.type } }
     );
     invalidateUserCache(req.user.id);
+    if (name || category || type) {
+      await getVectorStoreProvider().setDocumentFlags(doc._id, req.user.id, {
+        docName: doc.name,
+        category: doc.category,
+        docType: doc.type,
+      });
+    }
 
     // Re-sync verified facts under user_edit source so manual edits take precedence
     await FactsService.syncDocumentFacts(doc, null, 'user_edit');
@@ -396,12 +403,18 @@ exports.updateFlag = async (req, res) => {
 
     await doc.save();
 
-    // Propagate hidden/deleted status to standalone Chunk collection for vector pre-filtering
-    await Chunk.updateMany(
-      { docId: doc._id },
-      { $set: { hidden: doc.hidden, deleted: doc.deleted } }
-    );
-    invalidateUserCache(req.user.id);
+    // Propagate hidden/deleted status to standalone Chunk collection & vector store for pre-filtering
+    if (hidden !== undefined || deleted !== undefined) {
+      await Chunk.updateMany(
+        { docId: doc._id },
+        { $set: { hidden: doc.hidden, deleted: doc.deleted } }
+      );
+      invalidateUserCache(req.user.id);
+      await getVectorStoreProvider().setDocumentFlags(doc._id, req.user.id, {
+        hidden: doc.hidden,
+        deleted: doc.deleted,
+      });
+    }
 
     return res.status(200).json({
       success: true,

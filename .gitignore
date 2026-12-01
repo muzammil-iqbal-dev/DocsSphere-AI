@@ -43,3 +43,7 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# User uploaded documents & vector database storage
+backend/uploads/
+qdrant_storage/

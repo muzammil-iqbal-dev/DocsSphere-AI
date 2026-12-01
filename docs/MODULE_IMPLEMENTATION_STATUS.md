@@ -98,10 +98,12 @@ Purpose: UC08 Prepare Document for Smart Search, UC12 Search Documents in Everyd
 | Multilingual embedding provider (Gemini / Local feature hash with bilingual bridge) | `backend/src/providers/embeddingProvider.js` | Yes |
 | LLM provider (Gemini 2.0 Flash with JSON schema / Local fallback) | `backend/src/providers/llmProvider.js` | Yes |
 | Atlas vector store provider with pre-filtering & in-memory cosine fallback | `backend/src/providers/vectorStoreProvider.js` | Yes |
+| Qdrant vector store provider (`@qdrant/js-client-rest`) with UUID point IDs, payload indexes, and cached automatic Atlas fallback | `backend/src/providers/qdrantVectorStore.js`, `backend/src/providers/vectorStoreProvider.js` | Yes |
+| Qdrant migration CLI script (batches of 200) & Docker Compose service | `backend/scripts/migrateToQdrant.js`, `docker-compose.yml` | Yes |
 | Hybrid search service (Dense Vector + BM25 with Reciprocal Rank Fusion k=60 & confidence gate) | `backend/src/services/hybridSearchService.js` | Yes |
 | Deterministic post-generation verification service (verbatim quote, date/number normalization) | `backend/src/services/verificationService.js` | Yes |
 | Grounded RAG coordinator & scope boundary guard | `backend/src/services/ragService.js` | Yes |
-| Search & Assistant controller & routes (`/api/search`) | `backend/src/controllers/searchController.js`, `backend/src/routes/searchRoutes.js` | Yes |
+| Search & Assistant controller & routes (`/api/search`, `/api/health` Qdrant probe) | `backend/src/controllers/searchController.js`, `backend/src/routes/searchRoutes.js`, `backend/src/server.js` | Yes |
 | Automatic chunking, embedding, fact extraction & auxiliary tasks in document lifecycle | `backend/src/controllers/documentController.js` | Yes |
 | RAG evaluation harness CLI tool & golden dataset placeholder | `backend/scripts/evaluateRag.js`, `backend/test/fixtures/golden_evaluation_placeholder.json` | Yes |
 | Flutter document service search & ask client | `lib/services/document_service.dart` (`searchDocuments`, `askAssistant`) | Yes |
@@ -113,10 +115,10 @@ Purpose: UC08 Prepare Document for Smart Search, UC12 Search Documents in Everyd
 
 Completed:
 - UC08: Documents are parsed into page-aware structural chunks (450 chars, 60 overlap), normalized with NFKC and Western/Urdu numeral canonicalization, embedded into 768-D vectors, and saved into a dedicated `Chunk` collection (completely bypassing MongoDB's 16MB document limit). Key-value facts (GPA, CNIC, Passport IDs, Expiry, Authority) are synced into `DocumentFact` with chunk provenance. Document status transitions to `Ready` immediately upon index commitment (.docx rule), while auxiliary checks (UC21, UC22, Life Canvas) run asynchronously in `AuxiliaryTask`.
-- UC12: Everyday language queries run parallel Dense Vector search and BM25 token matching, merged via Reciprocal Rank Fusion ($k=60$). Enforces MongoDB pre-filtering by `userId`, `hidden: false`, `deleted: false`, guaranteeing complete privacy and isolation.
+- UC12: Everyday language queries run parallel Dense Vector search (via `QdrantVectorStoreProvider` when `RAG_VECTOR_STORE=qdrant` with automatic single-warning fallback to `AtlasVectorStoreProvider` if Qdrant is unavailable) and BM25 token matching, merged via Reciprocal Rank Fusion ($k=60$). Enforces strict pre-filtering by `userId`, `hidden: false`, `deleted: false`, guaranteeing complete privacy and isolation. Document flag updates (`updateFlag`, `updateDetails`) and permanent deletion (`deletePermanently`) sync/purge Qdrant vectors cleanly.
 - UC13: Assistant synthesizes factual answers grounded strictly in user documents with clickable source citations. Scope guard detects and declines medical, tax, legal, or investment advice requests with safe boundary explanation. Returns honest refusal when question cannot be answered from uploaded documents instead of hallucinating. All claims are verified deterministically by `VerificationService` (exact verbatim quote substring and date/number equivalence checks).
 - Evaluation Harness: Built CLI tool `backend/scripts/evaluateRag.js` reporting Recall@5 (100%), Recall@10 (100%), MRR (1.000), Answer Accuracy (100%), Citation Precision (100%), Citation Recall (100%), Unsupported Claim Rate (0.0%), and Correct Abstention Rate (100%).
-- Integration & Tests: 43 backend integration tests in `backend/test/` and 38 Flutter tests in `test/` all passing (100% pass rate).
+- Integration & Tests: 49 backend integration tests in `backend/test/` (including 6 Qdrant provider/fallback/isolation/flag/health tests) and 38 Flutter tests in `test/` all passing (100% pass rate).
 
 ## Module map
 
@@ -124,7 +126,7 @@ Completed:
 |---|---|---|---|---|
 | 01 | Account | UC01–UC03 | Implemented | MongoDB, Express |
 | 02 | Document Processing | UC04–UC07 | Implemented | MongoDB, Multer, pdf-parse, tesseract.js |
-| 03 | Smart Search and AI Assistant | UC08, UC12, UC13 | Implemented | natural, string-similarity, mammoth, Express, Flutter |
+| 03 | Smart Search and AI Assistant | UC08, UC12, UC13 | Implemented | Qdrant (`@qdrant/js-client-rest`), MongoDB, Gemini, Express, Flutter |
 | 04 | Document Library | UC09–UC11 | Prototype | In-memory `Doc` list |
 | 05 | Life Canvas | UC14 | Prototype | Should consume links from UC08. Links are not computed |
 | 06 | Goal Dashboard | UC15–UC18 | Prototype | Should match documents from 02/04. Matching is seeded only |
@@ -142,11 +144,11 @@ Completed:
 | UC05 | Read Text | Implemented | PDF digital extraction (pdf-parse), Image OCR (tesseract.js), confidence scoring, Needs Review (<60%) and Failed transitions | Hardware camera capture |
 | UC06 | Sort and extract | Implemented | Automated classification (Academic, Identity, Licence, Finance, Legal, etc.), authority & expiry regex extraction, summary, suggested name | Custom fine-tuned LLM classifier |
 | UC07 | Correct text | Implemented | Side-by-side review editor, empty-text validation, updates MongoDB, re-triggers UC06 classification, marks Ready | Vector embedding refresh (Module 03) |
-| UC08 | Prepare for search | Implemented | Chunks text (~500 chars), extracts searchable keyword stems, stores searchIndex tokens, updates on upload/correction, reindex endpoint | Future vector embedding layer |
+| UC08 | Prepare for search | Implemented | Chunks text (~450 chars), embeds 768-D vectors into MongoDB + Qdrant, extracts keywords & facts, updates on upload/correction, reindex endpoint, `migrateToQdrant.js` | External worker queue for background retries |
 | UC09 | Browse library | Prototype | List/grid, category, favourites, sort, pinned first, empty-filter message | Server fetch. Career and Presentations are missing from the filter list |
 | UC10 | View details | Prototype | Preview pane, text, type, category, expiry, hardcoded related docs | Real file preview. Duplicate and contradiction warnings. Retry on fetch failure |
 | UC11 | Edit details | Prototype | Name, category, type, author, expiry string. Invalid date is ignored | Reject expiry before issue date and empty name. Refresh goals, expiry, canvas, contradictions |
-| UC12 | Everyday search | Implemented | Multi-signal ranking (name/category/author match, token overlap, Porter stemmer, chunk similarity), returns ranked matches with snippets, empty query 400 rejection | External Qdrant cluster sync |
+| UC12 | Everyday search | Implemented | Hybrid Qdrant/Atlas dense vector + BM25 + RRF ranking scoped by `userId`/`hidden`/`deleted`, empty query 400 rejection | Optional cross-encoder reranker |
 | UC13 | Ask assistant | Implemented | Grounded RAG answer synthesis with clickable source citations, strict refusal if not in documents, scope guard against legal/medical/tax advice | Fine-tuned LLM generator |
 | UC14 | Life Canvas | Prototype | Pan/zoom via `InteractiveViewer`, up to six fixed nodes, decorative edges, click summary | Links from shared name, date, or topic. Reason on an edge. Fewer-than-two empty state is only as good as the visible list |
 | UC15 | Create goal | Partial | Manual title, description, checklist rows | AI checklist, review, match to existing documents |

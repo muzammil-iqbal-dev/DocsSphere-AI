@@ -49,10 +49,24 @@ app.use((err, req, res, next) => {
 });
 
 // Health check endpoint
-app.get('/api/health', (req, res) => {
+app.get('/api/health', async (req, res) => {
+  let qdrantStatus = 'unavailable';
+  try {
+    const { QdrantVectorStoreProvider } = require('./providers/qdrantVectorStore');
+    const qdrant = new QdrantVectorStoreProvider({ timeout: 5000 });
+    await qdrant.ping();
+    qdrantStatus = 'online';
+  } catch (_err) {
+    qdrantStatus = 'unavailable';
+  }
+
   res.status(200).json({
     status: 'online',
     service: 'DocSphereAI Core API',
+    vectorStore: {
+      configured: process.env.RAG_VECTOR_STORE || 'atlas',
+      qdrant: qdrantStatus,
+    },
     timestamp: new Date().toISOString(),
   });
 });

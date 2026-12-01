@@ -60,6 +60,24 @@ class VectorStoreProvider {
   async deleteDocumentChunks(docId, userId) {
     throw new Error('deleteDocumentChunks must be implemented by subclass');
   }
+
+  /**
+   * Update lifecycle or metadata payload flags on stored document vectors
+   * @param {string} docId
+   * @param {string} userId
+   * @param {object} flags
+   */
+  async setDocumentFlags(docId, userId, flags) {
+    // Optional override by providers
+  }
+
+  /**
+   * Health probe for the underlying vector store
+   * @returns {Promise<boolean>}
+   */
+  async ping() {
+    return true;
+  }
 }
 
 class AtlasVectorStoreProvider extends VectorStoreProvider {
@@ -218,6 +236,16 @@ class AtlasVectorStoreProvider extends VectorStoreProvider {
     return await Chunk.deleteMany({ docId, userId });
   }
 
+  async setDocumentFlags(docId, userId, flags) {
+    if (userId) invalidateUserCache(userId);
+    if (!flags || Object.keys(flags).length === 0) return;
+    await Chunk.updateMany({ docId, userId }, { $set: flags });
+  }
+
+  async ping() {
+    return mongoose.connection.readyState === 1;
+  }
+
   /**
    * Background pre-warm of active user vector caches at server startup
    * so the first Smart Search or AI Assistant query hits memory (< 1ms).
@@ -239,14 +267,100 @@ class AtlasVectorStoreProvider extends VectorStoreProvider {
   }
 }
 
+let _cachedAtlasProvider = null;
+let _cachedQdrantProvider = null;
+let _cachedQdrantWrapper = null;
+let _warnedQdrantFallback = false;
+
+function _logQdrantWarningOnce(err) {
+  if (!_warnedQdrantFallback) {
+    _warnedQdrantFallback = true;
+    console.warn(`[VectorStore] Qdrant unavailable (${err.message}); falling back to AtlasVectorStoreProvider.`);
+  }
+}
+
+class ResilientQdrantProvider extends VectorStoreProvider {
+  constructor(qdrantProvider, atlasProvider) {
+    super();
+    this.qdrant = qdrantProvider;
+    this.atlas = atlasProvider;
+  }
+
+  async upsertChunks(chunks) {
+    try {
+      return await this.qdrant.upsertChunks(chunks);
+    } catch (err) {
+      _logQdrantWarningOnce(err);
+      return await this.atlas.upsertChunks(chunks);
+    }
+  }
+
+  async searchDense(queryVector, filter, topK = 10) {
+    try {
+      return await this.qdrant.searchDense(queryVector, filter, topK);
+    } catch (err) {
+      _logQdrantWarningOnce(err);
+      return await this.atlas.searchDense(queryVector, filter, topK);
+    }
+  }
+
+  async deleteDocumentChunks(docId, userId) {
+    try {
+      return await this.qdrant.deleteDocumentChunks(docId, userId);
+    } catch (err) {
+      _logQdrantWarningOnce(err);
+      return await this.atlas.deleteDocumentChunks(docId, userId);
+    }
+  }
+
+  async setDocumentFlags(docId, userId, flags) {
+    try {
+      await this.qdrant.setDocumentFlags(docId, userId, flags);
+    } catch (err) {
+      _logQdrantWarningOnce(err);
+    }
+  }
+
+  async ping() {
+    return await this.qdrant.ping();
+  }
+
+  async prewarmAllUsers() {
+    return await this.atlas.prewarmAllUsers();
+  }
+}
+
 function getVectorStoreProvider() {
-  return new AtlasVectorStoreProvider();
+  if (!_cachedAtlasProvider) {
+    _cachedAtlasProvider = new AtlasVectorStoreProvider();
+  }
+  const configured = (process.env.RAG_VECTOR_STORE || ragConfig.vectorStore.provider || 'atlas').toLowerCase();
+  if (configured === 'qdrant') {
+    if (!_cachedQdrantWrapper) {
+      const { QdrantVectorStoreProvider } = require('./qdrantVectorStore');
+      if (!_cachedQdrantProvider) {
+        _cachedQdrantProvider = new QdrantVectorStoreProvider();
+      }
+      _cachedQdrantWrapper = new ResilientQdrantProvider(_cachedQdrantProvider, _cachedAtlasProvider);
+    }
+    return _cachedQdrantWrapper;
+  }
+  return _cachedAtlasProvider;
+}
+
+function resetVectorStoreProviderCache() {
+  _cachedAtlasProvider = null;
+  _cachedQdrantProvider = null;
+  _cachedQdrantWrapper = null;
+  _warnedQdrantFallback = false;
 }
 
 module.exports = {
   VectorStoreProvider,
   AtlasVectorStoreProvider,
+  ResilientQdrantProvider,
   getVectorStoreProvider,
+  resetVectorStoreProviderCache,
   invalidateUserCache,
 };
 
