@@ -14,5 +14,11 @@ class ApiConfig {
     return 'http://localhost:5000/api';
   }
 
-  static const Duration timeout = Duration(seconds: 15);
+  /// General API request timeout (auth, fetch, metadata updates)
+  static const Duration timeout = Duration(seconds: 30);
+
+  /// Upload timeout — OCR on large PDFs can take 20-30s before the server
+  /// responds. Embedding now runs in background so this only needs to cover
+  /// file transfer + OCR + classification, not embedding.
+  static const Duration uploadTimeout = Duration(seconds: 120);
 }

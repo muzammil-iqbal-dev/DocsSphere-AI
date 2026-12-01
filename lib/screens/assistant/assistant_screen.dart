@@ -26,7 +26,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
   }
 
   void _sendQuestion(String q) {
-    if (q.trim().isEmpty) return;
+    if (q.trim().isEmpty || widget.controller.assistantLoading) return;
     widget.controller.askAssistant(q.trim());
     _textController.clear();
     setState(() {});
@@ -142,7 +142,43 @@ class _AssistantScreenState extends State<AssistantScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 8),
                 child: ListView(
                   controller: _scrollController,
-                  children: turns,
+                  children: [
+                    ...turns,
+                    if (c.assistantLoading)
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Container(
+                          constraints: const BoxConstraints(maxWidth: 720),
+                          margin: const EdgeInsets.symmetric(vertical: 8),
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: AppColors.surface,
+                            borderRadius: BorderRadius.circular(AppRadius.lg),
+                            border: Border.all(color: AppColors.line),
+                            boxShadow: AppShadows.subtle,
+                          ),
+                          child: const Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              SizedBox(
+                                width: 16,
+                                height: 16,
+                                child: CircularProgressIndicator(strokeWidth: 2),
+                              ),
+                              SizedBox(width: 12),
+                              Text(
+                                'Synthesizing answer from your documents…',
+                                style: TextStyle(
+                                  color: AppColors.muted,
+                                  fontSize: 13,
+                                  fontStyle: FontStyle.italic,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
               ),
               const Divider(height: 24),
@@ -154,7 +190,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
                     .map(
                       (s) => ActionChip(
                         label: Text(s),
-                        onPressed: () => _sendQuestion(s),
+                        onPressed: c.assistantLoading ? null : () => _sendQuestion(s),
                       ),
                     )
                     .toList(),
@@ -166,25 +202,40 @@ class _AssistantScreenState extends State<AssistantScreen> {
                   Expanded(
                     child: TextField(
                       controller: _textController,
-                      decoration: const InputDecoration(
-                        hintText: 'Ask a question about your documents…',
-                        prefixIcon: Icon(Icons.chat_bubble_outline),
+                      enabled: !c.assistantLoading,
+                      decoration: InputDecoration(
+                        hintText: c.assistantLoading
+                            ? 'AI is responding…'
+                            : 'Ask a question about your documents…',
+                        prefixIcon: const Icon(Icons.chat_bubble_outline),
                       ),
                       onSubmitted: _sendQuestion,
                     ),
                   ),
                   const SizedBox(width: 10),
                   FilledButton.icon(
-                    onPressed: () => _sendQuestion(_textController.text),
-                    icon: const Icon(Icons.send, size: 16),
+                    onPressed: c.assistantLoading
+                        ? null
+                        : () => _sendQuestion(_textController.text),
+                    icon: c.assistantLoading
+                        ? const SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
+                        : const Icon(Icons.send, size: 16),
                     label: const Text('Ask'),
                   ),
                 ],
               ),
               const SizedBox(height: 10),
-              const NoticeBanner(
-                message:
-                    'Demonstration RAG interface: All answers are synthesized with strict citation boundaries ensuring document grounding.',
+              NoticeBanner(
+                message: c.signedIn
+                    ? 'Grounded RAG Assistant: Answers are synthesized strictly from verified documents with source citations. Scope guard prevents medical, legal, and financial advice.'
+                    : 'Demonstration mode: Sign in to enable grounded RAG answering from your personal verified documents.',
               ),
             ],
           ),

@@ -97,12 +97,10 @@ class _AccountsScreenState extends State<AccountsScreen> {
 
     if (action == 'Suspend') {
       setState(() => a.status = 'Suspended');
-      widget.controller.notify();
-      widget.controller.toast('${a.name}\'s account has been suspended.');
+      await widget.controller.updateAccountStatus(a, 'Suspended');
     } else if (action == 'Reactivate') {
       setState(() => a.status = 'Active');
-      widget.controller.notify();
-      widget.controller.toast('${a.name}\'s account has been reactivated.');
+      await widget.controller.updateAccountStatus(a, 'Active');
     }
   }
 

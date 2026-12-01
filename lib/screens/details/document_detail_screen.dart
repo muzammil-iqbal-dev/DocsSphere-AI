@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../models/models.dart';
+import '../../services/api_config.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/app_components.dart';
 import '../../widgets/page_shell.dart';
@@ -106,13 +107,12 @@ class DocumentDetailScreen extends StatelessWidget {
       );
     }
 
-    final related = d == c.docs[0]
-        ? [c.docs[1], c.docs[2]]
-        : d == c.docs[1]
-            ? [c.docs[0]]
-            : d == c.docs[3]
-                ? [c.docs[5]]
-                : <Doc>[];
+    // Compute related documents safely without hardcoded index assumptions
+    final related = c.docs.where((other) {
+      if (other.id == d.id || other.deleted) return false;
+      return other.category == d.category ||
+          (other.author.isNotEmpty && other.author == d.author);
+    }).take(3).toList();
 
     final expiry = d.expiry == null ? null : c.expiryState(d);
 
@@ -140,8 +140,9 @@ class DocumentDetailScreen extends StatelessWidget {
                   border: Border.all(color: AppColors.line),
                 ),
                 child: Container(
-                  width: 300,
-                  padding: const EdgeInsets.all(24),
+                  width: 320,
+                  height: 350,
+                  padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(AppRadius.sm),
@@ -184,7 +185,7 @@ class DocumentDetailScreen extends StatelessWidget {
                           ),
                         ],
                       ),
-                      const Divider(height: 20),
+                      const Divider(height: 16),
                       Text(
                         d.name,
                         style: const TextStyle(
@@ -192,22 +193,48 @@ class DocumentDetailScreen extends StatelessWidget {
                           fontSize: 14,
                           color: AppColors.ink,
                         ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                      const SizedBox(height: 16),
-                      // Mock text lines
-                      ...List.generate(
-                        6,
-                        (i) => Container(
-                          height: 7,
-                          width: i % 3 == 0 ? 210 : 250,
-                          margin: const EdgeInsets.only(bottom: 10),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFE8EEF5),
-                            borderRadius: BorderRadius.circular(3),
-                          ),
-                        ),
+                      const SizedBox(height: 12),
+                      Expanded(
+                        child: (d.id.isNotEmpty && d.isImage)
+                            ? Center(
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(4),
+                                  child: Image.network(
+                                    '${ApiConfig.baseUrl}/documents/${d.id}/file',
+                                    headers: controller.currentSession?.token != null
+                                        ? {'Authorization': 'Bearer ${controller.currentSession!.token}'}
+                                        : null,
+                                    fit: BoxFit.contain,
+                                    errorBuilder: (_, __, ___) => _buildSimulatedLines(),
+                                  ),
+                                ),
+                              )
+                            : (d.text.isNotEmpty
+                                ? Container(
+                                    width: double.infinity,
+                                    padding: const EdgeInsets.all(10),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFFF8FAFC),
+                                      borderRadius: BorderRadius.circular(4),
+                                      border: Border.all(color: AppColors.line),
+                                    ),
+                                    child: SingleChildScrollView(
+                                      child: Text(
+                                        d.text,
+                                        style: const TextStyle(
+                                          fontSize: 11,
+                                          height: 1.5,
+                                          color: AppColors.inkSubtle,
+                                        ),
+                                      ),
+                                    ),
+                                  )
+                                : _buildSimulatedLines()),
                       ),
-                      const Spacer(),
+                      const SizedBox(height: 8),
                       Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 8,
@@ -478,6 +505,24 @@ class DocumentDetailScreen extends StatelessWidget {
         ),
       ],
       categoryBadge: d.category,
+    );
+  }
+
+  Widget _buildSimulatedLines() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: List.generate(
+        6,
+        (i) => Container(
+          height: 7,
+          width: i % 3 == 0 ? 210 : 250,
+          margin: const EdgeInsets.only(bottom: 10),
+          decoration: BoxDecoration(
+            color: const Color(0xFFE8EEF5),
+            borderRadius: BorderRadius.circular(3),
+          ),
+        ),
+      ),
     );
   }
 }

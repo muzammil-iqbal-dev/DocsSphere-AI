@@ -15,6 +15,10 @@ class Doc {
     this.hidden = false,
     this.deleted = false,
     this.id = '',
+    this.ocrConfidence = 0,
+    this.size = 0,
+    this.originalName = '',
+    this.mimeType = '',
   });
 
   String name;
@@ -31,4 +35,77 @@ class Doc {
   bool hidden;
   bool deleted;
   String id;
+  num ocrConfidence;
+  int size;
+  String originalName;
+  String mimeType;
+
+  bool get isImage {
+    if (mimeType.toLowerCase().startsWith('image/')) return true;
+    final target = (originalName.isNotEmpty ? originalName : name).toLowerCase();
+    return target.endsWith('.jpg') ||
+        target.endsWith('.jpeg') ||
+        target.endsWith('.png') ||
+        target.endsWith('.webp') ||
+        target.endsWith('.gif') ||
+        target.endsWith('.bmp');
+  }
+
+  factory Doc.fromJson(Map<String, dynamic> json) {
+    DateTime parseDate(dynamic val) {
+      if (val == null) return DateTime.now();
+      if (val is DateTime) return val;
+      return DateTime.tryParse(val.toString()) ?? DateTime.now();
+    }
+
+    DateTime? parseNullableDate(dynamic val) {
+      if (val == null) return null;
+      if (val is DateTime) return val;
+      return DateTime.tryParse(val.toString());
+    }
+
+    return Doc(
+      (json['name'] ?? 'Untitled Document').toString(),
+      (json['category'] ?? 'Other').toString(),
+      (json['type'] ?? 'Document').toString(),
+      (json['status'] ?? 'Ready').toString(),
+      parseDate(json['createdAt'] ?? json['added']),
+      expiry: parseNullableDate(json['expiry']),
+      text: (json['text'] ?? '').toString(),
+      summary: (json['summary'] ?? '').toString(),
+      author: (json['author'] ?? '').toString(),
+      favorite: json['favorite'] == true,
+      pinned: json['pinned'] == true,
+      hidden: json['hidden'] == true,
+      deleted: json['deleted'] == true,
+      id: (json['_id'] ?? json['id'] ?? '').toString(),
+      ocrConfidence: json['ocrConfidence'] is num ? json['ocrConfidence'] : 0,
+      size: json['size'] is int ? json['size'] : int.tryParse(json['size']?.toString() ?? '0') ?? 0,
+      originalName: (json['originalName'] ?? '').toString(),
+      mimeType: (json['mimeType'] ?? '').toString(),
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'name': name,
+      'category': category,
+      'type': type,
+      'status': status,
+      'added': added.toIso8601String(),
+      'expiry': expiry?.toIso8601String(),
+      'text': text,
+      'summary': summary,
+      'author': author,
+      'favorite': favorite,
+      'pinned': pinned,
+      'hidden': hidden,
+      'deleted': deleted,
+      'ocrConfidence': ocrConfidence,
+      'size': size,
+      'originalName': originalName,
+      'mimeType': mimeType,
+    };
+  }
 }

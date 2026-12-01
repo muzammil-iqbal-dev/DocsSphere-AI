@@ -1,15 +1,73 @@
+import 'dart:convert';
 import 'dart:ui' show Size;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:docsphere_ai/main.dart';
+import 'package:docsphere_ai/services/auth_service.dart';
+
+class MockTestClient extends http.BaseClient {
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    final path = request.url.path;
+    if (path.endsWith('/login')) {
+      final body = await request.finalize().bytesToString();
+      final isOwner = body.contains('demo.owner');
+      final resp = jsonEncode({
+        'success': true,
+        'token': isOwner ? 'test-owner-token' : 'test-admin-token',
+        'user': {
+          'id': isOwner ? 'owner-1' : 'admin-1',
+          'fullName': isOwner ? 'Avery Rahman' : 'System Administrator',
+          'email': isOwner ? 'demo.owner@docsphere.ai' : 'admin@docsphere.ai',
+          'role': isOwner ? 'Owner' : 'Admin',
+        },
+      });
+      return http.StreamedResponse(
+        Stream.value(utf8.encode(resp)),
+        200,
+        headers: {'content-type': 'application/json'},
+      );
+    }
+    if (path.endsWith('/me')) {
+      final isOwner = request.headers['authorization']?.contains('owner') ?? true;
+      final resp = jsonEncode({
+        'success': true,
+        'user': {
+          'id': isOwner ? 'owner-1' : 'admin-1',
+          'fullName': isOwner ? 'Avery Rahman' : 'System Administrator',
+          'email': isOwner ? 'demo.owner@docsphere.ai' : 'admin@docsphere.ai',
+          'role': isOwner ? 'Owner' : 'Admin',
+          'isSuspended': false,
+        },
+      });
+      return http.StreamedResponse(
+        Stream.value(utf8.encode(resp)),
+        200,
+        headers: {'content-type': 'application/json'},
+      );
+    }
+    return http.StreamedResponse(
+      Stream.value(utf8.encode('{"success": true}')),
+      200,
+      headers: {'content-type': 'application/json'},
+    );
+  }
+}
 
 void main() {
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    AuthService.client = MockTestClient();
+  });
   testWidgets(
       'Owner demo opens the private workspace and can unhide a document',
       (tester) async {
     await tester.binding.setSurfaceSize(const Size(1440, 960));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(const DocSphereApp());
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Open Owner demo'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Good '), findsOneWidget);
@@ -28,6 +86,7 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(1440, 960));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(const DocSphereApp());
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Open Admin demo'));
     await tester.pumpAndSettle();
     expect(find.text('Admin Overview'), findsWidgets);
@@ -42,6 +101,7 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(1440, 960));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(const DocSphereApp());
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Open Owner demo'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Deleted Documents'));

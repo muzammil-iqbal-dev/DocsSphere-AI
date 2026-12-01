@@ -1,11 +1,13 @@
 // DocSphereAI Backend Service
+const dns = require('dns');
+dns.setDefaultResultOrder('ipv4first');
 require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const connectDB = require('./config/db');
+const { assertJwtConfigured } = require('./config/jwt');
 
-// Connect to MongoDB Atlas
-connectDB();
+assertJwtConfigured();
 
 const app = express();
 
@@ -17,6 +19,35 @@ app.use(express.json());
 // UC01, UC02, UC03: Authentication
 app.use('/api/auth', require('./routes/authRoutes'));
 
+// UC04, UC05, UC06, UC07: Document Processing
+app.use('/api/documents', require('./routes/documentRoutes'));
+
+// UC08, UC12, UC13: Smart Search & AI Assistant
+app.use('/api/search', require('./routes/searchRoutes'));
+
+// Multer error handling middleware
+app.use((err, req, res, next) => {
+  if (err.name === 'MulterError') {
+    if (err.code === 'LIMIT_FILE_SIZE') {
+      return res.status(400).json({
+        success: false,
+        message: 'File size exceeds maximum allowed limit of 200MB.',
+      });
+    }
+    return res.status(400).json({
+      success: false,
+      message: `Upload error: ${err.message}`,
+    });
+  }
+  if (err.message && err.message.includes('Unsupported file type')) {
+    return res.status(400).json({
+      success: false,
+      message: err.message,
+    });
+  }
+  next(err);
+});
+
 // Health check endpoint
 app.get('/api/health', (req, res) => {
   res.status(200).json({
@@ -27,6 +58,21 @@ app.get('/api/health', (req, res) => {
 });
 
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => {
-  console.log(`[DocSphereAI Server] Running on http://localhost:${PORT}`);
-});
+
+const startServer = async () => {
+  await connectDB();
+  const server = app.listen(PORT, () => {
+    console.log(`[DocSphereAI Server] Running on http://localhost:${PORT}`);
+    setImmediate(() => {
+      const { getVectorStoreProvider } = require('./providers/vectorStoreProvider');
+      getVectorStoreProvider().prewarmAllUsers();
+    });
+  });
+  return server;
+};
+
+if (process.env.NODE_ENV !== 'test') {
+  startServer();
+}
+
+module.exports = app;

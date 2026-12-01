@@ -1,4 +1,4 @@
-# Module: Smart Search & AI Assistant
+\# Module: Smart Search & AI Assistant
 
 Use cases: UC08, UC12, UC13. See 00-overview.md for actors, status values and include/extend relationships.
 

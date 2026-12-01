@@ -7,3 +7,4 @@ export 'demo_issue.dart';
 export 'doc.dart';
 export 'goal.dart';
 export 'local_pick.dart';
+export 'user_session.dart';

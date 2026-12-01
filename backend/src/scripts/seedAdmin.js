@@ -14,8 +14,22 @@ const seedAdmin = async () => {
     await mongoose.connect(mongoUri);
     console.log('[Seed] Connected to MongoDB Atlas');
 
-    const adminEmail = (process.env.ADMIN_EMAIL || 'admin@docsphere.ai').toLowerCase();
-    const adminPassword = process.env.ADMIN_PASSWORD || 'Admin@DocSphere2026';
+    const adminEmail = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
+    const adminPassword = process.env.ADMIN_PASSWORD || '';
+    if (!adminEmail || !adminPassword) {
+      console.error('ADMIN_EMAIL and ADMIN_PASSWORD must be set in backend/.env');
+      process.exit(1);
+    }
+    if (
+      adminPassword.length < 8 ||
+      !/[A-Za-z]/.test(adminPassword) ||
+      !/\d/.test(adminPassword)
+    ) {
+      console.error(
+        'ADMIN_PASSWORD is too weak. Use at least 8 characters, including a letter and a number.',
+      );
+      process.exit(1);
+    }
 
     const existingAdmin = await User.findOne({ email: adminEmail });
     if (existingAdmin) {
@@ -29,6 +43,23 @@ const seedAdmin = async () => {
         isSuspended: false,
       });
       console.log(`[Seed] Admin account created successfully! Email: ${adminEmail}`);
+    }
+
+    // Seed Demo Owner account for verified prototype and demonstration authentication
+    const ownerEmail = (process.env.DEMO_OWNER_EMAIL || 'demo.owner@docsphere.ai').trim().toLowerCase();
+    const ownerPassword = process.env.DEMO_OWNER_PASSWORD || 'Owner@DocSphere2026';
+    const existingOwner = await User.findOne({ email: ownerEmail });
+    if (existingOwner) {
+      console.log(`[Seed] Demo Owner account (${ownerEmail}) already exists. Role: ${existingOwner.role}`);
+    } else {
+      await User.create({
+        fullName: 'Avery Rahman',
+        email: ownerEmail,
+        password: ownerPassword,
+        role: 'Owner',
+        isSuspended: false,
+      });
+      console.log(`[Seed] Demo Owner account created successfully! Email: ${ownerEmail}`);
     }
 
     await mongoose.disconnect();

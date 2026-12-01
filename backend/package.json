@@ -6,14 +6,25 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
-    "seed": "node src/scripts/seedAdmin.js"
+    "seed": "node src/scripts/seedAdmin.js",
+    "test": "node --test --test-concurrency=1 test/auth.test.js test/document.test.js test/search.test.js"
   },
   "dependencies": {
+    "@google/generative-ai": "^0.24.1",
     "bcryptjs": "^2.4.3",
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
     "express": "^4.19.2",
     "jsonwebtoken": "^9.0.2",
-    "mongoose": "^8.3.2"
+    "mammoth": "^1.13.0",
+    "mongoose": "^8.3.2",
+    "multer": "^2.5.0",
+    "natural": "^8.2.6",
+    "pdf-parse": "^2.4.5",
+    "string-similarity": "^4.0.4",
+    "tesseract.js": "^7.0.0"
+  },
+  "devDependencies": {
+    "form-data": "^4.0.6"
   }
 }

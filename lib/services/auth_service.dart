@@ -1,10 +1,10 @@
 // UC01, UC02, UC03: Authentication Service
 import 'dart:convert';
 import 'package:http/http.dart' as http;
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/user_session.dart';
 import 'api_config.dart';
+import 'auth_storage.dart';
 
 class AuthResult {
   final bool success;
@@ -25,8 +25,8 @@ class AuthResult {
 }
 
 class AuthService {
-  static const String _tokenKey = 'docsphere_auth_token';
-  static const String _userKey = 'docsphere_auth_user';
+  /// Allows injection of mock client for automated testing
+  static http.Client client = http.Client();
 
   // UC01: Register Account
   static Future<AuthResult> register({
@@ -37,7 +37,7 @@ class AuthService {
   }) async {
     try {
       final url = Uri.parse('${ApiConfig.baseUrl}/auth/register');
-      final response = await http
+      final response = await client
           .post(
             url,
             headers: {'Content-Type': 'application/json'},
@@ -55,7 +55,7 @@ class AuthService {
       if (response.statusCode == 201 && data['success'] == true) {
         final token = data['token'] as String;
         final session = UserSession.fromJson(data, token);
-        await _saveSession(session);
+        await AuthStorage.saveSession(session);
         return AuthResult(success: true, session: session);
       } else {
         return AuthResult(
@@ -79,7 +79,7 @@ class AuthService {
   }) async {
     try {
       final url = Uri.parse('${ApiConfig.baseUrl}/auth/login');
-      final response = await http
+      final response = await client
           .post(
             url,
             headers: {'Content-Type': 'application/json'},
@@ -95,14 +95,14 @@ class AuthService {
       if (response.statusCode == 200 && data['success'] == true) {
         final token = data['token'] as String;
         final session = UserSession.fromJson(data, token);
-        await _saveSession(session);
+        await AuthStorage.saveSession(session);
         return AuthResult(success: true, session: session);
       } else {
         return AuthResult(
           success: false,
           errorMessage: data['message'] as String? ?? 'Login failed',
           isNoAccount: data['noAccount'] == true,
-          isSuspended: data['isSuspended'] == true,
+          isSuspended: response.statusCode == 403 || data['isSuspended'] == true,
         );
       }
     } catch (e) {
@@ -113,49 +113,118 @@ class AuthService {
     }
   }
 
-  // UC03: Log Out
+  // UC03: Log Out. The server increments tokenVersion, then the device clears stored session.
   static Future<void> logout() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final token = prefs.getString(_tokenKey);
+      final token = await AuthStorage.getToken();
       if (token != null) {
         final url = Uri.parse('${ApiConfig.baseUrl}/auth/logout');
-        await http.post(
-          url,
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': 'Bearer $token',
-          },
-        ).timeout(const Duration(seconds: 3));
+        await client
+            .post(
+              url,
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': 'Bearer $token',
+              },
+            )
+            .timeout(const Duration(seconds: 4));
       }
     } catch (_) {
-      // Ignore network errors on logout
+      // The device still clears its copy if the server cannot be reached.
     } finally {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.remove(_tokenKey);
-      await prefs.remove(_userKey);
+      await AuthStorage.clear();
     }
   }
 
-  // Session storage helpers
-  static Future<void> _saveSession(UserSession session) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_tokenKey, session.token);
-    await prefs.setString(_userKey, jsonEncode(session.toJson()));
+  // UC02: Restore a device session. GET /api/auth/me rejects revoked and suspended tokens.
+  static Future<AuthResult> restore() async {
+    UserSession? saved;
+    try {
+      saved = await AuthStorage.getSavedSession();
+    } catch (_) {
+      return const AuthResult(success: false);
+    }
+    if (saved == null) return const AuthResult(success: false);
+
+    try {
+      final url = Uri.parse('${ApiConfig.baseUrl}/auth/me');
+      final response = await client.get(
+        url,
+        headers: {'Authorization': 'Bearer ${saved.token}'},
+      ).timeout(ApiConfig.timeout);
+
+      final data = jsonDecode(response.body) as Map<String, dynamic>;
+      if (response.statusCode == 200 && data['success'] == true) {
+        final session = UserSession.fromJson(data, saved.token);
+        await AuthStorage.saveSession(session);
+        return AuthResult(success: true, session: session);
+      }
+
+      await AuthStorage.clear();
+      return AuthResult(
+        success: false,
+        errorMessage: data['message'] as String? ?? 'Please sign in again.',
+        isSuspended: response.statusCode == 403 || data['isSuspended'] == true,
+      );
+    } catch (_) {
+      // Server unreachable: if local token is still valid (not expired), keep device session
+      if (!AuthStorage.isTokenExpired(saved.token)) {
+        return AuthResult(success: true, session: saved);
+      }
+      await AuthStorage.clear();
+      return const AuthResult(
+        success: false,
+        errorMessage: 'Session expired. Please sign in again.',
+      );
+    }
   }
 
-  static Future<UserSession?> getSavedSession() async {
+  /// Admin management: Fetch users list from backend (UC31, UC32, UC33)
+  static Future<List<Map<String, dynamic>>?> fetchUsers(String token) async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final token = prefs.getString(_tokenKey);
-      final userJson = prefs.getString(_userKey);
-      if (token != null && userJson != null) {
-        final data = jsonDecode(userJson) as Map<String, dynamic>;
-        return UserSession.fromJson(data, token);
+      final url = Uri.parse('${ApiConfig.baseUrl}/auth/users');
+      final response = await client.get(
+        url,
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(ApiConfig.timeout);
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body) as Map<String, dynamic>;
+        final list = data['users'] as List<dynamic>?;
+        return list?.cast<Map<String, dynamic>>();
       }
+      return null;
     } catch (_) {
       return null;
     }
-    return null;
   }
+
+  /// Admin management: Update account suspension (UC31, UC32)
+  static Future<bool> updateSuspension({
+    required String userId,
+    required bool isSuspended,
+    required String token,
+  }) async {
+    try {
+      final url = Uri.parse('${ApiConfig.baseUrl}/auth/users/$userId/status');
+      final response = await client
+          .patch(
+            url,
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer $token',
+            },
+            body: jsonEncode({'isSuspended': isSuspended}),
+          )
+          .timeout(ApiConfig.timeout);
+
+      return response.statusCode == 200;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  // Backward compatibility helpers
+  static Future<void> clearLocalSession() => AuthStorage.clear();
+  static Future<UserSession?> getSavedSession() => AuthStorage.getSavedSession();
 }

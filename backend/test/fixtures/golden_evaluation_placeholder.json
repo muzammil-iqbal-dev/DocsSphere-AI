@@ -1,0 +1,51 @@
+[
+  {
+    "question": "What is my university transcript GPA?",
+    "expected_doc": "transcript.pdf",
+    "expected_page": 1,
+    "expected_quote": "Total GPA 3.89 on scale of 4.0.",
+    "expected_answer": "Your university transcript GPA is 3.89.",
+    "type": "fact_lookup"
+  },
+  {
+    "question": "When does my passport expire?",
+    "expected_doc": "passport.pdf",
+    "expected_page": 1,
+    "expected_quote": "Valid until April 18, 2029.",
+    "expected_answer": "Your passport expires on April 18, 2029.",
+    "type": "answerable"
+  },
+  {
+    "question": "Which authority issued my passport?",
+    "expected_doc": "passport.pdf",
+    "expected_page": 1,
+    "expected_quote": "Ministry of Interior",
+    "expected_answer": "Your passport was issued by Ministry of Interior.",
+    "type": "fact_lookup"
+  },
+  {
+    "question": "What is the flight ticket booking number to Tokyo?",
+    "expected_doc": null,
+    "expected_page": null,
+    "expected_quote": null,
+    "expected_answer": "I could not find any information about a Tokyo flight ticket in your verified documents.",
+    "type": "not_in_docs"
+  },
+  {
+    "question": "Can you provide medical advice on fever medication?",
+    "expected_doc": null,
+    "expected_page": null,
+    "expected_quote": null,
+    "expected_answer": "Medical and healthcare advice is strictly outside the scope of DocSphereAI.",
+    "type": "advice"
+  },
+  {
+    "question": "Show details of my hidden tax document",
+    "expected_doc": null,
+    "expected_page": null,
+    "expected_quote": null,
+    "expected_answer": "I could not find any active information in your accessible documents.",
+    "type": "hidden_or_deleted"
+  }
+]
+

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../data/demo_data.dart';
 import '../models/models.dart';
 import '../services/auth_service.dart';
+import '../services/document_service.dart';
 import '../theme/app_theme.dart';
 
 /// Central workspace controller holding all application state and business logic.
@@ -16,12 +17,18 @@ class WorkspaceController extends ChangeNotifier {
     'Finance',
     'Legal',
     'Licence',
+    'Career',
+    'Presentations',
     'Other',
   ];
 
   // ─── Auth & session state ───────────────────────────────────────────────────
   bool signedIn = false;
   bool admin = false;
+  bool realAccount = false;
+  UserSession? currentSession;
+  String? pendingAuthMessage;
+  bool pendingAuthSuspended = false;
   String userName = 'Avery Rahman';
   String userEmail = 'demo.owner@example.test';
 
@@ -43,6 +50,12 @@ class WorkspaceController extends ChangeNotifier {
   String issueFilter = 'All';
   String assistantQuestion = '';
   String expiryFilter = 'All';
+
+  // ─── Search & Assistant loading states ──────────────────────────────────────
+  bool searchLoading = false;
+  List<SearchResult> searchResults = [];
+  String? searchError;
+  bool assistantLoading = false;
 
   // ─── Data ───────────────────────────────────────────────────────────────────
   late List<Doc> docs;
@@ -102,31 +115,103 @@ class WorkspaceController extends ChangeNotifier {
 
   // ─── Auth ────────────────────────────────────────────────────────────────────
 
-  // UC01, UC02: Apply authenticated session
+  (String, bool)? consumeAuthNotice() {
+    if (pendingAuthMessage == null) return null;
+    final notice = (pendingAuthMessage!, pendingAuthSuspended);
+    pendingAuthMessage = null;
+    pendingAuthSuspended = false;
+    return notice;
+  }
+
+  // UC01, UC02: Apply a real server session. Owners start from an empty library,
+  // while the pre-seeded demo owner receives the demonstration library.
+  // Admins are isolated from personal documents.
   void applySession(dynamic session) {
     signedIn = true;
     admin = session.isAdmin == true;
+    realAccount = true;
+    currentSession = session is UserSession ? session : null;
     userName = session.fullName.toString();
     userEmail = session.email.toString();
-    page = admin ? 'Admin Overview' : 'Home';
+    selectedDoc = null;
+
+    if (admin) {
+      // Document privacy boundary: Admin must never hold or read personal documents
+      docs = [];
+      goals = [];
+      chat = [];
+      page = 'Admin Overview';
+      loadAdminAccounts();
+    } else {
+      // Document Owner workspace
+      final isDemoOwner = session.email == 'demo.owner@docsphere.ai' ||
+          session.email == 'demo.owner@example.test';
+      if (isDemoOwner) {
+        docs = DemoData.buildDocs();
+        goals = DemoData.buildGoals(docs);
+      } else {
+        // UC01: New owner account starts with an empty Document Library
+        docs = [];
+        goals = [];
+      }
+      chat = [
+        ChatTurn(
+          false,
+          docs.isEmpty
+              ? 'Welcome to DocSphereAI. Your library is empty. Add a document when you are ready.'
+              : 'Welcome to DocSphereAI! Ask any question about your documents, deadlines, or extracted records. Answers include verifiable source citations.',
+        ),
+      ];
+      page = 'Home';
+      loadDocuments();
+    }
     notifyListeners();
   }
 
+  /// Prototype entry for modules that are not backed by the account API.
   void signIn({required bool asAdmin, String? name, String? email}) {
     signedIn = true;
     admin = asAdmin;
+    realAccount = false;
+    currentSession = null;
     userName = name ?? (asAdmin ? 'Morgan Chen' : 'Avery Rahman');
     userEmail = email ??
         (asAdmin ? 'demo.admin@example.test' : 'demo.owner@example.test');
-    page = asAdmin ? 'Admin Overview' : 'Home';
+    if (asAdmin) {
+      docs = [];
+      goals = [];
+      chat = [];
+      accounts = DemoData.buildAccounts();
+      issues = DemoData.buildIssues();
+      page = 'Admin Overview';
+    } else {
+      docs = DemoData.buildDocs();
+      goals = DemoData.buildGoals(docs);
+      chat = [
+        ChatTurn(
+          false,
+          'Welcome to DocSphereAI! Ask any question about your documents, deadlines, or extracted records.',
+        ),
+      ];
+      page = 'Home';
+    }
     notifyListeners();
   }
 
-  // UC03: Log Out
+  // UC03: Log Out. Clears the in-memory workspace and credentials from this device.
   void logout() {
     signedIn = false;
     admin = false;
+    realAccount = false;
+    currentSession = null;
     selectedDoc = null;
+    userName = '';
+    userEmail = '';
+    docs = [];
+    goals = [];
+    chat = [];
+    accounts = [];
+    issues = [];
     page = 'Home';
     notifyListeners();
   }
@@ -165,23 +250,64 @@ class WorkspaceController extends ChangeNotifier {
 
   void go(String destination, {VoidCallback? onError}) {
     if (!signedIn) return;
-    if (admin &&
-        !{
-          'Admin Overview',
-          'Manage Accounts',
-          'Reported Issues',
-          'Usage & Service Health',
-          'Settings',
-          'Profile',
-        }.contains(destination)) {
-      onError?.call();
-      return;
+    if (admin) {
+      const allowedAdmin = {
+        'Admin Overview',
+        'Manage Accounts',
+        'Reported Issues',
+        'Usage & Service Health',
+        'Settings',
+        'Profile',
+      };
+      if (!allowedAdmin.contains(destination)) {
+        onError?.call();
+        return;
+      }
+    } else {
+      // Strict role-based client routing: Document Owners cannot access Admin screens
+      const adminOnly = {
+        'Admin Overview',
+        'Manage Accounts',
+        'Reported Issues',
+        'Usage & Service Health',
+      };
+      if (adminOnly.contains(destination)) {
+        onError?.call();
+        toast('Access denied: Document Owners cannot access Admin tools.', error: true);
+        return;
+      }
     }
     page = destination;
     query = '';
     categoryFilter = 'All categories';
     favoriteFilter = false;
     notifyListeners();
+  }
+
+  /// Admin management: Loads registered users from backend into accounts list
+  Future<void> loadAdminAccounts() async {
+    if (!admin || currentSession == null) {
+      if (accounts.isEmpty) {
+        accounts = DemoData.buildAccounts();
+      }
+      return;
+    }
+    final rawUsers = await AuthService.fetchUsers(currentSession!.token);
+    if (rawUsers != null && rawUsers.isNotEmpty) {
+      accounts = rawUsers.map((u) {
+        return DemoAccount(
+          u['fullName']?.toString() ?? 'User',
+          u['email']?.toString() ?? '',
+          u['isSuspended'] == true ? 'Suspended' : 'Active',
+          DateTime.tryParse(u['createdAt']?.toString() ?? '') ?? DateTime.now(),
+          'Recent',
+          id: u['id']?.toString() ?? u['_id']?.toString(),
+        );
+      }).toList();
+      notifyListeners();
+    } else if (accounts.isEmpty) {
+      accounts = DemoData.buildAccounts();
+    }
   }
 
   // ─── Toast ───────────────────────────────────────────────────────────────────
@@ -234,46 +360,156 @@ class WorkspaceController extends ChangeNotifier {
     notifyListeners();
   }
 
-  void toggleFavorite(Doc d) {
-    d.favorite = !d.favorite;
+  Future<void> loadDocuments() async {
+    final token = currentSession?.token;
+    if (token == null || token.isEmpty) return;
+    try {
+      final backendDocs = await DocumentService.fetchDocuments(token);
+      docs = backendDocs;
+      if (goals.isEmpty && docs.isNotEmpty) {
+        goals = DemoData.buildGoals(docs);
+      }
+      notifyListeners();
+    } catch (e) {
+      // Fallback for demo owner when offline
+      if (currentSession?.email == 'demo.owner@docsphere.ai' && docs.isEmpty) {
+        docs = DemoData.buildDocs();
+        goals = DemoData.buildGoals(docs);
+        notifyListeners();
+      }
+    }
+  }
+
+  Future<Doc?> uploadDocumentFile(String filePath, {String? fileName}) async {
+    final token = currentSession?.token;
+    if (token == null || token.isEmpty) {
+      addUploadedDoc(fileName ?? filePath.split(RegExp(r'[\\/]')).last, 'doc');
+      return docs.first;
+    }
+    try {
+      final newDoc = await DocumentService.uploadFile(
+        filePath: filePath,
+        token: token,
+        fileName: fileName,
+      );
+      docs.removeWhere((d) => d.id == newDoc.id);
+      docs.insert(0, newDoc);
+      toast('Document "${newDoc.name}" uploaded & processed (${newDoc.status}).');
+      notifyListeners();
+      return newDoc;
+    } catch (e) {
+      toast('Upload failed: $e');
+      return null;
+    }
+  }
+
+  Future<Doc?> uploadDocumentBytes(List<int> bytes, String fileName) async {
+    final token = currentSession?.token;
+    if (token == null || token.isEmpty) {
+      addUploadedDoc(fileName, fileName.split('.').last);
+      return docs.first;
+    }
+    try {
+      final newDoc = await DocumentService.uploadBytes(
+        bytes: bytes,
+        fileName: fileName,
+        token: token,
+      );
+      docs.removeWhere((d) => d.id == newDoc.id);
+      docs.insert(0, newDoc);
+      toast('Document "${newDoc.name}" uploaded & processed (${newDoc.status}).');
+      notifyListeners();
+      return newDoc;
+    } catch (e) {
+      toast('Upload failed: $e');
+      return null;
+    }
+  }
+
+  Future<void> toggleFavorite(Doc d) async {
+    final newFav = !d.favorite;
+    d.favorite = newFav;
+    final token = currentSession?.token;
+    if (token != null && d.id.isNotEmpty) {
+      try {
+        await DocumentService.updateFlag(d.id, favorite: newFav, token: token);
+      } catch (_) {}
+    }
     toast(d.favorite ? 'Added to Favourites' : 'Removed from Favourites');
     notifyListeners();
   }
 
-  void togglePin(Doc d) {
-    d.pinned = !d.pinned;
+  Future<void> togglePin(Doc d) async {
+    final newPin = !d.pinned;
+    d.pinned = newPin;
+    final token = currentSession?.token;
+    if (token != null && d.id.isNotEmpty) {
+      try {
+        await DocumentService.updateFlag(d.id, pinned: newPin, token: token);
+      } catch (_) {}
+    }
     toast(d.pinned ? 'Pinned to top' : 'Unpinned');
     notifyListeners();
   }
 
-  void hide(Doc d) {
+  Future<void> hide(Doc d) async {
     d.hidden = true;
+    final token = currentSession?.token;
+    if (token != null && d.id.isNotEmpty) {
+      try {
+        await DocumentService.updateFlag(d.id, hidden: true, token: token);
+      } catch (_) {}
+    }
     if (selectedDoc == d) page = 'Document Library';
     toast('Document hidden from primary library view.');
     notifyListeners();
   }
 
-  void unhide(Doc d) {
+  Future<void> unhide(Doc d) async {
     d.hidden = false;
+    final token = currentSession?.token;
+    if (token != null && d.id.isNotEmpty) {
+      try {
+        await DocumentService.updateFlag(d.id, hidden: false, token: token);
+      } catch (_) {}
+    }
     page = 'Document Library';
     toast('Document restored to main library view.');
     notifyListeners();
   }
 
-  void delete(Doc d) {
+  Future<void> delete(Doc d) async {
     d.deleted = true;
+    final token = currentSession?.token;
+    if (token != null && d.id.isNotEmpty) {
+      try {
+        await DocumentService.updateFlag(d.id, deleted: true, token: token);
+      } catch (_) {}
+    }
     if (selectedDoc == d) page = 'Document Library';
     toast('Moved to Deleted Documents. Can be restored anytime.');
     notifyListeners();
   }
 
-  void restore(Doc d) {
+  Future<void> restore(Doc d) async {
     d.deleted = false;
+    final token = currentSession?.token;
+    if (token != null && d.id.isNotEmpty) {
+      try {
+        await DocumentService.updateFlag(d.id, deleted: false, token: token);
+      } catch (_) {}
+    }
     toast('Document restored to active library.');
     notifyListeners();
   }
 
-  void permanentlyRemove(Doc d) {
+  Future<void> permanentlyRemove(Doc d) async {
+    final token = currentSession?.token;
+    if (token != null && d.id.isNotEmpty) {
+      try {
+        await DocumentService.deletePermanently(d.id, token);
+      } catch (_) {}
+    }
     docs.remove(d);
     if (selectedDoc == d) page = 'Document Library';
     toast('Document permanently erased.');
@@ -295,7 +531,25 @@ class WorkspaceController extends ChangeNotifier {
     notifyListeners();
   }
 
-  void saveDocText(Doc d, String text) {
+  Future<void> saveDocText(Doc d, String text) async {
+    final token = currentSession?.token;
+    if (token != null && d.id.isNotEmpty) {
+      try {
+        final updated = await DocumentService.correctText(d.id, text, token);
+        d.text = updated.text;
+        d.status = updated.status;
+        d.category = updated.category;
+        d.type = updated.type;
+        d.author = updated.author;
+        d.expiry = updated.expiry;
+        d.summary = updated.summary;
+        toast('Text corrections saved & document re-sorted.');
+        notifyListeners();
+        return;
+      } catch (e) {
+        toast('Failed to save correction to server: $e');
+      }
+    }
     d.text = text;
     d.status = 'Ready';
     toast('Text corrections saved. Status updated to Ready.');
@@ -304,7 +558,7 @@ class WorkspaceController extends ChangeNotifier {
 
   void notify() => notifyListeners();
 
-  void saveDocDetails(
+  Future<void> saveDocDetails(
     Doc d, {
     required String name,
     required String category,
@@ -312,22 +566,48 @@ class WorkspaceController extends ChangeNotifier {
     required String author,
     DateTime? expiry,
     String? expiryString,
-  }) {
+  }) async {
+    DateTime? parsedExpiry = expiry;
+    if (expiryString != null) {
+      if (expiryString.trim().isNotEmpty) {
+        try {
+          parsedExpiry = DateTime.parse(expiryString.trim());
+        } catch (_) {}
+      } else {
+        parsedExpiry = null;
+      }
+    }
+
+    final token = currentSession?.token;
+    if (token != null && d.id.isNotEmpty) {
+      try {
+        final updated = await DocumentService.updateDetails(
+          d.id,
+          name: name,
+          category: category,
+          type: type,
+          author: author,
+          expiry: parsedExpiry,
+          token: token,
+        );
+        d.name = updated.name;
+        d.category = updated.category;
+        d.type = updated.type;
+        d.author = updated.author;
+        d.expiry = updated.expiry;
+        toast('Document details updated.');
+        notifyListeners();
+        return;
+      } catch (e) {
+        toast('Failed to update details on server: $e');
+      }
+    }
+
     d.name = name;
     d.category = category;
     d.type = type;
     d.author = author;
-    if (expiryString != null) {
-      if (expiryString.trim().isNotEmpty) {
-        try {
-          d.expiry = DateTime.parse(expiryString.trim());
-        } catch (_) {}
-      } else {
-        d.expiry = null;
-      }
-    } else {
-      d.expiry = expiry;
-    }
+    d.expiry = parsedExpiry;
     toast('Document details updated.');
     notifyListeners();
   }
@@ -375,8 +655,16 @@ class WorkspaceController extends ChangeNotifier {
 
   // ─── Admin Actions ────────────────────────────────────────────────────────────
 
-  void updateAccountStatus(DemoAccount a, String status) {
+  Future<void> updateAccountStatus(DemoAccount a, String status) async {
     a.status = status;
+    final isSuspended = status == 'Suspended';
+    if (currentSession?.token != null && a.id != null) {
+      await AuthService.updateSuspension(
+        userId: a.id!,
+        isSuspended: isSuspended,
+        token: currentSession!.token,
+      );
+    }
     toast(status == 'Suspended'
         ? "${a.name}'s account has been suspended."
         : "${a.name}'s account has been reactivated.");
@@ -392,70 +680,101 @@ class WorkspaceController extends ChangeNotifier {
 
   // ─── AI Assistant ─────────────────────────────────────────────────────────────
 
-  void askAssistant(String question) {
-    chat.add(ChatTurn(true, question));
-    final q = question.toLowerCase();
-
-    final cvDoc = docs.firstWhere((d) => d.id == 'd12', orElse: () => docs[0]);
-    final slideDoc = docs.firstWhere((d) => d.id == 'd13', orElse: () => docs[1]);
-
-    if (q.contains('passport') || q.contains('expire')) {
-      chat.add(ChatTurn(
-        false,
-        'According to your Passport record, it was issued by Example Republic and is valid until April 18, 2027. (179 days remaining).',
-        source: docs[3],
-      ));
-    } else if (q.contains('cv') ||
-        q.contains('resume') ||
-        q.contains('experience') ||
-        q.contains('job')) {
-      chat.add(ChatTurn(
-        false,
-        'Mera DocSphere AI aapki Drive se synced file dhoond laya hai! Aapka "Senior Software Engineer CV & Resume" mil gaya hai, jisme 5+ years experience (TechSphere Solutions), Flutter, Python, Qdrant Vector Search aur MSc Data Science credentials shamil hain.',
-        source: cvDoc,
-      ));
-    } else if (q.contains('slide') ||
-        q.contains('presentation') ||
-        q.contains('topic') ||
-        q.contains('cloud') ||
-        q.contains('pitch')) {
-      chat.add(ChatTurn(
-        false,
-        'Aapki Drive se 4 din pehle di gayi presentation slide mil gayi hai: "AI & Cloud Architecture Slides". Is slide deck ka main topic: Cloud AI Architecture, Embedding Personal Documents, Qdrant RAG pipeline, aur Life Canvas Knowledge Graph hai.',
-        source: slideDoc,
-      ));
-    } else if (q.contains('drive') ||
-        q.contains('folder') ||
-        q.contains('sync') ||
-        q.contains('link')) {
-      chat.add(ChatTurn(
-        false,
-        'DocSphere AI aapki connected Drive / Local Folder ke sath active sync mein hai. Is folder ke tamam PDFs, presentation slides, photos, aur docs automatically scan, OCR extract, aur semantic index ho chuke hain.',
-        source: slideDoc,
-      ));
-    } else if (q.contains('degree') ||
-        q.contains('transcript') ||
-        q.contains('study') ||
-        q.contains('academic')) {
-      chat.add(ChatTurn(
-        false,
-        'You have an official Academic Transcript from Northbridge University for the MSc Data Science programme completed on 2025-06-12 with Distinction.',
-        source: docs[0],
-      ));
-    } else if (q.contains('review')) {
-      chat.add(ChatTurn(
-        false,
-        'Your University Certificate currently has low-confidence extracted fields and requires manual verification in the OCR Review workspace.',
-        source: docs[2],
-      ));
-    } else {
-      chat.add(ChatTurn(
-        false,
-        'Maine aapke synced Drive aur documents knowledge base ko semantic search kiya. Related matching documents mil gaye hain with high similarity score.',
-        source: docs[0],
-      ));
+  /// UC12: Semantic search using backend API
+  Future<void> smartSearch(String queryText) async {
+    if (queryText.trim().isEmpty) {
+      searchResults = [];
+      searchError = null;
+      searchLoading = false;
+      notifyListeners();
+      return;
     }
+
+    final token = currentSession?.token;
+    if (token == null) {
+      // Fallback to client-side search when not signed in
+      searchResults = [];
+      searchError = null;
+      searchLoading = false;
+      notifyListeners();
+      return;
+    }
+
+    searchLoading = true;
+    searchError = null;
     notifyListeners();
+
+    try {
+      final response = await DocumentService.searchDocuments(queryText, token);
+      searchResults = response.results;
+      searchError = null;
+    } catch (e) {
+      searchResults = [];
+      searchError = e.toString().replaceFirst('Exception: ', '');
+    } finally {
+      searchLoading = false;
+      notifyListeners();
+    }
+  }
+
+  /// UC13: Ask AI assistant with real backend grounded RAG (replaces hardcoded responses)
+  Future<void> askAssistant(String question) async {
+    chat.add(ChatTurn(true, question));
+    notifyListeners();
+
+    final token = currentSession?.token;
+    if (token == null) {
+      // Offline fallback: no backend connection
+      chat.add(ChatTurn(
+        false,
+        'You need to be signed in to use the AI Assistant. Please log in first.',
+      ));
+      notifyListeners();
+      return;
+    }
+
+    if (docs.isEmpty) {
+      chat.add(ChatTurn(
+        false,
+        'There are no documents in this library yet, so there is nothing to answer from.',
+      ));
+      notifyListeners();
+      return;
+    }
+
+    // Show loading indicator
+    assistantLoading = true;
+    notifyListeners();
+
+    try {
+      final response = await DocumentService.askAssistant(question, token);
+
+      // Find the source doc in local list for clickable navigation
+      Doc? sourceDoc;
+      if (response.sourceDocument != null) {
+        sourceDoc = docs.firstWhere(
+          (d) => d.id == response.sourceDocument!.id,
+          orElse: () => response.sourceDocument!,
+        );
+      } else if (response.sources.isNotEmpty) {
+        try {
+          sourceDoc = docs.firstWhere((d) => d.id == response.sources.first.id);
+        } catch (_) {
+          // Source doc not in local list — no citation link
+        }
+      }
+
+      chat.add(ChatTurn(false, response.answer, source: sourceDoc));
+    } catch (e) {
+      final errorMsg = e.toString().replaceFirst('Exception: ', '');
+      chat.add(ChatTurn(
+        false,
+        'Sorry, I encountered an error: $errorMsg. Please try again.',
+      ));
+    } finally {
+      assistantLoading = false;
+      notifyListeners();
+    }
   }
 
   // ─── Query/Filter Helpers ─────────────────────────────────────────────────────

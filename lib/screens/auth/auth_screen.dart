@@ -213,8 +213,22 @@ class _AuthFormState extends State<_AuthForm> {
   bool showPass = false;
   bool loading = false;
   String? error;
+  bool accountSuspended = false;
   bool showLoginOption = false; // UC01 alternative: email already registered
   bool showSignUpOption = false; // UC02 alternative: no account exists
+
+  static const weakPasswordMessage =
+      'Password is too weak. Use at least 8 characters, including a letter and a number.';
+
+  @override
+  void initState() {
+    super.initState();
+    final notice = widget.controller.consumeAuthNotice();
+    if (notice != null) {
+      error = notice.$1;
+      accountSuspended = notice.$2;
+    }
+  }
 
   @override
   void dispose() {
@@ -226,11 +240,10 @@ class _AuthFormState extends State<_AuthForm> {
   }
 
   void _clearState() {
-    setState(() {
-      error = null;
-      showLoginOption = false;
-      showSignUpOption = false;
-    });
+    error = null;
+    accountSuspended = false;
+    showLoginOption = false;
+    showSignUpOption = false;
   }
 
   @override
@@ -350,8 +363,11 @@ class _AuthFormState extends State<_AuthForm> {
                 children: [
                   Row(
                     children: [
-                      const Icon(Icons.error_outline,
-                          size: 16, color: AppColors.danger),
+                      Icon(
+                        accountSuspended ? Icons.block : Icons.error_outline,
+                        size: 16,
+                        color: AppColors.danger,
+                      ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
@@ -435,7 +451,7 @@ class _AuthFormState extends State<_AuthForm> {
             children: [
               Expanded(
                 child: OutlinedButton.icon(
-                  onPressed: () => widget.controller.signIn(asAdmin: false),
+                  onPressed: loading ? null : () => _loginDemo(asAdmin: false),
                   icon: const Icon(Icons.person, size: 16),
                   label: const Text('Open Owner demo'),
                 ),
@@ -443,7 +459,7 @@ class _AuthFormState extends State<_AuthForm> {
               const SizedBox(width: 8),
               Expanded(
                 child: OutlinedButton.icon(
-                  onPressed: () => widget.controller.signIn(asAdmin: true),
+                  onPressed: loading ? null : () => _loginDemo(asAdmin: true),
                   icon: const Icon(Icons.shield, size: 16),
                   label: const Text('Open Admin demo'),
                 ),
@@ -496,8 +512,10 @@ class _AuthFormState extends State<_AuthForm> {
         setState(() => error = 'Please enter a valid email address.');
         return;
       }
-      if (pass.length < 6) {
-        setState(() => error = 'Password must be at least 6 characters long.');
+      if (pass.length < 8 ||
+          !RegExp(r'[A-Za-z]').hasMatch(pass) ||
+          !RegExp(r'\d').hasMatch(pass)) {
+        setState(() => error = weakPasswordMessage);
         return;
       }
       if (pass != confirm.text) {
@@ -560,6 +578,40 @@ class _AuthFormState extends State<_AuthForm> {
       setState(() {
         error = result.errorMessage ?? 'Login failed. Please check your credentials.';
         showSignUpOption = result.isNoAccount;
+        accountSuspended = result.isSuspended;
+      });
+    }
+  }
+
+  // Quick access authentication via real backend API
+  Future<void> _loginDemo({required bool asAdmin}) async {
+    setState(() {
+      loading = true;
+      _clearState();
+    });
+
+    final mail = asAdmin ? 'admin@docsphere.ai' : 'demo.owner@docsphere.ai';
+    final pass = asAdmin ? 'Admin@DocSphere2026' : 'Owner@DocSphere2026';
+
+    final result = await AuthService.login(
+      email: mail,
+      password: pass,
+    );
+
+    setState(() => loading = false);
+
+    if (result.success && result.session != null) {
+      widget.controller.toast(
+        asAdmin
+            ? 'Signed in as Administrator (verified via backend).'
+            : 'Signed in as Demo Document Owner (verified via backend).',
+      );
+      widget.controller.applySession(result.session!);
+    } else {
+      setState(() {
+        error = result.errorMessage ?? 'Authentication failed. Please verify the backend is running.';
+        showSignUpOption = result.isNoAccount;
+        accountSuspended = result.isSuspended;
       });
     }
   }

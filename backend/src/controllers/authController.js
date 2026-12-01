@@ -1,12 +1,33 @@
 // UC01, UC02, UC03: Authentication Controller
 const User = require('../models/User');
 const jwt = require('jsonwebtoken');
+const { getJwtSecret } = require('../config/jwt');
 
-// Helper to generate JWT Token
+const weakPasswordMessage =
+  'Password is too weak. Use at least 8 characters, including a letter and a number.';
+
+const passwordError = (password) => {
+  if (
+    !password ||
+    password.length < 8 ||
+    !/[A-Za-z]/.test(password) ||
+    !/\d/.test(password)
+  ) {
+    return weakPasswordMessage;
+  }
+  return null;
+};
+
+// Helper to generate JWT Token. tv is the user's current token version.
 const generateToken = (user) => {
   return jwt.sign(
-    { id: user._id, email: user.email, role: user.role },
-    process.env.JWT_SECRET || 'fallback_secret',
+    {
+      id: user._id,
+      email: user.email,
+      role: user.role,
+      tv: user.tokenVersion || 0,
+    },
+    getJwtSecret(),
     { expiresIn: '30d' }
   );
 };
@@ -35,10 +56,11 @@ exports.register = async (req, res) => {
       });
     }
 
-    if (password.length < 6) {
+    const weak = passwordError(password);
+    if (weak) {
       return res.status(400).json({
         success: false,
-        message: 'Password is too weak. Must be at least 6 characters long.',
+        message: weak,
       });
     }
 
@@ -161,7 +183,7 @@ exports.login = async (req, res) => {
 // UC03: Log Out
 exports.logout = async (req, res) => {
   try {
-    // In JWT architecture, client clears stored token.
+    await User.findByIdAndUpdate(req.user.id, { $inc: { tokenVersion: 1 } });
     return res.status(200).json({
       success: true,
       message: 'Logged out successfully.',
@@ -200,6 +222,93 @@ exports.getMe = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: error.message || 'Server error.',
+    });
+  }
+};
+
+// @desc    Get all users (Admin only, UC31/UC32/UC33 management)
+// @route   GET /api/auth/users
+// @access  Private (Admin)
+exports.getUsers = async (req, res) => {
+  try {
+    const users = await User.find({})
+      .select('-password')
+      .sort({ createdAt: -1 });
+
+    return res.status(200).json({
+      success: true,
+      count: users.length,
+      users: users.map((u) => ({
+        id: u._id,
+        fullName: u.fullName,
+        email: u.email,
+        role: u.role,
+        isSuspended: u.isSuspended,
+        createdAt: u.createdAt,
+      })),
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: error.message || 'Server error fetching users.',
+    });
+  }
+};
+
+// @desc    Update user suspension status (Admin only, UC31 Suspend / UC32 Reactivate)
+// @route   PATCH /api/auth/users/:id/status
+// @access  Private (Admin)
+exports.updateUserStatus = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { isSuspended } = req.body;
+
+    if (typeof isSuspended !== 'boolean') {
+      return res.status(400).json({
+        success: false,
+        message: 'Please provide isSuspended as a boolean value (true or false).',
+      });
+    }
+
+    if (id === req.user.id) {
+      return res.status(400).json({
+        success: false,
+        message: 'Administrators cannot alter their own suspension status.',
+      });
+    }
+
+    const targetUser = await User.findById(id);
+    if (!targetUser) {
+      return res.status(404).json({
+        success: false,
+        message: 'Target user not found.',
+      });
+    }
+
+    targetUser.isSuspended = isSuspended;
+    // UC31 Step 6: When suspended, invalidate all active tokens for that user
+    if (isSuspended) {
+      targetUser.tokenVersion = (targetUser.tokenVersion || 0) + 1;
+    }
+    await targetUser.save();
+
+    return res.status(200).json({
+      success: true,
+      message: isSuspended
+        ? `Account for ${targetUser.email} has been suspended.`
+        : `Account for ${targetUser.email} has been reactivated.`,
+      user: {
+        id: targetUser._id,
+        fullName: targetUser.fullName,
+        email: targetUser.email,
+        role: targetUser.role,
+        isSuspended: targetUser.isSuspended,
+      },
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: error.message || 'Server error updating user status.',
     });
   }
 };

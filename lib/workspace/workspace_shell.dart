@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -19,6 +21,8 @@ import '../screens/library/library_screen.dart';
 import '../screens/profile/profile_screen.dart';
 import '../screens/search/search_screen.dart';
 import '../screens/settings/settings_screen.dart';
+import '../services/api_config.dart';
+import '../services/auth_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_components.dart';
 import '../widgets/nav_sidebar.dart';
@@ -35,12 +39,30 @@ class WorkspaceShell extends StatefulWidget {
 
 class _WorkspaceShellState extends State<WorkspaceShell> {
   late final WorkspaceController _controller;
+  bool _checkingSession = true;
 
   @override
   void initState() {
     super.initState();
     _controller = WorkspaceController();
     _controller.addListener(_onControllerUpdate);
+    _restoreSession();
+  }
+
+  Future<void> _restoreSession() async {
+    try {
+      final result = await AuthService.restore();
+      if (!mounted) return;
+      if (result.success && result.session != null) {
+        _controller.applySession(result.session!);
+      } else if (result.errorMessage != null) {
+        _controller.pendingAuthMessage = result.errorMessage;
+        _controller.pendingAuthSuspended = result.isSuspended;
+      }
+    } catch (_) {
+      // Stay on the sign-in screen when preferences or the network call fail.
+    }
+    if (mounted) setState(() => _checkingSession = false);
   }
 
   void _onControllerUpdate() {
@@ -60,6 +82,7 @@ class _WorkspaceShellState extends State<WorkspaceShell> {
     final selected = <LocalPick>[];
     String? error;
     bool dragging = false;
+    bool isUploading = false;
 
     await showDialog<void>(
       context: context,
@@ -68,13 +91,14 @@ class _WorkspaceShellState extends State<WorkspaceShell> {
           title: const Text('Add Documents to DocSphereAI'),
           content: SizedBox(
             width: 680,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
                 const NoticeBanner(
                   message:
-                      'Local Processing Mode: Drag and drop files to simulate multi-stage OCR reading, classification, and vector indexing.',
+                      'Secure OCR Pipeline: Files are processed with text extraction, automatic categorization, and metadata indexing.',
                 ),
                 const SizedBox(height: 14),
                 // Drop Target
@@ -87,9 +111,21 @@ class _WorkspaceShellState extends State<WorkspaceShell> {
                     for (final file in details.files) {
                       final ext = file.name.contains('.')
                           ? file.name.split('.').last.toLowerCase()
-                          : 'folder';
+                          : 'doc';
                       final length = await file.length();
-                      good.add(LocalPick(file.name, length, ext));
+                      List<int>? bytes;
+                      try {
+                        bytes = await file.readAsBytes();
+                      } catch (_) {}
+                      good.add(
+                        LocalPick(
+                          file.name,
+                          length,
+                          ext,
+                          path: file.path.isNotEmpty ? file.path : null,
+                          bytes: bytes,
+                        ),
+                      );
                     }
                     refresh(() {
                       selected.addAll(good);
@@ -123,13 +159,13 @@ class _WorkspaceShellState extends State<WorkspaceShell> {
                           const SizedBox(height: 8),
                           Text(
                             dragging
-                                ? 'Release to add entire folder & documents'
-                                : 'Drag & drop entire folders, slides, photos, or documents (No size limit)',
+                                ? 'Release to add documents'
+                                : 'Drag & drop documents, scans, or photos (PDF, PNG, JPG, TXT)',
                             style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
                               color: dragging
-                                  ? AppColors.primary
+                                 ? AppColors.primary
                                   : AppColors.ink,
                             ),
                           ),
@@ -140,45 +176,79 @@ class _WorkspaceShellState extends State<WorkspaceShell> {
                             alignment: WrapAlignment.center,
                             children: [
                               OutlinedButton.icon(
-                                onPressed: () async {
-                                  final result = await FilePicker.pickFiles(
-                                    allowMultiple: true,
-                                  );
-                                  if (result != null) {
-                                    refresh(() {
-                                      for (final f in result.files) {
-                                        selected.add(
-                                          LocalPick(
-                                            f.name,
-                                            f.size,
-                                            f.extension ?? 'doc',
-                                          ),
+                                onPressed: isUploading
+                                    ? null
+                                    : () async {
+                                        final result = await FilePicker.pickFiles(
+                                          allowMultiple: true,
+                                          withData: true,
                                         );
-                                      }
-                                    });
-                                  }
-                                },
+                                        if (result != null) {
+                                          refresh(() {
+                                            for (final f in result.files) {
+                                              selected.add(
+                                                LocalPick(
+                                                  f.name,
+                                                  f.size,
+                                                  f.extension ?? 'doc',
+                                                  path: (f.path != null && f.path!.isNotEmpty) ? f.path : null,
+                                                  bytes: f.bytes,
+                                                ),
+                                              );
+                                            }
+                                          });
+                                        }
+                                      },
                                 icon: const Icon(Icons.file_open_outlined, size: 16),
                                 label: const Text('Browse Files'),
                               ),
                               FilledButton.tonalIcon(
-                                onPressed: () async {
-                                  final dirPath = await FilePicker.getDirectoryPath();
-                                  if (dirPath != null) {
-                                    refresh(() {
-                                      final folderName = dirPath.split(RegExp(r'[\\/]')).last;
-                                      selected.addAll([
-                                        LocalPick('$folderName/Slides_Presentation.pptx', 1845000, 'pptx'),
-                                        LocalPick('$folderName/CV_Resume_Final.pdf', 320000, 'pdf'),
-                                        LocalPick('$folderName/Project_Documentation.docx', 510000, 'docx'),
-                                        LocalPick('$folderName/ID_Passport_Photo.png', 890000, 'png'),
-                                      ]);
-                                      _controller.toast('Synced Drive/Folder: $folderName with all documents, slides & photos');
-                                    });
-                                  }
-                                },
+                                onPressed: isUploading
+                                    ? null
+                                    : () async {
+                                        final dirPath = await FilePicker.getDirectoryPath();
+                                        if (dirPath != null) {
+                                          final dir = Directory(dirPath);
+                                          final folderName = dirPath.split(RegExp(r'[\\/]')).last;
+                                          final allowed = {'pdf', 'png', 'jpg', 'jpeg', 'webp', 'txt'};
+                                          final picked = <LocalPick>[];
+                                          if (dir.existsSync()) {
+                                            try {
+                                              final entries = dir.listSync(recursive: false);
+                                              for (final entity in entries) {
+                                                if (entity is File) {
+                                                  final name = entity.uri.pathSegments.last;
+                                                  final ext = name.contains('.')
+                                                      ? name.split('.').last.toLowerCase()
+                                                      : '';
+                                                  if (allowed.contains(ext)) {
+                                                    picked.add(
+                                                      LocalPick(
+                                                        name,
+                                                        entity.lengthSync(),
+                                                        ext,
+                                                        path: entity.path,
+                                                      ),
+                                                    );
+                                                  }
+                                                }
+                                              }
+                                            } catch (e) {
+                                              error = 'Error reading directory: $e';
+                                            }
+                                          }
+                                          refresh(() {
+                                            if (picked.isNotEmpty) {
+                                              selected.addAll(picked);
+                                              _controller.toast('Found ${picked.length} document(s) in $folderName');
+                                            } else {
+                                              _controller.toast('No compatible documents (PDF/Images/TXT) in $folderName');
+                                            }
+                                          });
+                                        }
+                                      },
                                 icon: const Icon(Icons.add_to_drive, size: 16),
-                                label: const Text('Sync Drive / Folder'),
+                                label: const Text('Sync Folder'),
                               ),
                             ],
                           ),
@@ -199,86 +269,137 @@ class _WorkspaceShellState extends State<WorkspaceShell> {
                 ],
                 const SizedBox(height: 14),
                 if (selected.isNotEmpty) ...[
-                  const Text(
-                    'SELECTED FILES TO PROCESS',
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.mutedLight,
-                      letterSpacing: 0.5,
-                    ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'SELECTED FILES (${selected.length})',
+                        style: const TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.mutedLight,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+                      if (!isUploading)
+                        TextButton(
+                          onPressed: () => refresh(() => selected.clear()),
+                          style: TextButton.styleFrom(
+                            padding: EdgeInsets.zero,
+                            minimumSize: const Size(50, 24),
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          ),
+                          child: const Text('Clear all', style: TextStyle(fontSize: 11)),
+                        ),
+                    ],
                   ),
                   const SizedBox(height: 6),
-                  Container(
-                    constraints: const BoxConstraints(maxHeight: 160),
-                    child: ListView.builder(
-                      shrinkWrap: true,
-                      itemCount: selected.length,
-                      itemBuilder: (context, idx) {
-                        final pick = selected[idx];
-                        return ListTile(
-                          dense: true,
-                          contentPadding: EdgeInsets.zero,
-                          leading: const Icon(
-                            Icons.description_outlined,
-                            color: AppColors.primary,
-                          ),
-                          title: Text(
-                            pick.name,
-                            style: const TextStyle(fontWeight: FontWeight.w600),
-                          ),
-                          subtitle: Text(
-                            '${(pick.size / 1024).toStringAsFixed(1)} KB · .${pick.extension}',
-                          ),
-                          trailing: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              StatusBadge(label: pick.status),
-                              IconButton(
-                                icon: const Icon(Icons.close, size: 16),
-                                onPressed: () => refresh(
-                                  () => selected.removeAt(idx),
-                                ),
+                  ...selected.asMap().entries.map((entry) {
+                    final idx = entry.key;
+                    final pick = entry.value;
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 6),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: AppColors.surfaceSubtle,
+                          borderRadius: BorderRadius.circular(AppRadius.md),
+                          border: Border.all(color: AppColors.line),
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.description_outlined,
+                              color: AppColors.primary,
+                              size: 20,
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    pick.name,
+                                    style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  Text(
+                                    '${(pick.size / 1024).toStringAsFixed(1)} KB · .${pick.extension}',
+                                    style: const TextStyle(fontSize: 11, color: AppColors.muted),
+                                  ),
+                                ],
                               ),
-                            ],
-                          ),
-                        );
-                      },
-                    ),
-                  ),
+                            ),
+                            StatusBadge(label: pick.status),
+                            const SizedBox(width: 6),
+                            IconButton(
+                              icon: const Icon(Icons.close, size: 16),
+                              onPressed: isUploading
+                                  ? null
+                                  : () => refresh(() => selected.removeAt(idx)),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  }),
                 ],
               ],
             ),
           ),
+          ),
           actions: [
             TextButton(
-              onPressed: () => Navigator.pop(context),
+              onPressed: isUploading ? null : () => Navigator.pop(context),
               child: const Text('Cancel'),
             ),
             FilledButton(
-              onPressed: selected.isEmpty
+              onPressed: selected.isEmpty || isUploading
                   ? null
-                  : () {
+                  : () async {
+                      refresh(() => isUploading = true);
+                      int successCount = 0;
                       for (final p in selected) {
-                        _controller.docs.insert(
-                          0,
-                          Doc(
-                            p.name.split('.').first,
-                            'Other',
-                            'Uploaded file',
-                            'Processing',
-                            DateTime.now(),
-                            summary:
-                                'Added from local upload. Text extraction queued.',
-                          ),
-                        );
+                        try {
+                          Doc? doc;
+                          if (p.bytes != null && p.bytes!.isNotEmpty) {
+                            doc = await _controller.uploadDocumentBytes(
+                              p.bytes!,
+                              p.name,
+                            );
+                          } else if (p.path != null && p.path!.isNotEmpty) {
+                            doc = await _controller.uploadDocumentFile(
+                              p.path!,
+                              fileName: p.name,
+                            );
+                          } else {
+                            _controller.toast('Cannot read file "${p.name}". Please pick it again.', error: true);
+                            continue;
+                          }
+
+                          if (doc != null) {
+                            successCount++;
+                          }
+                        } catch (e) {
+                          _controller.toast('Error uploading ${p.name}: $e', error: true);
+                        }
                       }
-                      _controller.notify();
-                      Navigator.pop(context);
-                      _controller
-                          .toast('${selected.length} document(s) added.');
+                      if (context.mounted) {
+                        Navigator.pop(context);
+                      }
+                      _controller.toast('$successCount document(s) processed.');
                     },
-              child: Text('Process ${selected.length} File(s)'),
+              child: isUploading
+                  ? const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
+                    )
+                  : Text('Process ${selected.length} File(s)'),
             ),
           ],
         ),
@@ -323,31 +444,31 @@ class _WorkspaceShellState extends State<WorkspaceShell> {
                           Text(
                             d.name,
                             style: const TextStyle(fontWeight: FontWeight.w700),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
-                          const Divider(height: 20),
-                          ...List.generate(
-                            8,
-                            (i) => Container(
-                              height: 6,
-                              width: i % 2 == 0 ? 210 : 250,
-                              margin: const EdgeInsets.only(bottom: 10),
-                              decoration: BoxDecoration(
-                                color: i == 2
-                                    ? AppColors.warningBg
-                                    : const Color(0xFFE8EEF5),
-                                borderRadius: BorderRadius.circular(3),
-                                border: i == 2
-                                    ? Border.all(color: AppColors.warning)
-                                    : null,
-                              ),
-                            ),
+                          const Divider(height: 16),
+                          Expanded(
+                            child: (d.id.isNotEmpty && d.isImage)
+                                ? ClipRRect(
+                                    borderRadius: BorderRadius.circular(4),
+                                    child: Image.network(
+                                      '${ApiConfig.baseUrl}/documents/${d.id}/file',
+                                      headers: _controller.currentSession?.token != null
+                                          ? {'Authorization': 'Bearer ${_controller.currentSession!.token}'}
+                                          : null,
+                                      fit: BoxFit.contain,
+                                      errorBuilder: (_, __, ___) => _buildSimulatedLines(),
+                                    ),
+                                  )
+                                : _buildSimulatedLines(),
                           ),
-                          const Spacer(),
+                          const SizedBox(height: 8),
                           const Text(
-                            'Low confidence areas highlighted in amber',
+                            'Original Document Preview',
                             style: TextStyle(
                               fontSize: 10.5,
-                              color: AppColors.warning,
+                              color: AppColors.muted,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -418,6 +539,25 @@ class _WorkspaceShellState extends State<WorkspaceShell> {
     text.dispose();
   }
 
+  Widget _buildSimulatedLines() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: List.generate(
+        8,
+        (i) => Container(
+          height: 6,
+          width: i % 2 == 0 ? 210 : 250,
+          margin: const EdgeInsets.only(bottom: 10),
+          decoration: BoxDecoration(
+            color: i == 2 ? AppColors.warningBg : const Color(0xFFE8EEF5),
+            borderRadius: BorderRadius.circular(3),
+            border: i == 2 ? Border.all(color: AppColors.warning) : null,
+          ),
+        ),
+      ),
+    );
+  }
+
   Future<void> _editDoc(Doc d) async {
     final name = TextEditingController(text: d.name);
     final type = TextEditingController(text: d.type);
@@ -427,7 +567,9 @@ class _WorkspaceShellState extends State<WorkspaceShell> {
           ? ''
           : '${d.expiry!.year}-${d.expiry!.month.toString().padLeft(2, '0')}-${d.expiry!.day.toString().padLeft(2, '0')}',
     );
-    var category = d.category;
+    var category = WorkspaceController.categories.contains(d.category)
+        ? d.category
+        : 'Other';
 
     final saved = await showDialog<bool>(
       context: context,
@@ -941,9 +1083,11 @@ class _WorkspaceShellState extends State<WorkspaceShell> {
     return ScaffoldMessenger(
       key: _controller.messengerKey,
       child: Scaffold(
-        body: _controller.signedIn
-            ? _workspaceLayout()
-            : AuthScreen(controller: _controller),
+        body: _checkingSession
+            ? const Center(child: CircularProgressIndicator())
+            : _controller.signedIn
+                ? _workspaceLayout()
+                : AuthScreen(controller: _controller),
       ),
     );
   }
