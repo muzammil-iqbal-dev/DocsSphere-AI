@@ -89,6 +89,50 @@ class ClassifierService {
       type = 'Research Paper';
       author = 'Academic Publisher';
     } else if (
+      lower.includes('insurance') ||
+      lower.includes('policy number') ||
+      lower.includes('premium')
+    ) {
+      category = 'Finance';
+      type = 'Insurance Policy';
+      author = this._extractAuthority(text, ['insurance', 'assurance', 'takaful', 'ltd', 'corp']) || 'Insurance Provider';
+    } else if (
+      lower.includes('salary slip') ||
+      lower.includes('payslip') ||
+      lower.includes('payroll') ||
+      lower.includes('offer letter') ||
+      lower.includes('experience letter')
+    ) {
+      category = 'Career';
+      type = lower.includes('offer')
+        ? 'Offer Letter'
+        : lower.includes('experience')
+          ? 'Experience Letter'
+          : 'Salary Slip';
+      author = this._extractAuthority(text, ['ltd', 'inc', 'corp', 'technologies', 'systems', 'hr']) || 'Employer';
+    } else if (
+      lower.includes('prescription') ||
+      lower.includes('diagnosis') ||
+      lower.includes('hospital') ||
+      lower.includes('clinic') ||
+      lower.includes('lab report') ||
+      lower.includes('patient')
+    ) {
+      category = 'Other';
+      type = lower.includes('lab') ? 'Medical Lab Report' : 'Medical Prescription';
+      author = this._extractAuthority(text, ['hospital', 'clinic', 'medical', 'laboratory', 'lab', 'dr.']) || 'Healthcare Provider';
+    } else if (
+      lower.includes('flight') ||
+      lower.includes('boarding pass') ||
+      lower.includes('itinerary') ||
+      lower.includes('pnr') ||
+      lower.includes('airline') ||
+      lower.includes('ticket')
+    ) {
+      category = 'Other';
+      type = 'Travel Ticket / Itinerary';
+      author = this._extractAuthority(text, ['airlines', 'airways', 'aviation', 'railways', 'travel']) || 'Travel Carrier';
+    } else if (
       lower.includes('curriculum vitae') ||
       lower.includes('resume') ||
       lower.includes('work experience') ||

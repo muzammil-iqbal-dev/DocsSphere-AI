@@ -790,8 +790,12 @@ function filterByStrictDocTypes(retrievalResult, understanding, rawText = '') {
 async function handleSearchAndCompose(understanding, rawText, userId) {
   const lang = understanding.language || 'en';
 
-  // Fast path: direct structured DocumentFact lookup for fact_question
-  if (understanding.intent === 'fact_question' || (understanding.entities && understanding.entities.fact_field)) {
+  // Fast path: direct structured DocumentFact lookup whenever a known fact_field is asked
+  const detectedFactField = resolveFactFieldName(
+    understanding.entities && understanding.entities.fact_field,
+    understanding.resolved_query || rawText
+  );
+  if (understanding.intent === 'fact_question' || detectedFactField) {
     const factRes = await tryFactLookup(understanding, userId, rawText);
     if (factRes) return factRes;
   }

@@ -217,7 +217,7 @@ class OcrService {
         if (ext === '.png') mime = 'image/png';
         else if (ext === '.webp') mime = 'image/webp';
 
-        const prompt = 'Extract all visible text and details from this document image cleanly and accurately. If it is an ID card, certificate, prescription, or invoice, transcribe names, dates, numbers, and labels accurately. Output only the clean extracted text without conversational remarks.';
+        const prompt = 'Extract all visible text and details from this image cleanly and accurately (ID cards, certificates, prescriptions, bills, tickets, forms, receipts, etc.: transcribe all names, dates, numbers, and labels). If it is a diagram, chart, photo, or UI screenshot, also include a concise description of what is shown along with every visible heading, label, and number. Output only the clean extracted content without conversational remarks.';
 
         const result = await model.generateContent([
           prompt,

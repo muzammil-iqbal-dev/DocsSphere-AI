@@ -597,4 +597,106 @@ describe('Smart Assistant v2 (POST /api/assistant/ask) Suite', () => {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
   });
+
+  test('Dynamic document recognition works for ANY arbitrary document & PNG image without hardcoding', async () => {
+    const ownerD = await User.create({
+      fullName: 'Arbitrary Docs Owner',
+      email: `asst.any.${Date.now()}@example.com`,
+      password: 'Password123!',
+      role: 'Owner',
+    });
+    const tokenD = jwt.sign({ id: ownerD._id, role: 'Owner', tv: 0 }, process.env.JWT_SECRET, { expiresIn: '1h' });
+    const embedder = getEmbeddingProvider();
+    const vs = getVectorStoreProvider();
+
+    try {
+      const specs = [
+        {
+          name: 'Health Insurance Policy',
+          originalName: 'health_insurance.pdf',
+          filePath: 'uploads/test-health-ins.pdf',
+          mimeType: 'application/pdf',
+          size: 1400,
+          category: 'Finance',
+          type: 'Insurance Policy',
+          status: 'Ready',
+          author: 'Jubilee Health Insurance',
+          expiry: new Date('2027-08-01T12:00:00.000Z'),
+          text: 'Jubilee Health Insurance Policy Number JH-998877. Coverage: Hospitalization 1,000,000 PKR. Valid until August 1, 2027.',
+          summary: 'Health Insurance Policy valid until 2027-08-01.',
+        },
+        {
+          name: 'Apartment Rental Agreement',
+          originalName: 'lease_2026.pdf',
+          filePath: 'uploads/test-lease.pdf',
+          mimeType: 'application/pdf',
+          size: 1600,
+          category: 'Legal',
+          type: 'Legal Agreement',
+          status: 'Ready',
+          author: 'City Properties',
+          expiry: new Date('2026-11-30T12:00:00.000Z'),
+          text: 'Residential Apartment Rental Agreement for Flat 4B Islamabad. Monthly rent 55000 PKR. Lease valid until November 30, 2026.',
+          summary: 'Rental agreement expiring 2026-11-30.',
+        },
+        {
+          name: 'System Architecture Diagram',
+          originalName: 'arch_diagram.png',
+          filePath: 'uploads/test-arch.png',
+          mimeType: 'image/png',
+          size: 2200,
+          category: 'Other',
+          type: 'Image Diagram',
+          status: 'Ready',
+          author: 'Engineering Team',
+          text: 'System Architecture Diagram showing Flutter Frontend, Express REST API, MongoDB Atlas, and Qdrant Vector Database connected via HTTPS.',
+          summary: 'PNG diagram of Flutter, Express, MongoDB, and Qdrant.',
+        },
+      ];
+
+      for (const s of specs) {
+        const doc = await Document.create({ userId: ownerD._id, ...s });
+        const chunks = ChunkingService.createChunks(doc);
+        for (const ch of chunks) ch.embedding = await embedder.embedQuery(ch.textOriginal);
+        await vs.upsertChunks(chunks);
+        await FactsService.syncDocumentFacts(doc, chunks, 'ocr');
+      }
+
+      // 1. Arbitrary type question matches ONLY Health Insurance (never Rental Agreement)
+      const rHealth = await ask(tokenD, 'When does my health insurance expire?');
+      assert.equal(rHealth.status, 200);
+      assert.ok(['answer', 'documents'].includes(rHealth.body.type));
+      assert.ok(rHealth.body.sources.some((s) => s.name === 'Health Insurance Policy'));
+      assert.ok(!rHealth.body.sources.some((s) => s.name === 'Apartment Rental Agreement'));
+
+      // 2. Missing arbitrary type ("car insurance") must NOT leak "Health Insurance Policy"
+      const rCar = await ask(tokenD, 'When does my car insurance expire?');
+      assert.equal(rCar.status, 200);
+      assert.equal(rCar.body.type, 'not_found');
+      assert.equal(rCar.body.sources.length, 0);
+
+      // 3. PNG diagram query answers from the PNG image document
+      const rPng = await ask(tokenD, 'What is shown in my architecture diagram?');
+      assert.equal(rPng.status, 200);
+      assert.ok(['answer', 'documents', 'summary'].includes(rPng.body.type));
+      assert.ok(rPng.body.sources.some((s) => s.name === 'System Architecture Diagram'));
+
+      // 4. Smart Search matches arbitrary query strictly
+      const sRes = await fetch(`${baseUrl}/search`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tokenD}` },
+        body: JSON.stringify({ query: 'health insurance' }),
+      });
+      const sBody = await sRes.json();
+      assert.equal(sRes.status, 200);
+      assert.ok(sBody.results.some((r) => r.document.name === 'Health Insurance Policy'));
+      assert.ok(!sBody.results.some((r) => r.document.name === 'Apartment Rental Agreement'));
+    } finally {
+      await AssistantTurn.deleteMany({ userId: ownerD._id });
+      await DocumentFact.deleteMany({ userId: ownerD._id });
+      await Chunk.deleteMany({ userId: ownerD._id });
+      await Document.deleteMany({ userId: ownerD._id });
+      await User.deleteMany({ _id: ownerD._id });
+    }
+  });
 });
