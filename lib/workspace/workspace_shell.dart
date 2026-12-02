@@ -361,6 +361,7 @@ class _WorkspaceShellState extends State<WorkspaceShell> {
                       refresh(() => isUploading = true);
                       int successCount = 0;
                       for (final p in selected) {
+                        refresh(() => p.status = 'Uploading...');
                         try {
                           Doc? doc;
                           if (p.bytes != null && p.bytes!.isNotEmpty) {
@@ -374,14 +375,19 @@ class _WorkspaceShellState extends State<WorkspaceShell> {
                               fileName: p.name,
                             );
                           } else {
+                            refresh(() => p.status = 'Failed');
                             _controller.toast('Cannot read file "${p.name}". Please pick it again.', error: true);
                             continue;
                           }
 
                           if (doc != null) {
+                            refresh(() => p.status = doc!.status);
                             successCount++;
+                          } else {
+                            refresh(() => p.status = 'Failed');
                           }
                         } catch (e) {
+                          refresh(() => p.status = 'Failed');
                           _controller.toast('Error uploading ${p.name}: $e', error: true);
                         }
                       }
@@ -419,39 +425,33 @@ class _WorkspaceShellState extends State<WorkspaceShell> {
           height: 520,
           child: Row(
             children: [
-              // Simulated Document View
+              // Document Preview Panel
               Expanded(
                 child: Container(
-                  padding: const EdgeInsets.all(20),
+                  padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: AppColors.surfaceSubtle,
+                    color: const Color(0xFFF1F5F9),
                     borderRadius: BorderRadius.circular(AppRadius.md),
                     border: Border.all(color: AppColors.line),
                   ),
-                  child: Center(
-                    child: Container(
-                      width: 270,
-                      padding: const EdgeInsets.all(20),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(AppRadius.sm),
-                        border: Border.all(color: AppColors.line),
-                        boxShadow: AppShadows.card,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        d.name,
+                        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            d.name,
-                            style: const TextStyle(fontWeight: FontWeight.w700),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          const Divider(height: 16),
-                          Expanded(
-                            child: (d.id.isNotEmpty && d.isImage)
-                                ? ClipRRect(
-                                    borderRadius: BorderRadius.circular(4),
+                      const Divider(height: 14),
+                      Expanded(
+                        child: (d.id.isNotEmpty && d.isImage)
+                            ? ClipRRect(
+                                borderRadius: BorderRadius.circular(AppRadius.sm),
+                                child: InteractiveViewer(
+                                  minScale: 1.0,
+                                  maxScale: 4.0,
+                                  child: Center(
                                     child: Image.network(
                                       '${ApiConfig.baseUrl}/documents/${d.id}/file',
                                       headers: _controller.currentSession?.token != null
@@ -460,21 +460,34 @@ class _WorkspaceShellState extends State<WorkspaceShell> {
                                       fit: BoxFit.contain,
                                       errorBuilder: (_, __, ___) => _buildSimulatedLines(),
                                     ),
-                                  )
-                                : _buildSimulatedLines(),
-                          ),
-                          const SizedBox(height: 8),
-                          const Text(
-                            'Original Document Preview',
-                            style: TextStyle(
-                              fontSize: 10.5,
-                              color: AppColors.muted,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
+                                  ),
+                                ),
+                              )
+                            : Container(
+                                padding: const EdgeInsets.all(12),
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(AppRadius.sm),
+                                  border: Border.all(color: AppColors.line),
+                                ),
+                                child: SingleChildScrollView(
+                                  child: SelectableText(
+                                    d.text.replaceAll(RegExp(r'[\uf000-\uf8ff]'), '•'),
+                                    style: const TextStyle(fontSize: 12, height: 1.5, color: AppColors.ink),
+                                  ),
+                                ),
+                              ),
                       ),
-                    ),
+                      const SizedBox(height: 8),
+                      const Text(
+                        'Original Document Preview (Scroll/Pinch to Zoom)',
+                        style: TextStyle(
+                          fontSize: 10.5,
+                          color: AppColors.muted,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -993,7 +1006,7 @@ class _WorkspaceShellState extends State<WorkspaceShell> {
       case 'Smart Search':
         return SearchScreen(controller: _controller);
       case 'AI Assistant':
-        return AssistantScreen(controller: _controller);
+        return AssistantScreen(controller: _controller, onUpload: _upload);
       case 'Life Canvas':
         return CanvasScreen(
           controller: _controller,

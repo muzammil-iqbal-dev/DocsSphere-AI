@@ -1,0 +1,189 @@
+// Stage 3: Multi-Variant Parallel Hybrid Retrieval + Entity Boost + Doc Collapse + Rerank
+const ragConfig = require('../../config/ragConfig');
+const Document = require('../../models/Document');
+const HybridSearchService = require('../hybridSearchService');
+const { rerank } = require('./rerank');
+
+async function retrieveCandidates(understanding, rawText, userId, options = {}) {
+  const {
+    relaxed = false,
+    skipRerank = false,
+    limitPerVariant = 15,
+  } = options;
+
+  const entities = understanding.entities || {};
+  const resolvedQuery = understanding.resolved_query || rawText;
+
+  let rawVariants;
+  if (relaxed) {
+    // Relaxed fallback variants: core doc_types / nouns only
+    const docTypeTerms = Array.isArray(entities.doc_types) ? entities.doc_types : [];
+    const tokens = resolvedQuery
+      .toLowerCase()
+      .replace(/[^a-z0-9\u0600-\u06ff\s]/g, ' ')
+      .split(/\s+/)
+      .filter((w) => w.length >= 3);
+    rawVariants = [...docTypeTerms, tokens.slice(0, 4).join(' '), rawText];
+  } else {
+    rawVariants = [
+      resolvedQuery,
+      ...(Array.isArray(understanding.search_variants) ? understanding.search_variants : []),
+      rawText,
+    ];
+  }
+
+  const variants = Array.from(
+    new Set(rawVariants.map((v) => String(v || '').trim()).filter(Boolean))
+  ).slice(0, 4);
+
+  if (variants.length === 0) {
+    return { docs: [], chunks: [], maxDenseScore: 0, confidence: 0, passedGate: false, variants: [] };
+  }
+
+  // Parallel hybrid retrieval across variants
+  const variantResponses = await Promise.all(
+    variants.map((v) =>
+      HybridSearchService.search(v, userId, { limit: limitPerVariant }).catch(() => ({
+        results: [],
+        maxDenseScore: 0,
+        confidencePassed: false,
+      }))
+    )
+  );
+
+  let maxDenseScore = 0;
+  const rankedLists = [];
+  for (const resp of variantResponses) {
+    if (resp.maxDenseScore > maxDenseScore) maxDenseScore = resp.maxDenseScore;
+    const list = (resp.results || []).map((chunk, idx) => ({
+      id: chunk._id ? chunk._id.toString() : `${chunk.docId}:${idx}`,
+      item: chunk,
+      rank: idx,
+    }));
+    if (list.length > 0) rankedLists.push(list);
+  }
+
+  if (rankedLists.length === 0) {
+    return { docs: [], chunks: [], maxDenseScore: 0, confidence: 0, passedGate: false, variants };
+  }
+
+  const merged = HybridSearchService.reciprocalRankFusion(rankedLists, ragConfig.retrieval.rrfK);
+
+  // Soft entity boosts (never hard filter, except explicit date range below)
+  const targetCategory = (entities.category || '').toLowerCase();
+  const docTypes = (entities.doc_types || []).map((t) => t.toLowerCase());
+  const personOrOrg = (entities.person_or_org || '').toLowerCase();
+
+  // Group chunks by document (keep top 2 chunks per doc, track best score)
+  const docGroups = new Map();
+  for (const entry of merged) {
+    const ch = entry.item;
+    const docId = ch.docId ? ch.docId.toString() : '';
+    if (!docId) continue;
+
+    let boost = 0;
+    const nameL = (ch.docName || '').toLowerCase();
+    const catL = (ch.category || '').toLowerCase();
+    const typeL = (ch.docType || '').toLowerCase();
+    const textL = (ch.textOriginal || '').toLowerCase();
+
+    if (targetCategory && catL === targetCategory) boost += 0.015;
+    for (const dt of docTypes) {
+      if (nameL.includes(dt) || typeL.includes(dt) || textL.includes(dt)) {
+        boost += 0.02;
+        break;
+      }
+    }
+    if (personOrOrg && (nameL.includes(personOrOrg) || textL.includes(personOrOrg))) {
+      boost += 0.02;
+    }
+
+    const boostedScore = entry.rrfScore + boost + (ch.denseScore || 0) * 0.02;
+    if (!docGroups.has(docId)) {
+      docGroups.set(docId, {
+        docId,
+        docName: ch.docName || 'Document',
+        category: ch.category || 'Other',
+        docType: ch.docType || 'Document',
+        bestChunk: ch,
+        chunks: [ch],
+        maxDenseScore: ch.denseScore || 0,
+        boostedScore,
+      });
+    } else {
+      const grp = docGroups.get(docId);
+      if (grp.chunks.length < 2) grp.chunks.push(ch);
+      if ((ch.denseScore || 0) > grp.maxDenseScore) grp.maxDenseScore = ch.denseScore || 0;
+      if (boostedScore > grp.boostedScore) grp.boostedScore = boostedScore;
+    }
+  }
+
+  let docList = Array.from(docGroups.values());
+
+  // Hard filter only when explicit dates were requested
+  if (entities.date_from || entities.date_to) {
+    const docIds = docList.map((d) => d.docId);
+    const dbDocs = await Document.find({
+      _id: { $in: docIds },
+      userId,
+      hidden: false,
+      deleted: false,
+    })
+      .select('_id createdAt expiry')
+      .lean();
+    const validIds = new Set();
+    const fromMs = entities.date_from ? Date.parse(entities.date_from) : null;
+    const toMs = entities.date_to ? Date.parse(entities.date_to) : null;
+    for (const dbDoc of dbDocs) {
+      const targetDate = dbDoc.expiry || dbDoc.createdAt;
+      if (!targetDate) continue;
+      const ms = new Date(targetDate).getTime();
+      if (fromMs && !isNaN(fromMs) && ms < fromMs) continue;
+      if (toMs && !isNaN(toMs) && ms > toMs) continue;
+      validIds.add(String(dbDoc._id));
+    }
+    if (validIds.size > 0) {
+      docList = docList.filter((d) => validIds.has(d.docId));
+    }
+  }
+
+  docList.sort((a, b) => b.boostedScore - a.boostedScore);
+  const top12Docs = docList.slice(0, 12);
+
+  // LLM rerank over top 12 docs
+  const rerankedDocs = skipRerank
+    ? top12Docs.map((d) => ({ ...d, rerankScore: 1 }))
+    : await rerank(resolvedQuery, top12Docs);
+
+  const gate = relaxed
+    ? Math.max(0.25, ragConfig.retrieval.confidenceGateThreshold - 0.1)
+    : ragConfig.retrieval.confidenceGateThreshold;
+
+  const topRerank = rerankedDocs.length > 0 ? rerankedDocs[0].rerankScore : 0;
+  const confidence = Math.min(1, Math.round((maxDenseScore * 0.7 + (topRerank / 3) * 0.3) * 100) / 100);
+
+  // Also allow keyword/doc_type match boost if embeddings are local feature hash
+  const hasDocTypeMatch =
+    rerankedDocs.length > 0 &&
+    docTypes.some((dt) => (rerankedDocs[0].docName || '').toLowerCase().includes(dt));
+
+  const passedGate = rerankedDocs.length > 0 && (maxDenseScore >= gate || hasDocTypeMatch);
+
+  const flatChunks = [];
+  for (const d of rerankedDocs.slice(0, 5)) {
+    for (const ch of d.chunks) {
+      flatChunks.push(ch);
+    }
+  }
+
+  return {
+    docs: rerankedDocs,
+    chunks: flatChunks,
+    maxDenseScore,
+    confidence,
+    passedGate,
+    variants,
+  };
+}
+
+module.exports = { retrieveCandidates };

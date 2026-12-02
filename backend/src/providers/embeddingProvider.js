@@ -6,20 +6,29 @@ const ragConfig = require('../config/ragConfig');
 // Key: normalized text string, Value: { timestamp, vector }
 const _embedCache = new Map();
 const EMBED_CACHE_TTL_MS = 10 * 60 * 1000; // 10 minutes
-const EMBED_CACHE_MAX = 200; // max entries
+const EMBED_CACHE_MAX = 500; // max entries
 
 function getCachedEmbedding(text) {
-  const hit = _embedCache.get(text);
-  if (hit && (Date.now() - hit.timestamp < EMBED_CACHE_TTL_MS)) return hit.vector;
+  const key = (text || '').trim();
+  const hit = _embedCache.get(key);
+  if (hit && (Date.now() - hit.timestamp < EMBED_CACHE_TTL_MS)) {
+    // Refresh LRU order
+    _embedCache.delete(key);
+    _embedCache.set(key, hit);
+    return hit.vector;
+  }
   return null;
 }
 
 function setCachedEmbedding(text, vector) {
-  if (_embedCache.size >= EMBED_CACHE_MAX) {
+  const key = (text || '').trim();
+  if (_embedCache.has(key)) {
+    _embedCache.delete(key);
+  } else if (_embedCache.size >= EMBED_CACHE_MAX) {
     const oldestKey = _embedCache.keys().next().value;
     _embedCache.delete(oldestKey);
   }
-  _embedCache.set(text, { timestamp: Date.now(), vector });
+  _embedCache.set(key, { timestamp: Date.now(), vector });
 }
 
 class EmbeddingProvider {

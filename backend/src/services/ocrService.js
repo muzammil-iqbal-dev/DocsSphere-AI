@@ -7,6 +7,20 @@ let mammoth = null;
 try {
   mammoth = require('mammoth');
 } catch (_) {}
+let JSZip = null;
+try {
+  JSZip = require('jszip');
+} catch (_) {}
+
+function cleanExtractedSymbols(text) {
+  return String(text || '')
+    // Replace Wingdings/Symbol private-use bullet glyphs (, , etc.) with clean bullets
+    .replace(/[\uf000-\uf8ff]/g, '•')
+    .replace(/\uFFFD/g, '')
+    .replace(/\r\n/g, '\n')
+    .replace(/[ \t]+\n/g, '\n')
+    .trim();
+}
 
 class OcrService {
   /**
@@ -34,6 +48,8 @@ class OcrService {
         return await this._extractImage(filePath);
       } else if (ext === '.docx' && mammoth) {
         return await this._extractDocx(filePath);
+      } else if (ext === '.pptx' && JSZip) {
+        return await this._extractPptx(filePath);
       } else {
         // Plain text, drawio, xml or code formats
         try {
@@ -41,10 +57,10 @@ class OcrService {
           // Sanitize binary residues and strip non-printable characters
           let cleanText = content.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F-\x9F\uFFFD]/g, ' ');
           // Strip XML/HTML tags for diagram files like drawio
-          if (ext === '.drawio' || ext === '.xml' || ext === '.pptx' || ext === '.docx') {
+          if (ext === '.drawio' || ext === '.xml') {
             cleanText = cleanText.replace(/<[^>]+>/g, ' ');
           }
-          cleanText = cleanText.replace(/\s+/g, ' ').trim();
+          cleanText = cleanExtractedSymbols(cleanText.replace(/\s+/g, ' '));
           return {
             text: cleanText,
             confidence: 100,
@@ -69,10 +85,58 @@ class OcrService {
     }
   }
 
+  static async _extractPptx(filePath) {
+    try {
+      const buf = fs.readFileSync(filePath);
+      const zip = await JSZip.loadAsync(buf);
+      const slideFiles = Object.keys(zip.files)
+        .filter((n) => /^ppt\/slides\/slide\d+\.xml$/i.test(n))
+        .sort((a, b) => {
+          const na = parseInt(a.match(/slide(\d+)/i)[1], 10);
+          const nb = parseInt(b.match(/slide(\d+)/i)[1], 10);
+          return na - nb;
+        });
+
+      const parts = [];
+      for (const sf of slideFiles) {
+        const xml = await zip.files[sf].async('text');
+        const slideNum = sf.match(/\d+/)[0];
+        const runs = Array.from(xml.matchAll(/<a:t[^>]*>([\s\S]*?)<\/a:t>/g))
+          .map((m) =>
+            m[1]
+              .replace(/&amp;/g, '&')
+              .replace(/&lt;/g, '<')
+              .replace(/&gt;/g, '>')
+              .replace(/&quot;/g, '"')
+              .replace(/&apos;/g, "'")
+          )
+          .filter((t) => t.trim().length > 0);
+        if (runs.length > 0) {
+          parts.push(`Slide ${slideNum}: ${runs.join(' ')}`);
+        }
+      }
+
+      const text = cleanExtractedSymbols(parts.join('\n'));
+      return {
+        text,
+        confidence: text.length > 0 ? 96 : 50,
+        status: text.length > 0 ? 'Ready' : 'Needs Review',
+        pages: slideFiles.length || 1,
+      };
+    } catch (e) {
+      return {
+        text: '',
+        confidence: 0,
+        status: 'Failed',
+        error: e.message,
+      };
+    }
+  }
+
   static async _extractDocx(filePath) {
     try {
       const result = await mammoth.extractRawText({ path: filePath });
-      const text = (result.value || '').trim();
+      const text = cleanExtractedSymbols(result.value || '');
       return {
         text,
         confidence: 95,
@@ -120,6 +184,7 @@ class OcrService {
       }
 
       // Compute an estimate of text readability
+      rawText = cleanExtractedSymbols(rawText);
       const words = rawText.split(/\s+/).filter(Boolean);
       const confidence = words.length > 10 ? 95 : 65;
 

@@ -303,7 +303,42 @@ class DocumentService {
       throw Exception(data['message'] ?? 'Assistant request failed.');
     }
   }
+
+  /// Smart Assistant v2 endpoint (`POST /api/assistant/ask`) supporting multi-intent,
+  /// Roman Urdu/Urdu/English, conversation memory, task checklists, and fallback ladder.
+  static Future<AssistantV2Response> askAssistant2(
+    String text,
+    String conversationId,
+    String token,
+  ) async {
+    final uri = Uri.parse('${ApiConfig.baseUrl}/assistant/ask');
+    final response = await client
+        .post(
+          uri,
+          headers: _headers(token),
+          body: jsonEncode({
+            'text': text,
+            if (conversationId.isNotEmpty) 'conversationId': conversationId,
+          }),
+        )
+        .timeout(const Duration(seconds: 60));
+
+    if (response.statusCode == 404) {
+      throw AssistantV2NotAvailableException();
+    }
+
+    final data = jsonDecode(response.body) as Map<String, dynamic>;
+    if (response.statusCode == 200 && data['success'] == true) {
+      return AssistantV2Response.fromJson(data);
+    } else if (response.statusCode == 400) {
+      throw Exception(data['message'] ?? 'Invalid question.');
+    } else {
+      throw Exception(data['message'] ?? 'Assistant request failed.');
+    }
+  }
 }
+
+class AssistantV2NotAvailableException implements Exception {}
 
 // ─── Search & Assistant response models ─────────────────────────────────────
 
@@ -354,5 +389,152 @@ class AssistantResponse {
     required this.sources,
     required this.confidence,
   });
+}
+
+/// Structured item returned by Smart Assistant (`POST /api/assistant/ask`)
+class AssistantItem {
+  final String label;
+  final String state; // found|expiring_soon|expired|needs_review|missing
+  final Doc? document;
+  final String snippet;
+  final int page;
+
+  const AssistantItem({
+    required this.label,
+    required this.state,
+    this.document,
+    this.snippet = '',
+    this.page = 1,
+  });
+
+  factory AssistantItem.fromJson(Map<String, dynamic> json) {
+    Doc? parsedDoc;
+    if (json['document'] is Map<String, dynamic>) {
+      final dm = json['document'] as Map<String, dynamic>;
+      parsedDoc = Doc.fromJson({
+        ...dm,
+        '_id': dm['id'] ?? dm['_id'] ?? '',
+      });
+    }
+    return AssistantItem(
+      label: (json['label'] ?? '').toString(),
+      state: (json['state'] ?? 'found').toString(),
+      document: parsedDoc,
+      snippet: (json['snippet'] ?? '').toString(),
+      page: (json['page'] as num?)?.toInt() ?? 1,
+    );
+  }
+}
+
+class AssistantV2Source {
+  final String docId;
+  final String name;
+  final int page;
+  final String quote;
+
+  const AssistantV2Source({
+    required this.docId,
+    required this.name,
+    this.page = 1,
+    this.quote = '',
+  });
+
+  factory AssistantV2Source.fromJson(Map<String, dynamic> json) {
+    return AssistantV2Source(
+      docId: (json['docId'] ?? json['id'] ?? '').toString(),
+      name: (json['name'] ?? 'Document').toString(),
+      page: (json['page'] as num?)?.toInt() ?? 1,
+      quote: (json['quote'] ?? '').toString(),
+    );
+  }
+}
+
+class AssistantCompareTable {
+  final List<String> headers;
+  final List<List<String>> rows;
+
+  const AssistantCompareTable({required this.headers, required this.rows});
+
+  factory AssistantCompareTable.fromJson(Map<String, dynamic> json) {
+    return AssistantCompareTable(
+      headers: (json['headers'] as List<dynamic>? ?? []).map((e) => e.toString()).toList(),
+      rows: (json['rows'] as List<dynamic>? ?? [])
+          .map((r) => (r as List<dynamic>).map((c) => c.toString()).toList())
+          .toList(),
+    );
+  }
+}
+
+class AssistantClarify {
+  final String question;
+  final List<String> options;
+
+  const AssistantClarify({required this.question, required this.options});
+
+  factory AssistantClarify.fromJson(Map<String, dynamic> json) {
+    return AssistantClarify(
+      question: (json['question'] ?? '').toString(),
+      options: (json['options'] as List<dynamic>? ?? []).map((e) => e.toString()).toList(),
+    );
+  }
+}
+
+class AssistantV2Response {
+  final String conversationId;
+  final String type;
+  final String language;
+  final String message;
+  final List<AssistantItem> items;
+  final List<AssistantV2Source> sources;
+  final AssistantCompareTable? table;
+  final AssistantClarify? clarify;
+  final String? uploadLabel;
+  final List<String> followUps;
+  final double confidence;
+  final bool verified;
+
+  const AssistantV2Response({
+    required this.conversationId,
+    required this.type,
+    required this.language,
+    required this.message,
+    required this.items,
+    required this.sources,
+    this.table,
+    this.clarify,
+    this.uploadLabel,
+    required this.followUps,
+    required this.confidence,
+    required this.verified,
+  });
+
+  factory AssistantV2Response.fromJson(Map<String, dynamic> json) {
+    final clarifyMap = json['clarify'] as Map<String, dynamic>?;
+    final clarifyObj = clarifyMap != null ? AssistantClarify.fromJson(clarifyMap) : null;
+    final uploadMap = json['uploadSuggestion'] as Map<String, dynamic>?;
+
+    return AssistantV2Response(
+      conversationId: (json['conversationId'] ?? '').toString(),
+      type: (json['type'] ?? 'answer').toString(),
+      language: (json['language'] ?? 'en').toString(),
+      message: (json['message'] ?? '').toString(),
+      items: (json['items'] as List<dynamic>? ?? [])
+          .map((i) => AssistantItem.fromJson(i as Map<String, dynamic>))
+          .toList(),
+      sources: (json['sources'] as List<dynamic>? ?? [])
+          .map((s) => AssistantV2Source.fromJson(s as Map<String, dynamic>))
+          .toList(),
+      table: json['table'] is Map<String, dynamic>
+          ? AssistantCompareTable.fromJson(json['table'] as Map<String, dynamic>)
+          : null,
+      clarify: (clarifyObj != null && (clarifyObj.question.isNotEmpty || clarifyObj.options.isNotEmpty))
+          ? clarifyObj
+          : null,
+      uploadLabel: uploadMap != null ? (uploadMap['label'] ?? 'Upload Document').toString() : null,
+      followUps: (json['followUps'] as List<dynamic>? ?? []).map((e) => e.toString()).toList(),
+      confidence: (json['confidence'] as num?)?.toDouble() ?? 0.0,
+      verified: json['verified'] != false,
+    );
+  }
 }
 

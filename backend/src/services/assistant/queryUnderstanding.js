@@ -1,0 +1,383 @@
+// Stage 1: Query Understanding & Follow-up Resolution (Structured LLM + Heuristic Fallback)
+const { detectLanguageStyle } = require('./guard');
+const { callStructuredJsonWithRetry } = require('./llmHelper');
+
+const SCHEMA = {
+  type: 'OBJECT',
+  properties: {
+    intent: {
+      type: 'STRING',
+      enum: [
+        'find_documents',
+        'fact_question',
+        'metadata_query',
+        'summarize_doc',
+        'compare_docs',
+        'prepare_task',
+        'help',
+        'unclear',
+      ],
+    },
+    language: { type: 'STRING', enum: ['en', 'ur', 'roman_ur', 'mixed'] },
+    resolved_query: { type: 'STRING' },
+    search_variants: { type: 'ARRAY', items: { type: 'STRING' } },
+    entities: {
+      type: 'OBJECT',
+      properties: {
+        doc_types: { type: 'ARRAY', items: { type: 'STRING' } },
+        category: { type: 'STRING' },
+        fact_field: { type: 'STRING' },
+        person_or_org: { type: 'STRING' },
+        date_from: { type: 'STRING' },
+        date_to: { type: 'STRING' },
+      },
+    },
+    metadata_kind: {
+      type: 'STRING',
+      enum: [
+        'expiring_soon',
+        'expired',
+        'count',
+        'list_by_category',
+        'recent_uploads',
+        'favourites',
+        'needs_review',
+        'none',
+      ],
+    },
+    needed_items: {
+      type: 'ARRAY',
+      items: {
+        type: 'OBJECT',
+        properties: {
+          label: { type: 'STRING' },
+          search_query: { type: 'STRING' },
+          category_hint: { type: 'STRING' },
+        },
+        required: ['label', 'search_query'],
+      },
+    },
+    confidence: { type: 'NUMBER' },
+    clarifying_question: { type: 'STRING' },
+    clarifying_options: { type: 'ARRAY', items: { type: 'STRING' } },
+  },
+  required: ['intent', 'resolved_query'],
+};
+
+const prompt = (text, history) => `You are the query-understanding module of DocSphereAI, a personal document assistant.
+The user writes loosely: English, Urdu, Roman Urdu, typos, fragments. Understand the REAL need.
+Recent conversation (oldest first): ${JSON.stringify(history)}
+Rules:
+- Resolve follow-ups using the conversation (e.g. "uski expiry?" -> the document just discussed).
+- resolved_query: clear standalone English rewrite. search_variants: 2-4 short queries (synonyms, document names, Urdu and English terms).
+- metadata_query = questions about the library itself ("kya kuch expire ho raha hai", "mere kitne documents hain", "latest upload", "needs review", "favourites").
+- fact_question = asking for a specific extracted fact or date of a document (e.g. "passport kab expire hoga", "what is my passport number?", "what is my GPA", "CNIC number", "uski expiry?"). When using fact_question, set entities.fact_field to one of: passport_number, cnic_number, gpa, expiry_date, issuing_authority, or the exact field name.
+- find_documents = asking to locate/show documents ("meri degree dikhao", "show CV", "find bank statement").
+- summarize_doc = asking for a summary/overview of a specific document ("summarize my research paper", "CV ka khulasa batao").
+- compare_docs = comparing two documents ("compare my CV and transcript").
+- prepare_task = the user is about to do a real-life task (visa, admission, scholarship, job, loan, renewal): list 3-8 needed_items.
+- help = greeting or asking what the assistant can do ("hi", "hello", "help", "kya kar sakte ho").
+- If too vague, intent=unclear with ONE short clarifying_question and 2-4 clarifying_options.
+- Never answer the question here. Never give legal/medical/tax/investment advice. JSON only.
+User: """${text}"""`;
+
+const TASK_PRESETS = {
+  visa: [
+    { label: 'Valid passport', search_query: 'passport travel identity', category_hint: 'Identity' },
+    { label: 'National ID card (CNIC)', search_query: 'cnic national identity card', category_hint: 'Identity' },
+    { label: 'Bank statement / financial proof', search_query: 'bank statement balance finance', category_hint: 'Finance' },
+    { label: 'Degree or academic transcript', search_query: 'degree transcript university', category_hint: 'Academic' },
+    { label: 'CV / Resume or employment record', search_query: 'cv resume work experience', category_hint: 'Career' },
+  ],
+  scholarship: [
+    { label: 'University degree / transcript', search_query: 'degree transcript gpa academic', category_hint: 'Academic' },
+    { label: 'Curriculum Vitae (CV)', search_query: 'cv resume career', category_hint: 'Career' },
+    { label: 'Research paper / publications', search_query: 'research paper thesis publication', category_hint: 'Research' },
+    { label: 'Valid passport or ID card', search_query: 'passport cnic identity card', category_hint: 'Identity' },
+  ],
+  job: [
+    { label: 'Updated CV / Resume', search_query: 'cv resume skills experience', category_hint: 'Career' },
+    { label: 'Degree / Academic transcript', search_query: 'degree transcript certificate', category_hint: 'Academic' },
+    { label: 'National ID / CNIC', search_query: 'cnic national identity card', category_hint: 'Identity' },
+  ],
+  loan: [
+    { label: 'National ID card (CNIC)', search_query: 'cnic identity card', category_hint: 'Identity' },
+    { label: 'Bank statement', search_query: 'bank statement account balance finance', category_hint: 'Finance' },
+    { label: 'Salary / income proof', search_query: 'salary slip income employment finance', category_hint: 'Finance' },
+  ],
+};
+
+function heuristicUnderstand(text, history = []) {
+  const raw = String(text || '').trim();
+  const q = raw.toLowerCase();
+  const language = detectLanguageStyle(raw);
+
+  // Look at last assistant turn for follow-up pronoun resolution
+  const lastAssistant = [...(history || [])].reverse().find((t) => t.role === 'assistant');
+  const lastDocHint =
+    (lastAssistant && Array.isArray(lastAssistant.docNames) && lastAssistant.docNames[0]) ||
+    (lastAssistant && lastAssistant.resolvedQuery) ||
+    '';
+
+  const hasPronounFollowup =
+    /\b(uski|uska|uske|iska|iski|iske|that doc|this doc|that one|wo wali|woh wali|it|its|same)\b/i.test(q) ||
+    (q.split(/\s+/).length <= 3 && /\b(expiry|expire|kab|number|author|authority|gpa|details|summary|aur)\b/i.test(q) && lastDocHint);
+
+  const detectedDocTypes = [];
+  if (/(passport|pasport|پاسپورٹ)/i.test(q)) detectedDocTypes.push('passport');
+  if (/(cnic|nic|id card|identity card|shanakhti|شناختی)/i.test(q)) detectedDocTypes.push('cnic');
+  if (/(degree|diploma|sanad|ڈگری|اسناد)/i.test(q)) detectedDocTypes.push('degree');
+  if (/(transcript|transcrpt|marks|grades|gpa|cgpa|ٹرانسکرپٹ)/i.test(q)) detectedDocTypes.push('transcript');
+  if (/(^|\b)(cv|resume|curriculum vitae)(\b|$)/i.test(q)) detectedDocTypes.push('cv');
+  if (/(bank|statement|invoice|bill|salary|tax|receipt)/i.test(q)) detectedDocTypes.push('bank statement');
+  if (/(research|paper|thesis|article)/i.test(q)) detectedDocTypes.push('research paper');
+  if (/(slide|deck|presentation|ppt)/i.test(q)) detectedDocTypes.push('presentation');
+  if (/(licen[cs]e|driving)/i.test(q)) detectedDocTypes.push('licence');
+
+  let category = '';
+  if (detectedDocTypes.includes('passport') || detectedDocTypes.includes('cnic')) category = 'Identity';
+  else if (detectedDocTypes.includes('degree') || detectedDocTypes.includes('transcript')) category = 'Academic';
+  else if (detectedDocTypes.includes('bank statement')) category = 'Finance';
+  else if (detectedDocTypes.includes('cv')) category = 'Career';
+  else if (detectedDocTypes.includes('research paper')) category = 'Research';
+  else if (detectedDocTypes.includes('presentation')) category = 'Presentations';
+  else if (detectedDocTypes.includes('licence')) category = 'Licence';
+
+  // Help / greetings
+  if (/^(hi|hello|hey|salam|assalam|help|what can you do|kya kar sakte ho|madad)\b/i.test(q) && q.split(/\s+/).length <= 6) {
+    return {
+      intent: 'help',
+      language,
+      resolved_query: raw,
+      search_variants: [],
+      entities: { doc_types: [], category: '', fact_field: '', person_or_org: '', date_from: '', date_to: '' },
+      metadata_kind: 'none',
+      needed_items: [],
+      confidence: 0.95,
+    };
+  }
+
+  // Compare docs
+  if (/\b(compare|difference|versus|vs|farq|muqabla)\b/i.test(q)) {
+    return {
+      intent: 'compare_docs',
+      language,
+      resolved_query: raw,
+      search_variants: detectedDocTypes.length ? detectedDocTypes : [raw],
+      entities: { doc_types: detectedDocTypes, category, fact_field: '', person_or_org: '', date_from: '', date_to: '' },
+      metadata_kind: 'none',
+      needed_items: [],
+      confidence: 0.85,
+    };
+  }
+
+  // Summarize doc
+  if (/\b(summarize|summary|khulasa|mukhtasar|overview)\b/i.test(q)) {
+    const resolved = hasPronounFollowup && lastDocHint ? `Summarize ${lastDocHint}` : raw;
+    return {
+      intent: 'summarize_doc',
+      language,
+      resolved_query: resolved,
+      search_variants: [resolved, ...(detectedDocTypes.length ? detectedDocTypes : [raw])],
+      entities: { doc_types: detectedDocTypes, category, fact_field: '', person_or_org: '', date_from: '', date_to: '' },
+      metadata_kind: 'none',
+      needed_items: [],
+      confidence: 0.85,
+    };
+  }
+
+  // Prepare task
+  if (/\b(visa|scholarship|fellowship|admission|university apply|job apply|naukri|loan|renewal|renew|lagwana|apply karna)\b/i.test(q) && !/\b(which doc|show my|find my|kahan)\b/i.test(q)) {
+    let items = TASK_PRESETS.visa;
+    if (/scholarship|fellowship|admission|university/i.test(q)) items = TASK_PRESETS.scholarship;
+    else if (/job|naukri|career/i.test(q)) items = TASK_PRESETS.job;
+    else if (/loan|mortgage/i.test(q)) items = TASK_PRESETS.loan;
+    return {
+      intent: 'prepare_task',
+      language,
+      resolved_query: raw,
+      search_variants: items.map((i) => i.search_query).slice(0, 4),
+      entities: { doc_types: [], category: '', fact_field: '', person_or_org: '', date_from: '', date_to: '' },
+      metadata_kind: 'none',
+      needed_items: items,
+      confidence: 0.9,
+    };
+  }
+
+  // Metadata queries (library-level deterministic queries)
+  const isSpecificDoc = detectedDocTypes.length > 0 || (hasPronounFollowup && lastDocHint);
+  if (!isSpecificDoc) {
+    if (/(expir(?:e|ing|y)|miyad|miad).*(soon|kuch|any|anything|ho raha|hone wala|jald|30|month|docs|documents)/i.test(q) || /kya kuch expire/i.test(q)) {
+      return {
+        intent: 'metadata_query',
+        language,
+        resolved_query: 'Documents expiring soon',
+        search_variants: [],
+        entities: { doc_types: [], category: '', fact_field: '', person_or_org: '', date_from: '', date_to: '' },
+        metadata_kind: 'expiring_soon',
+        needed_items: [],
+        confidence: 0.9,
+      };
+    }
+    if (/\b(already expired|expired docs|expired documents|konse expire ho chuke|expire ho chuke)\b/i.test(q)) {
+      return {
+        intent: 'metadata_query',
+        language,
+        resolved_query: 'Expired documents',
+        search_variants: [],
+        entities: { doc_types: [], category: '', fact_field: '', person_or_org: '', date_from: '', date_to: '' },
+        metadata_kind: 'expired',
+        needed_items: [],
+        confidence: 0.9,
+      };
+    }
+    if (/\b(how many|count|kitne|kitni|total)\b.*\b(doc|documents|files)\b|\bmere kitne\b/i.test(q)) {
+      return {
+        intent: 'metadata_query',
+        language,
+        resolved_query: 'Document count by category',
+        search_variants: [],
+        entities: { doc_types: [], category: '', fact_field: '', person_or_org: '', date_from: '', date_to: '' },
+        metadata_kind: 'count',
+        needed_items: [],
+        confidence: 0.9,
+      };
+    }
+    if (/\b(recent|latest|newest|aakhri|naye|abhi upload)\b/i.test(q)) {
+      return {
+        intent: 'metadata_query',
+        language,
+        resolved_query: 'Recently uploaded documents',
+        search_variants: [],
+        entities: { doc_types: [], category: '', fact_field: '', person_or_org: '', date_from: '', date_to: '' },
+        metadata_kind: 'recent_uploads',
+        needed_items: [],
+        confidence: 0.9,
+      };
+    }
+    if (/\b(needs review|manual review|low confidence|review wale)\b/i.test(q)) {
+      return {
+        intent: 'metadata_query',
+        language,
+        resolved_query: 'Documents needing manual review',
+        search_variants: [],
+        entities: { doc_types: [], category: '', fact_field: '', person_or_org: '', date_from: '', date_to: '' },
+        metadata_kind: 'needs_review',
+        needed_items: [],
+        confidence: 0.9,
+      };
+    }
+    if (/\b(favourites?|favorites?|starred|pasandida)\b/i.test(q)) {
+      return {
+        intent: 'metadata_query',
+        language,
+        resolved_query: 'Favourite documents',
+        search_variants: [],
+        entities: { doc_types: [], category: '', fact_field: '', person_or_org: '', date_from: '', date_to: '' },
+        metadata_kind: 'favourites',
+        needed_items: [],
+        confidence: 0.9,
+      };
+    }
+  }
+
+  // Fact field inference
+  let factField = '';
+  if (/(cnic|shanakhti|شناختی).*(number|no|num|kya)/i.test(q) || /number.*cnic/i.test(q)) factField = 'cnic_number';
+  else if (/passport.*(number|no|num)/i.test(q) || /(number|no).*passport/i.test(q)) factField = 'passport_number';
+  else if (/\b(gpa|cgpa)\b/i.test(q)) factField = 'gpa';
+  else if (/(expir|valid until|kb expire|kab expire|miyad)/i.test(q)) factField = 'expiry_date';
+  else if (/(issued by|issuing authority|kisne jari|kis ne issue|authority)/i.test(q)) factField = 'issuing_authority';
+
+  const resolvedQuery =
+    hasPronounFollowup && lastDocHint
+      ? `${raw} (referring to ${lastDocHint})`
+      : raw;
+
+  const variants = Array.from(
+    new Set([
+      resolvedQuery,
+      ...(detectedDocTypes.length ? detectedDocTypes : []),
+      ...(hasPronounFollowup && lastDocHint ? [`${lastDocHint} ${factField.replace('_', ' ')}`.trim()] : []),
+      raw,
+    ])
+  )
+    .filter(Boolean)
+    .slice(0, 4);
+
+  // Unclear ultra-short vague prompts with no doc or entity hint
+  if (q.split(/\s+/).length <= 1 && !detectedDocTypes.length && !factField && q.length < 4) {
+    return {
+      intent: 'unclear',
+      language,
+      resolved_query: raw,
+      search_variants: [raw],
+      entities: { doc_types: [], category: '', fact_field: '', person_or_org: '', date_from: '', date_to: '' },
+      metadata_kind: 'none',
+      needed_items: [],
+      confidence: 0.3,
+      clarifying_question:
+        language === 'roman_ur'
+          ? 'Aap kis document ya maloomat ke bare me pooch rahe hain?'
+          : 'What would you like help finding in your documents?',
+      clarifying_options:
+        language === 'roman_ur'
+          ? ['Meri degree dikhao', 'Kya kuch expire ho raha hai?', 'Passport kab expire hoga?']
+          : ['Show my degree documents', 'What is expiring soon?', 'When does my passport expire?'],
+    };
+  }
+
+  const intent = factField ? 'fact_question' : 'find_documents';
+  return {
+    intent,
+    language,
+    resolved_query: resolvedQuery,
+    search_variants: variants,
+    entities: {
+      doc_types: detectedDocTypes,
+      category,
+      fact_field: factField,
+      person_or_org: '',
+      date_from: '',
+      date_to: '',
+    },
+    metadata_kind: 'none',
+    needed_items: [],
+    confidence: 0.78,
+  };
+}
+
+async function understand(text, history = []) {
+  const safeHistory = (history || []).slice(-4).map((h) => ({
+    role: h.role,
+    text: h.text,
+    resolvedQuery: h.resolvedQuery || '',
+    docs: h.docNames || [],
+  }));
+
+  try {
+    const u = await callStructuredJsonWithRetry(prompt(text, safeHistory), SCHEMA, 6000);
+    if (!u || !u.intent || !u.resolved_query) {
+      throw new Error('Invalid query understanding payload');
+    }
+    return {
+      intent: u.intent,
+      language: u.language || detectLanguageStyle(text),
+      resolved_query: u.resolved_query,
+      search_variants:
+        Array.isArray(u.search_variants) && u.search_variants.length > 0
+          ? u.search_variants
+          : [u.resolved_query],
+      entities: u.entities || {},
+      metadata_kind: u.metadata_kind || 'none',
+      needed_items: Array.isArray(u.needed_items) ? u.needed_items : [],
+      confidence: typeof u.confidence === 'number' ? u.confidence : 0.8,
+      clarifying_question: u.clarifying_question || '',
+      clarifying_options: Array.isArray(u.clarifying_options) ? u.clarifying_options : [],
+    };
+  } catch (_) {
+    return heuristicUnderstand(text, safeHistory);
+  }
+}
+
+module.exports = { understand, heuristicUnderstand, SCHEMA };

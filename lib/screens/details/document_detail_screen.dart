@@ -22,6 +22,337 @@ class DocumentDetailScreen extends StatelessWidget {
     this.onPermanentlyDelete,
   });
 
+  static String _cleanDisplayText(String raw) {
+    if (raw.isEmpty) return '';
+    return raw
+        .replaceAll(RegExp(r'[\uF0B7\uF0A7\uF076\uF0D8\uF0FC\uE000-\uF8FF]'), '•')
+        .replaceAll('\uFFFD', '')
+        .replaceAll(RegExp(r'\r\n?'), '\n')
+        .replaceAll(RegExp(r'[ \t]+\n'), '\n')
+        .replaceAll(RegExp(r'\n{3,}'), '\n\n')
+        .trim();
+  }
+
+  static String _formatSize(int bytes) {
+    if (bytes <= 0) return '';
+    if (bytes < 1024) return '$bytes B';
+    if (bytes < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(1)} KB';
+    return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
+  }
+
+  static String _fileBadge(Doc d) {
+    final target = (d.originalName.isNotEmpty ? d.originalName : d.name).toLowerCase();
+    final dot = target.lastIndexOf('.');
+    if (dot != -1 && dot < target.length - 1) {
+      return target.substring(dot + 1).toUpperCase();
+    }
+    if (d.mimeType.contains('/')) {
+      return d.mimeType.split('/').last.toUpperCase();
+    }
+    return d.isImage ? 'IMAGE' : 'DOC';
+  }
+
+  void _openFullScreenPreview(
+    BuildContext context,
+    WorkspaceController c,
+    Doc d,
+  ) {
+    final token = c.currentSession?.token;
+    final cleanText = _cleanDisplayText(d.text);
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => Dialog(
+        insetPadding: const EdgeInsets.all(24),
+        backgroundColor: Colors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+        ),
+        child: SizedBox(
+          width: 960,
+          height: 680,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 14, 14, 12),
+                child: Row(
+                  children: [
+                    Icon(
+                      WorkspaceController.docIcon(d.category),
+                      color: AppColors.primary,
+                      size: 20,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        d.name,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 16,
+                          color: AppColors.ink,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    IconButton(
+                      onPressed: () => Navigator.pop(ctx),
+                      icon: const Icon(Icons.close),
+                      tooltip: 'Close preview',
+                    ),
+                  ],
+                ),
+              ),
+              const Divider(height: 1),
+              Expanded(
+                child: Container(
+                  color: const Color(0xFFF1F5F9),
+                  padding: const EdgeInsets.all(20),
+                  child: (d.id.isNotEmpty && d.isImage)
+                      ? InteractiveViewer(
+                          minScale: 0.8,
+                          maxScale: 5.0,
+                          child: Center(
+                            child: Image.network(
+                              '${ApiConfig.baseUrl}/documents/${d.id}/file',
+                              headers: token != null
+                                  ? {'Authorization': 'Bearer $token'}
+                                  : null,
+                              fit: BoxFit.contain,
+                              errorBuilder: (_, __, ___) => _buildTextSheet(d, cleanText, compact: false),
+                            ),
+                          ),
+                        )
+                      : _buildTextSheet(d, cleanText, compact: false),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPreviewCard(
+    BuildContext context,
+    WorkspaceController c,
+    Doc d,
+  ) {
+    final token = c.currentSession?.token;
+    final cleanText = _cleanDisplayText(d.text);
+    final sizeLabel = _formatSize(d.size);
+    final badge = _fileBadge(d);
+
+    return AppCard(
+      padding: const EdgeInsets.all(22),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _title(
+            'Document preview',
+            icon: Icons.visibility_outlined,
+            trailing: Wrap(
+              spacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                StatusBadge(label: c.effectiveStatus(d)),
+                OutlinedButton.icon(
+                  onPressed: () => _openFullScreenPreview(context, c, d),
+                  icon: const Icon(Icons.open_in_full_rounded, size: 15),
+                  label: const Text('Expand'),
+                  style: OutlinedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    minimumSize: Size.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          Container(
+            width: double.infinity,
+            constraints: const BoxConstraints(minHeight: 340, maxHeight: 460),
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(0xFFF8FAFC), Color(0xFFEEF3F9)],
+              ),
+              borderRadius: BorderRadius.circular(AppRadius.md),
+              border: Border.all(color: AppColors.line),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: AppColors.primaryPale,
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Text(
+                        badge,
+                        style: const TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.primary,
+                          letterSpacing: 0.4,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        d.originalName.isNotEmpty ? d.originalName : d.name,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: AppColors.muted,
+                          fontWeight: FontWeight.w500,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    if (sizeLabel.isNotEmpty)
+                      Text(
+                        sizeLabel,
+                        style: const TextStyle(fontSize: 11.5, color: AppColors.muted),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Expanded(
+                  child: (d.id.isNotEmpty && d.isImage)
+                      ? ClipRRect(
+                          borderRadius: BorderRadius.circular(AppRadius.sm),
+                          child: Container(
+                            color: Colors.white,
+                            child: InteractiveViewer(
+                              minScale: 1.0,
+                              maxScale: 4.0,
+                              child: Center(
+                                child: Image.network(
+                                  '${ApiConfig.baseUrl}/documents/${d.id}/file',
+                                  headers: token != null
+                                      ? {'Authorization': 'Bearer $token'}
+                                      : null,
+                                  fit: BoxFit.contain,
+                                  loadingBuilder: (ctx, child, progress) {
+                                    if (progress == null) return child;
+                                    return const Center(
+                                      child: CircularProgressIndicator(strokeWidth: 2),
+                                    );
+                                  },
+                                  errorBuilder: (_, __, ___) =>
+                                      _buildTextSheet(d, cleanText, compact: true),
+                                ),
+                              ),
+                            ),
+                          ),
+                        )
+                      : _buildTextSheet(d, cleanText, compact: true),
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    const Icon(Icons.verified_user_outlined, size: 14, color: AppColors.primary),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        d.isImage
+                            ? 'Scroll or pinch to zoom · Click Expand for full inspection'
+                            : 'Formatted document sheet · Original file protected in vault',
+                        style: const TextStyle(fontSize: 11.5, color: AppColors.muted),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTextSheet(Doc d, String cleanText, {required bool compact}) {
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.all(compact ? 18 : 26),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(AppRadius.sm),
+        border: Border.all(color: AppColors.line),
+        boxShadow: AppShadows.subtle,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(7),
+                decoration: BoxDecoration(
+                  color: AppColors.primaryPale,
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
+                ),
+                child: Icon(
+                  WorkspaceController.docIcon(d.category),
+                  size: 16,
+                  color: AppColors.primary,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      d.name,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 14.5,
+                        color: AppColors.ink,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    Text(
+                      d.author.isNotEmpty ? '${d.type} · ${d.author}' : d.type,
+                      style: const TextStyle(fontSize: 12, color: AppColors.muted),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const Divider(height: 20),
+          Expanded(
+            child: cleanText.isEmpty
+                ? SingleChildScrollView(child: _buildSimulatedLines())
+                : SingleChildScrollView(
+                    child: SelectableText(
+                      cleanText,
+                      style: TextStyle(
+                        fontSize: compact ? 13 : 14,
+                        height: 1.65,
+                        color: AppColors.inkSubtle,
+                      ),
+                    ),
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _title(String text, {Widget? trailing, IconData? icon}) => Row(
         children: [
           if (icon != null) ...[
@@ -119,147 +450,7 @@ class DocumentDetailScreen extends StatelessWidget {
     // Left Column: Original simulated document preview & OCR Text
     final left = Column(
       children: [
-        AppCard(
-          padding: const EdgeInsets.all(22),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _title(
-                'Original document preview',
-                icon: Icons.visibility_outlined,
-                trailing: StatusBadge(label: c.effectiveStatus(d)),
-              ),
-              const SizedBox(height: 16),
-              // Document Canvas Simulator
-              Container(
-                height: 380,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: AppColors.surfaceSubtle,
-                  borderRadius: BorderRadius.circular(AppRadius.md),
-                  border: Border.all(color: AppColors.line),
-                ),
-                child: Container(
-                  width: 320,
-                  height: 350,
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(AppRadius.sm),
-                    border: Border.all(color: AppColors.line),
-                    boxShadow: AppShadows.card,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Container(
-                            width: 28,
-                            height: 28,
-                            decoration: BoxDecoration(
-                              color: AppColors.primaryPale,
-                              borderRadius: BorderRadius.circular(AppRadius.sm),
-                            ),
-                            child: const Icon(
-                              Icons.verified_outlined,
-                              size: 16,
-                              color: AppColors.primary,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              d.author.isEmpty
-                                  ? 'DOCSPHEREAI ARCHIVE'
-                                  : d.author,
-                              style: const TextStyle(
-                                color: AppColors.primary,
-                                fontWeight: FontWeight.w800,
-                                fontSize: 11,
-                                letterSpacing: 0.5,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const Divider(height: 16),
-                      Text(
-                        d.name,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 14,
-                          color: AppColors.ink,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      const SizedBox(height: 12),
-                      Expanded(
-                        child: (d.id.isNotEmpty && d.isImage)
-                            ? Center(
-                                child: ClipRRect(
-                                  borderRadius: BorderRadius.circular(4),
-                                  child: Image.network(
-                                    '${ApiConfig.baseUrl}/documents/${d.id}/file',
-                                    headers: controller.currentSession?.token != null
-                                        ? {'Authorization': 'Bearer ${controller.currentSession!.token}'}
-                                        : null,
-                                    fit: BoxFit.contain,
-                                    errorBuilder: (_, __, ___) => _buildSimulatedLines(),
-                                  ),
-                                ),
-                              )
-                            : (d.text.isNotEmpty
-                                ? Container(
-                                    width: double.infinity,
-                                    padding: const EdgeInsets.all(10),
-                                    decoration: BoxDecoration(
-                                      color: const Color(0xFFF8FAFC),
-                                      borderRadius: BorderRadius.circular(4),
-                                      border: Border.all(color: AppColors.line),
-                                    ),
-                                    child: SingleChildScrollView(
-                                      child: Text(
-                                        d.text,
-                                        style: const TextStyle(
-                                          fontSize: 11,
-                                          height: 1.5,
-                                          color: AppColors.inkSubtle,
-                                        ),
-                                      ),
-                                    ),
-                                  )
-                                : _buildSimulatedLines()),
-                      ),
-                      const SizedBox(height: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.surfaceSubtle,
-                          borderRadius: BorderRadius.circular(AppRadius.sm),
-                        ),
-                        child: const Text(
-                          'Verified Local Replica · Original Bytes Protected',
-                          style: TextStyle(
-                            color: AppColors.muted,
-                            fontSize: 10,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
+        _buildPreviewCard(context, c, d),
         const SizedBox(height: 16),
         AppCard(
           padding: const EdgeInsets.all(22),
@@ -294,7 +485,7 @@ class DocumentDetailScreen extends StatelessWidget {
                     border: Border.all(color: AppColors.line),
                   ),
                   child: SelectableText(
-                    d.text,
+                    _cleanDisplayText(d.text),
                     style: const TextStyle(
                       height: 1.65,
                       color: AppColors.inkSubtle,

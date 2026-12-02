@@ -56,6 +56,7 @@ class WorkspaceController extends ChangeNotifier {
   List<SearchResult> searchResults = [];
   String? searchError;
   bool assistantLoading = false;
+  String assistantConversationId = '';
 
   // ─── Data ───────────────────────────────────────────────────────────────────
   late List<Doc> docs;
@@ -210,6 +211,7 @@ class WorkspaceController extends ChangeNotifier {
     docs = [];
     goals = [];
     chat = [];
+    assistantConversationId = '';
     accounts = [];
     issues = [];
     page = 'Home';
@@ -350,6 +352,7 @@ class WorkspaceController extends ChangeNotifier {
         'Welcome to DocSphereAI! Ask any question about your documents, deadlines, or extracted records. Answers include verifiable source citations.',
       ),
     ];
+    assistantConversationId = '';
   }
 
   // ─── Document Actions ────────────────────────────────────────────────────────
@@ -358,6 +361,21 @@ class WorkspaceController extends ChangeNotifier {
     selectedDoc = d;
     page = 'Document Details';
     notifyListeners();
+
+    // Hydrate full document details/text/mimeType when opened from lightweight search/assistant cards
+    final token = currentSession?.token;
+    if (token != null && token.isNotEmpty && d.id.isNotEmpty && (d.text.isEmpty || d.originalName.isEmpty)) {
+      DocumentService.fetchDocument(d.id, token).then((fresh) {
+        final idx = docs.indexWhere((x) => x.id == fresh.id);
+        if (idx >= 0) {
+          docs[idx] = fresh;
+        }
+        if (selectedDoc?.id == fresh.id) {
+          selectedDoc = fresh;
+        }
+        notifyListeners();
+      }).catchError((_) {});
+    }
   }
 
   Future<void> loadDocuments() async {
@@ -733,48 +751,83 @@ class WorkspaceController extends ChangeNotifier {
       return;
     }
 
-    if (docs.isEmpty) {
-      chat.add(ChatTurn(
-        false,
-        'There are no documents in this library yet, so there is nothing to answer from.',
-      ));
-      notifyListeners();
-      return;
-    }
-
     // Show loading indicator
     assistantLoading = true;
     notifyListeners();
 
     try {
-      final response = await DocumentService.askAssistant(question, token);
-
-      // Find the source doc in local list for clickable navigation
-      Doc? sourceDoc;
-      if (response.sourceDocument != null) {
-        sourceDoc = docs.firstWhere(
-          (d) => d.id == response.sourceDocument!.id,
-          orElse: () => response.sourceDocument!,
+      try {
+        final v2 = await DocumentService.askAssistant2(
+          question,
+          assistantConversationId,
+          token,
         );
-      } else if (response.sources.isNotEmpty) {
-        try {
-          sourceDoc = docs.firstWhere((d) => d.id == response.sources.first.id);
-        } catch (_) {
-          // Source doc not in local list — no citation link
+        if (v2.conversationId.isNotEmpty) {
+          assistantConversationId = v2.conversationId;
         }
-      }
 
-      chat.add(ChatTurn(false, response.answer, source: sourceDoc));
+        Doc? primaryDoc;
+        if (v2.sources.isNotEmpty) {
+          primaryDoc = _resolveDocById(v2.sources.first.docId, fallbackName: v2.sources.first.name);
+        } else if (v2.items.isNotEmpty && v2.items.first.document != null) {
+          primaryDoc = _resolveDocById(
+            v2.items.first.document!.id,
+            fallbackDoc: v2.items.first.document,
+          );
+        }
+
+        chat.add(ChatTurn(
+          false,
+          v2.message,
+          source: primaryDoc,
+          type: v2.type,
+          items: v2.items,
+          sources: v2.sources,
+          table: v2.table,
+          clarify: v2.clarify,
+          uploadLabel: v2.uploadLabel,
+          followUps: v2.followUps,
+        ));
+      } on AssistantV2NotAvailableException {
+        // Fallback to legacy /api/search/ask for backward compatibility
+        final response = await DocumentService.askAssistant(question, token);
+
+        Doc? sourceDoc;
+        if (response.sourceDocument != null) {
+          sourceDoc = _resolveDocById(
+            response.sourceDocument!.id,
+            fallbackDoc: response.sourceDocument,
+          );
+        } else if (response.sources.isNotEmpty) {
+          sourceDoc = _resolveDocById(response.sources.first.id);
+        }
+
+        chat.add(ChatTurn(false, response.answer, source: sourceDoc));
+      }
     } catch (e) {
       final errorMsg = e.toString().replaceFirst('Exception: ', '');
       chat.add(ChatTurn(
         false,
-        'Sorry, I encountered an error: $errorMsg. Please try again.',
+        'Sorry, I encountered an error: $errorMsg.',
+        isError: true,
+        retryQuery: question,
       ));
     } finally {
       assistantLoading = false;
       notifyListeners();
     }
+  }
+
+  Doc? _resolveDocById(String docId, {Doc? fallbackDoc, String? fallbackName}) {
+    if (docId.isEmpty) return fallbackDoc;
+    for (final d in docs) {
+      if (d.id == docId) return d;
+    }
+    if (fallbackDoc != null) return fallbackDoc;
+    if (fallbackName != null && fallbackName.isNotEmpty) {
+      return Doc(fallbackName, 'Other', 'Document', 'Ready', DateTime.now(), id: docId);
+    }
+    return null;
   }
 
   // ─── Query/Filter Helpers ─────────────────────────────────────────────────────

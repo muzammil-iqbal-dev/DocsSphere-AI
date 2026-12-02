@@ -14,12 +14,26 @@ class VerificationService {
     if (!str) return [];
     const dates = [];
 
-    // Numeric dates (DD-MM-YYYY or YYYY-MM-DD)
-    const numDates = str.match(/\b(?:\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4}|\d{4}[-/.]\d{1,2}[-/.]\d{1,2})\b/g) || [];
-    for (const d of numDates) {
-      const parsed = Date.parse(d);
-      if (!isNaN(parsed)) {
-        dates.push(new Date(parsed).toISOString().split('T')[0]);
+    // Numeric dates (DD-MM-YYYY, DD.MM.YYYY, or YYYY-MM-DD)
+    const ymdDates = str.match(/\b\d{4}[-/.]\d{1,2}[-/.]\d{1,2}\b/g) || [];
+    for (const d of ymdDates) {
+      const [y, m, day] = d.split(/[-/.]/).map((n) => parseInt(n, 10));
+      if (m >= 1 && m <= 12 && day >= 1 && day <= 31) {
+        dates.push(new Date(Date.UTC(y, m - 1, day)).toISOString().split('T')[0]);
+      }
+    }
+
+    const dmyDates = str.match(/\b\d{1,2}[-/.]\d{1,2}[-/.]\d{4}\b/g) || [];
+    for (const d of dmyDates) {
+      let [a, b, y] = d.split(/[-/.]/).map((n) => parseInt(n, 10));
+      let day = a;
+      let month = b;
+      if (b > 12 && a <= 12) {
+        month = a;
+        day = b;
+      }
+      if (month >= 1 && month <= 12 && day >= 1 && day <= 31) {
+        dates.push(new Date(Date.UTC(y, month - 1, day)).toISOString().split('T')[0]);
       }
     }
 

@@ -211,5 +211,65 @@ void main() {
       expect(aiTurn.source, isNotNull);
       expect(aiTurn.source!.name, 'Official Passport');
     });
+
+    test('askAssistant2 parses multi-intent response with items, sources, followUps, and conversationId', () async {
+      final v2Client = _MockAssistantV2HttpClient();
+      DocumentService.client = v2Client;
+
+      final resp = await DocumentService.askAssistant2('mujhe visa apply karna hai', '', 'jwt');
+      expect(resp.type, 'task');
+      expect(resp.conversationId, 'conv-v2-1');
+      expect(resp.items.length, 2);
+      expect(resp.items[0].state, 'found');
+      expect(resp.items[1].state, 'missing');
+      expect(resp.uploadLabel, 'Upload Missing Documents');
+      expect(resp.followUps.length, 2);
+    });
   });
+}
+
+class _MockAssistantV2HttpClient extends http.BaseClient {
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    if (request.method == 'POST' && request.url.path == '/api/assistant/ask') {
+      return http.StreamedResponse(
+        Stream.value(utf8.encode(jsonEncode({
+          'success': true,
+          'conversationId': 'conv-v2-1',
+          'type': 'task',
+          'language': 'roman_ur',
+          'message': 'Checked 2 items.',
+          'items': [
+            {
+              'label': 'Valid passport',
+              'state': 'found',
+              'document': {'id': 'doc-p1', 'name': 'Official Passport', 'category': 'Identity', 'type': 'Passport'},
+              'snippet': 'Valid until 2029',
+              'page': 1,
+            },
+            {
+              'label': 'Bank statement',
+              'state': 'missing',
+              'document': null,
+              'snippet': 'Not found',
+              'page': 1,
+            },
+          ],
+          'sources': [
+            {'docId': 'doc-p1', 'name': 'Official Passport', 'page': 1, 'quote': 'Valid until 2029'},
+          ],
+          'table': null,
+          'suggestedGoal': {'title': 'Visa application', 'checklist': []},
+          'clarify': {'question': '', 'options': []},
+          'uploadSuggestion': {'label': 'Upload Missing Documents'},
+          'followUps': ['When does my passport expire?', 'Show my Academic documents'],
+          'confidence': 0.9,
+          'verified': true,
+        }))),
+        200,
+        headers: {'content-type': 'application/json'},
+      );
+    }
+    return http.StreamedResponse(Stream.value(utf8.encode('{}')), 404);
+  }
 }

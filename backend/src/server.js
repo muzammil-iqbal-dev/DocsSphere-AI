@@ -24,6 +24,7 @@ app.use('/api/documents', require('./routes/documentRoutes'));
 
 // UC08, UC12, UC13: Smart Search & AI Assistant
 app.use('/api/search', require('./routes/searchRoutes'));
+app.use('/api/assistant', require('./routes/assistantRoutes'));
 
 // Multer error handling middleware
 app.use((err, req, res, next) => {

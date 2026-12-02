@@ -30,15 +30,26 @@ class ClassifierService {
         : 'Degree Certificate';
       author = this._extractAuthority(text, ['university', 'college', 'institute', 'academy']) || 'Academic Institution';
     } else if (
-      lower.includes('passport') ||
       lower.includes('national identity') ||
+      lower.includes('identity card') ||
       lower.includes('cnic') ||
+      /\b\d{5}-\d{7}-\d\b/.test(lower)
+    ) {
+      category = 'Identity';
+      type = 'National Identity Card (CNIC)';
+      author =
+        this._extractAuthority(text, ['nadra', 'islamic republic of pakistan', 'republic', 'government', 'authority']) ||
+        'NADRA / Government of Pakistan';
+    } else if (
+      lower.includes('passport') ||
       lower.includes('citizen') ||
       lower.includes('nationality')
     ) {
       category = 'Identity';
-      type = 'Passport / Identity Document';
-      author = this._extractAuthority(text, ['republic', 'government', 'authority', 'immigration', 'department']) || 'Government Authority';
+      type = lower.includes('passport') ? 'Passport' : 'Identity Document';
+      author =
+        this._extractAuthority(text, ['immigration', 'republic', 'government', 'authority', 'department']) ||
+        'Government Authority';
     } else if (
       lower.includes('driving licence') ||
       lower.includes('driving license') ||
@@ -100,21 +111,32 @@ class ClassifierService {
     // 2. Expiry Date Extraction
     expiry = this._extractExpiryDate(text);
 
-    // 3. Summary Generation
+    // 3. Summary Generation (strip code-like lines and weird symbol bullets)
     const cleanLines = (text || '')
       .split('\n')
-      .map((l) => l.trim())
-      .filter((l) => l.length > 20);
+      .map((l) => l.replace(/[\uf000-\uf8ff]/g, '•').trim())
+      .filter((l) => l.length > 20 && !/[;{}]/.test(l));
     const summary = cleanLines.length > 0
       ? cleanLines.slice(0, 2).join(' ')
       : `Extracted record for ${originalName || type}.`;
 
-    // 4. Clean Suggested Name
+    // 4. Clean Suggested Name (replace generic camera/web names like "images (1)" with descriptive name)
     const cleanBase = originalName
       .replace(/\.[^/.]+$/, '')
       .replace(/[_-]/g, ' ')
       .trim();
-    const suggestedName = cleanBase.length > 3 ? cleanBase : `${category} ${type}`;
+    const isGenericFilename = /^(images?|img|photo|scan|doc|document|download|screenshot|unnamed)(\s*\(\d+\))?$/i.test(cleanBase);
+
+    let suggestedName = cleanBase.length > 3 ? cleanBase : `${category} ${type}`;
+    if (isGenericFilename) {
+      // Extract holder name if present on the next single line (e.g. "Name\nSaif Ullah" on CNIC/Passport)
+      const holderMatch = (text || '').match(/(?:^|\n)[ \t]*(?:Name|Holder)[ \t]*[:\r\n]+[ \t]*([A-Z][a-zA-Z]+(?:[ \t]+[A-Z][a-zA-Z]+){0,3})/);
+      if (holderMatch && holderMatch[1]) {
+        suggestedName = `${type} - ${holderMatch[1].trim()}`;
+      } else {
+        suggestedName = type !== 'Document' ? type : `${category} Document`;
+      }
+    }
 
     return {
       category,
@@ -127,12 +149,18 @@ class ClassifierService {
   }
 
   static _extractAuthority(text, keywords) {
-    const lines = text.split('\n');
+    const lines = (text || '').split('\n');
     for (const line of lines) {
-      const lowerLine = line.toLowerCase();
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.length > 80) continue;
+      // Never pick SQL, JSON, HTML, or source code snippets as issuing authority
+      if (/[;{}()=<>]|\b(create|select|insert|alter|drop|table|database|where|from)\b/i.test(trimmed)) {
+        continue;
+      }
+      const lowerLine = trimmed.toLowerCase();
       for (const kw of keywords) {
-        if (lowerLine.includes(kw) && line.length < 80) {
-          return line.trim();
+        if (lowerLine.includes(kw)) {
+          return trimmed;
         }
       }
     }
@@ -140,23 +168,54 @@ class ClassifierService {
   }
 
   static _extractExpiryDate(text) {
-    // Looks for patterns like "Expiry: 2027-04-18" or "Expires: 18/04/2027" or "Valid until: 2026-10-09"
-    const expiryRegexes = [
-      /(?:expir(?:y|es|ed)?|valid until|valid through)[:\s]+(\d{4}[-/.]\d{1,2}[-/.]\d{1,2})/i,
-      /(?:expir(?:y|es|ed)?|valid until|valid through)[:\s]+(\d{1,2}[-/.]\d{1,2}[-/.]\d{4})/i,
-      /(\d{4}[-/.]\d{2}[-/.]\d{2})/,
-    ];
-
-    for (const regex of expiryRegexes) {
-      const match = text.match(regex);
-      if (match && match[1]) {
-        const rawDate = match[1].replace(/[/.]/g, '-');
-        const parsed = new Date(rawDate);
-        if (!isNaN(parsed.getTime())) {
-          return parsed;
-        }
+    // Matches "Date of Expiry\n12.06.2020", "Expiry: 2027-04-18", "Valid until April 18, 2029", etc.
+    const raw = text || '';
+    const ymdLabel = raw.match(/(?:date\s+of\s+expiry|expir(?:y|es|ed)?\s*(?:date)?|valid\s+(?:until|through))[\s:]*\b(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})\b/i);
+    if (ymdLabel) {
+      const y = parseInt(ymdLabel[1], 10);
+      const m = parseInt(ymdLabel[2], 10);
+      const d = parseInt(ymdLabel[3], 10);
+      if (m >= 1 && m <= 12 && d >= 1 && d <= 31) {
+        return new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
       }
     }
+
+    const dmyLabel = raw.match(/(?:date\s+of\s+expiry|expir(?:y|es|ed)?\s*(?:date)?|valid\s+(?:until|through))[\s:]*\b(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})\b/i);
+    if (dmyLabel) {
+      let a = parseInt(dmyLabel[1], 10);
+      let b = parseInt(dmyLabel[2], 10);
+      const y = parseInt(dmyLabel[3], 10);
+      // Treat DD.MM.YYYY / DD-MM-YYYY as day-first unless second number > 12 (MM/DD/YYYY)
+      let day = a;
+      let month = b;
+      if (b > 12 && a <= 12) {
+        month = a;
+        day = b;
+      }
+      if (month >= 1 && month <= 12 && day >= 1 && day <= 31) {
+        return new Date(Date.UTC(y, month - 1, day, 12, 0, 0));
+      }
+    }
+
+    const textual = raw.match(/(?:date\s+of\s+expiry|expir(?:y|es|ed)?\s*(?:date)?|valid\s+(?:until|through))[\s:]*([A-Za-z]+\s+\d{1,2}(?:st|nd|rd|th)?,?\s+\d{4})/i);
+    if (textual) {
+      const parsed = Date.parse(textual[1].replace(/(st|nd|rd|th)/i, ''));
+      if (!isNaN(parsed)) {
+        const dt = new Date(parsed);
+        return new Date(Date.UTC(dt.getUTCFullYear(), dt.getUTCMonth(), dt.getUTCDate(), 12, 0, 0));
+      }
+    }
+
+    const bareYmd = raw.match(/\b(\d{4})[-/.](\d{2})[-/.](\d{2})\b/);
+    if (bareYmd) {
+      const y = parseInt(bareYmd[1], 10);
+      const m = parseInt(bareYmd[2], 10);
+      const d = parseInt(bareYmd[3], 10);
+      if (m >= 1 && m <= 12 && d >= 1 && d <= 31) {
+        return new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
+      }
+    }
+
     return null;
   }
 }

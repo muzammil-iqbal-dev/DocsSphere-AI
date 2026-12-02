@@ -123,9 +123,16 @@ describe('1. Classifier & Metadata Extraction Service (UC06)', () => {
 
   test('correctly classifies Identity document', () => {
     const text = 'REPUBLIC OF UTOPIA\nNational Identity Card\nCNIC: 12345-6789012-3\nCitizen of Utopia';
-    const result = ClassifierService.analyze(text, 'passport_scan.png');
+    const result = ClassifierService.analyze(text, 'cnic_scan.png');
     assert.strictEqual(result.category, 'Identity');
-    assert.strictEqual(result.type, 'Passport / Identity Document');
+    assert.strictEqual(result.type, 'National Identity Card (CNIC)');
+
+    const passportRes = ClassifierService.analyze(
+      'ISLAMIC REPUBLIC OF PAKISTAN\nPASSPORT No. A9823410\nNationality Pakistani',
+      'passport_scan.png'
+    );
+    assert.strictEqual(passportRes.category, 'Identity');
+    assert.strictEqual(passportRes.type, 'Passport');
   });
 
   test('correctly classifies Finance document and detects expiry/date', () => {
