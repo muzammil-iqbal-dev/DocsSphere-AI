@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:file_picker/file_picker.dart';
-import 'dart:io';
+import 'dart:typed_data';
 import '../models/doc.dart';
 import '../services/api_config.dart';
 import '../services/document_service.dart';
@@ -27,6 +27,7 @@ class _DocumentPreviewState extends State<DocumentPreview> {
   bool saving = false;
   String? error;
   Timer? previewPoll;
+  int previewPollAttempts = 0;
 
   @override
   void initState() {
@@ -63,9 +64,23 @@ class _DocumentPreviewState extends State<DocumentPreview> {
           widget.onChanged(updated);
           setState(() {});
         }
-      } catch (_) {}
+      } catch (_) {
+        previewPollAttempts++;
+        if (previewPollAttempts >= 15 && mounted) {
+          previewPoll?.cancel();
+          previewPoll = null;
+          setState(() => error =
+              'Could not check preview status. Use Refresh extracted text to retry.');
+        }
+      }
     });
   }
+
+  String _cleanText(String raw) => raw
+      .replaceAll(RegExp(r'<[^>]*>'), ' ')
+      .replaceAll(RegExp(r'<\/?[A-Za-z][^>]*'), ' ')
+      .replaceAll(RegExp(r'[ \t]{2,}'), ' ')
+      .trim();
 
   @override
   void dispose() {
@@ -82,20 +97,31 @@ class _DocumentPreviewState extends State<DocumentPreview> {
 
   Future<void> _edit() async {
     final text = TextEditingController(
-        text: (currentPage?['text'] ?? (page == 1 ? widget.doc.text : ''))
-            .toString());
+        text: _cleanText(
+            (currentPage?['text'] ?? (page == 1 ? widget.doc.text : ''))
+                .toString()));
     final value = await showDialog<String>(
         context: context,
         builder: (context) => AlertDialog(
-              title: Text('Edit page $page text'),
+              title: Text('Edit extracted text · page $page'),
               content: SizedBox(
                   width: 600,
-                  child: TextField(
-                      controller: text,
-                      minLines: 8,
-                      maxLines: 16,
-                      decoration:
-                          const InputDecoration(border: OutlineInputBorder()))),
+                  child: Column(mainAxisSize: MainAxisSize.min, children: [
+                    const Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                            'Change the readable words below. This updates search and the assistant, but does not change the slide design.')),
+                    const SizedBox(height: 12),
+                    TextField(
+                        controller: text,
+                        minLines: 8,
+                        maxLines: 16,
+                        decoration: const InputDecoration(
+                            labelText: 'Page text',
+                            helperText:
+                                'For layout changes, edit the original PowerPoint and replace the file.',
+                            border: OutlineInputBorder()))
+                  ])),
               actions: [
                 TextButton(
                     onPressed: () => Navigator.pop(context),
@@ -202,11 +228,11 @@ class _DocumentPreviewState extends State<DocumentPreview> {
       final target = await FilePicker.saveFile(
           fileName: widget.doc.originalName.isEmpty
               ? widget.doc.name
-              : widget.doc.originalName);
+              : widget.doc.originalName,
+          bytes: Uint8List.fromList(response.bodyBytes));
       if (target == null) {
         return;
       }
-      await File(target).writeAsBytes(response.bodyBytes);
       if (mounted) {
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text('Original saved to $target')));
@@ -218,12 +244,42 @@ class _DocumentPreviewState extends State<DocumentPreview> {
     }
   }
 
+  Future<void> _refreshExtractedText() async {
+    if (widget.token == null) return;
+    setState(() {
+      saving = true;
+      error = null;
+    });
+    try {
+      final response = await http.post(
+        Uri.parse('${ApiConfig.baseUrl}/documents/${widget.doc.id}/reprocess'),
+        headers: {'Authorization': 'Bearer ${widget.token}'},
+      );
+      final data = jsonDecode(response.body) as Map<String, dynamic>;
+      if (response.statusCode != 200) {
+        throw Exception(data['message'] ?? 'Could not refresh document text');
+      }
+      final updated = Doc.fromJson(data['document'] as Map<String, dynamic>);
+      widget.onChanged(updated);
+      previewPollAttempts = 0;
+      _pollPreviewStatus();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text('Text refreshed from the original file.')));
+      }
+    } catch (e) {
+      if (mounted) setState(() => error = e.toString());
+    } finally {
+      if (mounted) setState(() => saving = false);
+    }
+  }
+
   Widget _structuredPage() {
     final blocks = (currentPage?['blocks'] as List<dynamic>? ?? []);
     if (blocks.isEmpty) {
-      return SelectableText((currentPage?['text'] ??
+      return SelectableText(_cleanText((currentPage?['text'] ??
               (page == 1 ? widget.doc.text : 'No extracted text on this page.'))
-          .toString());
+          .toString()));
     }
     return ListView(
         shrinkWrap: true,
@@ -233,7 +289,7 @@ class _DocumentPreviewState extends State<DocumentPreview> {
           if (kind == 'table') {
             final rows = (block['rows'] as List<dynamic>? ?? [])
                 .map((r) => (r as List<dynamic>)
-                    .map((c) => DataCell(Text(c.toString())))
+                    .map((c) => DataCell(Text(_cleanText(c.toString()))))
                     .toList())
                 .toList();
             if (rows.isNotEmpty) {
@@ -245,7 +301,7 @@ class _DocumentPreviewState extends State<DocumentPreview> {
                       rows: rows.map((r) => DataRow(cells: r)).toList()));
             }
           }
-          final text = (block['text'] ?? '').toString();
+          final text = _cleanText((block['text'] ?? '').toString());
           return Padding(
               padding: const EdgeInsets.symmetric(vertical: 5),
               child: Text(kind == 'bullet' ? '•  $text' : text,
@@ -266,12 +322,24 @@ class _DocumentPreviewState extends State<DocumentPreview> {
         Expanded(
             child: Text('Extracted text · page $page of $count',
                 style: const TextStyle(fontWeight: FontWeight.w700))),
-        TextButton.icon(
-            onPressed: saving ? null : _edit,
-            icon: const Icon(Icons.edit_outlined),
-            label: Text(saving ? 'Saving…' : 'Edit text'))
+        Wrap(spacing: 4, children: [
+          TextButton.icon(
+              onPressed: saving ? null : _edit,
+              icon: const Icon(Icons.edit_outlined),
+              label: Text(saving ? 'Saving…' : 'Edit page text')),
+          TextButton.icon(
+              onPressed: saving ? null : _refreshExtractedText,
+              icon: const Icon(Icons.refresh),
+              label: const Text('Refresh extracted text'))
+        ])
       ]),
-      if (error != null)
+      if (widget.doc.previewStatus == 'failed')
+        const Align(
+            alignment: Alignment.centerLeft,
+            child: Text(
+                'Page image preview is unavailable. The extracted text below is still editable.',
+                style: TextStyle(fontSize: 12, color: Colors.deepOrange)))
+      else if (error != null)
         Text(error!, style: const TextStyle(color: Colors.red)),
       const SizedBox(height: 8),
       Expanded(child: _structuredPage()),
@@ -351,7 +419,7 @@ class _DocumentPreviewState extends State<DocumentPreview> {
               TextButton.icon(
                   onPressed: _downloadOriginal,
                   icon: const Icon(Icons.download_outlined),
-                  label: const Text('Open original')),
+                  label: const Text('Download original')),
               TextButton.icon(
                   onPressed: saving ? null : _replaceFile,
                   icon: const Icon(Icons.find_replace),
