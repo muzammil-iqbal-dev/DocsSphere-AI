@@ -159,4 +159,5 @@ async function main() {
   process.exit(allPassed ? 0 : 1);
 }
 
-main();
+if (require.main === module) main();
+module.exports = { buildSamplePptx, buildSampleDocx };

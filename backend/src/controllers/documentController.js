@@ -27,8 +27,7 @@ function startPreviewGeneration(doc) {
     try {
       const rendered = await PreviewService.generateDocumentPreviews(doc.filePath, doc.mimeType, id);
       const physicalCount = Math.min(100, rendered.pageCount || doc.pages.length);
-      const pages = doc.pages.map((p) => p.toObject ? p.toObject() : p);
-      const aligned = Array.from({ length: physicalCount }, (_, i) => pages[i] || { index: i + 1, title: `Page ${i + 1}`, text: '', blocks: [] }).map((p, i) => ({ ...p, index: i + 1 }));
+      const aligned = PreviewService.alignPagesToCount(doc.pages, physicalCount);
       await Document.updateOne({ _id: id, userId: ownerId }, { $set: { previewStatus: rendered.pageCount ? 'ready' : 'failed', pageCount: physicalCount, pages: aligned, previewError: '' } });
     } catch (err) {
       await Document.updateOne({ _id: id, userId: ownerId }, { $set: { previewStatus: 'failed', previewError: err.message } });
@@ -149,7 +148,7 @@ exports.uploadDocument = async (req, res) => {
       // In tests, execute synchronously so test assertions succeed deterministically
       const embeddingProvider = getEmbeddingProvider();
       const vectorStoreProvider = getVectorStoreProvider();
-      const createdChunks = ChunkingService.createChunks(doc);
+      const createdChunks = ChunkingService.createChunks(doc, doc.pages.map((page) => ({ pageNo: page.index, text: page.text })));
       for (const ch of createdChunks) {
         ch.embedding = await embeddingProvider.embedQuery(ch.textOriginal);
       }
@@ -167,7 +166,7 @@ exports.uploadDocument = async (req, res) => {
           const embeddingProvider = getEmbeddingProvider();
           const vectorStoreProvider = getVectorStoreProvider();
 
-          const createdChunks = ChunkingService.createChunks(doc);
+          const createdChunks = ChunkingService.createChunks(doc, doc.pages.map((page) => ({ pageNo: page.index, text: page.text })));
 
           // Embed in batches of 5 to avoid Gemini rate-limit bursts
           const BATCH = 5;
@@ -260,6 +259,7 @@ exports.getDocumentById = async (req, res) => {
 };
 
 exports.getPageImage = async (req, res) => {
+  try {
   const doc = await Document.findOne({ _id: req.params.id, userId: req.user.id, hidden: false, deleted: false });
   if (!doc) return res.status(404).json({ success: false, message: 'Document not found.' });
   const idx = Number(req.params.index);
@@ -267,9 +267,11 @@ exports.getPageImage = async (req, res) => {
   const imagePath = PreviewService.getPageImagePath(doc._id, idx, req.query.size === 'thumb' ? 'thumb' : 'full');
   if (!imagePath) return res.status(doc.previewStatus === 'pending' ? 202 : 404).json({ success: false, previewStatus: doc.previewStatus, message: 'Page image is not available.' });
   return res.type('png').sendFile(path.resolve(imagePath));
+  } catch (err) { return res.status(500).json({ success: false, message: err.message || 'Could not retrieve page image.' }); }
 };
 
 exports.editPage = async (req, res) => {
+  try {
   const idx = Number(req.params.index);
   if (!Number.isInteger(idx) || idx < 1) return res.status(400).json({ success: false, message: 'Invalid page index.' });
   if (typeof req.body.text !== 'string' || !req.body.text.trim() || req.body.text.length > MAX_EDITED_TEXT_LENGTH) return res.status(400).json({ success: false, message: `Page text must contain 1–${MAX_EDITED_TEXT_LENGTH} characters.` });
@@ -280,20 +282,26 @@ exports.editPage = async (req, res) => {
   const clean = req.body.text.replace(/<[^>]*>/g, '').trim();
   page.text = clean; page.edited = true; page.blocks = clean.split(/\n+/).filter(Boolean).map((line) => ({ type: 'paragraph', text: line }));
   doc.text = doc.pages.map((p) => p.text).filter(Boolean).join('\n');
-  doc.edited = true; doc.docVersion += 1; doc.searchIndex = SearchService.prepareDocumentChunks(doc.text).searchIndex;
+  doc.edited = true; doc.docVersion += 1;
+  const indexed = SearchService.prepareDocumentChunks(doc.text); doc.chunks = indexed.chunks; doc.searchIndex = indexed.searchIndex;
   await doc.save();
   try { await reindexEditedDocument(doc, req.user.id); } catch (err) { return res.status(500).json({ success: false, message: `Text saved, but indexing failed: ${err.message}`, document: doc }); }
   return res.json({ success: true, document: doc });
+  } catch (err) { return res.status(500).json({ success: false, message: err.message || 'Could not save page text.' }); }
 };
 
 exports.reprocessDocument = async (req, res) => {
-  const doc = await Document.findOne({ _id: req.params.id, userId: req.user.id, hidden: false, deleted: false });
-  if (!doc) return res.status(404).json({ success: false, message: 'Document not found.' });
   try {
+    const doc = await Document.findOne({ _id: req.params.id, userId: req.user.id, hidden: false, deleted: false });
+    if (!doc) return res.status(404).json({ success: false, message: 'Document not found.' });
     const result = await OcrService.extractText(doc.filePath, doc.mimeType);
     if (result.status === 'Failed') throw new Error(result.error || 'Text extraction failed.');
     doc.text = result.text; doc.pages = pageRecords(result, result.text, result.pages); doc.pageCount = doc.pages.length;
-    doc.previewStatus = 'pending'; doc.previewError = ''; doc.docVersion += 1; doc.searchIndex = SearchService.prepareDocumentChunks(doc.text).searchIndex;
+    const analysis = ClassifierService.analyze(doc.text, doc.originalName);
+    doc.category = analysis.category; doc.type = analysis.type; doc.author = analysis.author; doc.summary = analysis.summary;
+    if (analysis.expiry) doc.expiry = analysis.expiry;
+    doc.previewStatus = 'pending'; doc.previewError = ''; doc.docVersion += 1;
+    const indexed = SearchService.prepareDocumentChunks(doc.text); doc.chunks = indexed.chunks; doc.searchIndex = indexed.searchIndex;
     await doc.save(); PreviewService.deletePreviewAssets(doc._id); startPreviewGeneration(doc);
     await reindexEditedDocument(doc, req.user.id);
     return res.json({ success: true, document: doc });
@@ -301,6 +309,8 @@ exports.reprocessDocument = async (req, res) => {
 };
 
 exports.replaceFile = async (req, res) => {
+  let replacementCommitted = false;
+  try {
   if (!req.file) return res.status(400).json({ success: false, message: 'Replacement file is required.' });
   const doc = await Document.findOne({ _id: req.params.id, userId: req.user.id, hidden: false, deleted: false });
   if (!doc) { fs.unlinkSync(req.file.path); return res.status(404).json({ success: false, message: 'Document not found.' }); }
@@ -308,12 +318,20 @@ exports.replaceFile = async (req, res) => {
   const result = await OcrService.extractText(req.file.path, req.file.mimetype);
   if (result.status === 'Failed') { fs.unlinkSync(req.file.path); return res.status(422).json({ success: false, message: result.error || 'Replacement could not be processed.' }); }
   await getVectorStoreProvider().deleteDocumentChunks(doc._id, req.user.id); PreviewService.deletePreviewAssets(doc._id);
+  const analysis = ClassifierService.analyze(result.text, req.file.originalname);
   doc.filePath = req.file.path; doc.originalName = req.file.originalname; doc.mimeType = req.file.mimetype; doc.size = req.file.size;
   doc.text = result.text; doc.pages = pageRecords(result, result.text, result.pages); doc.pageCount = doc.pages.length; doc.docVersion += 1; doc.previewStatus = 'pending'; doc.previewError = ''; doc.edited = false;
-  doc.searchIndex = SearchService.prepareDocumentChunks(doc.text).searchIndex; await doc.save();
+  doc.category = analysis.category; doc.type = analysis.type; doc.author = analysis.author; doc.summary = analysis.summary;
+  if (analysis.expiry) doc.expiry = analysis.expiry;
+  const indexed = SearchService.prepareDocumentChunks(doc.text); doc.chunks = indexed.chunks; doc.searchIndex = indexed.searchIndex;
+  await doc.save(); replacementCommitted = true;
   if (oldPath && fs.existsSync(oldPath)) fs.unlinkSync(oldPath);
   startPreviewGeneration(doc); await reindexEditedDocument(doc, req.user.id);
   return res.json({ success: true, document: doc });
+  } catch (err) {
+    if (!replacementCommitted && req.file && req.file.path && fs.existsSync(req.file.path)) { try { fs.unlinkSync(req.file.path); } catch (_) {} }
+    return res.status(500).json({ success: false, message: err.message || 'Could not replace document file.' });
+  }
 };
 
 // @desc    Correct extracted text manually (UC07)

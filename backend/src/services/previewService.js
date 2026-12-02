@@ -72,7 +72,7 @@ async function getLibreOfficeVersion(sofficePath) {
  */
 async function convertToPdfWithLibreOffice(inputPath, outDir, options = {}) {
   const soffice = options.sofficePath || resolveLibreOfficePath();
-  if (!soffice) {
+  if (!soffice || !fs.existsSync(soffice)) {
     throw new Error('LibreOffice executable not found (set LIBREOFFICE_PATH or install LibreOffice).');
   }
 
@@ -114,12 +114,22 @@ async function convertToPdfWithLibreOffice(inputPath, outDir, options = {}) {
     }
     return pdfPath;
   } finally {
-    fs.rmSync(profileDir, { recursive: true, force: true });
+    try { fs.rmSync(profileDir, { recursive: true, force: true, maxRetries: 3, retryDelay: 200 }); } catch (cleanupError) {
+      console.warn(`[Preview] Could not remove LibreOffice profile ${profileDir}: ${cleanupError.message}`);
+    }
   }
 }
 
 function getPreviewDir(docId) {
   return path.join(PREVIEW_ROOT, String(docId));
+}
+
+function alignPagesToCount(pages = [], count = 1) {
+  const capped = Math.max(1, Math.min(MAX_PREVIEW_PAGES, Number(count) || 1));
+  return Array.from({ length: capped }, (_, i) => {
+    const page = pages[i] && (pages[i].toObject ? pages[i].toObject() : pages[i]);
+    return { index: i + 1, title: page ? page.title : `Page ${i + 1}`, text: page ? page.text : '', blocks: page ? page.blocks : [] };
+  });
 }
 
 function getPageImagePath(docId, pageIndex, size = 'full') {
@@ -236,7 +246,9 @@ async function generateDocumentPreviews(filePath, mimeType, docId) {
       const pdfPath = await convertToPdfWithLibreOffice(filePath, tmpDir);
       return await renderPdfToPngPages(pdfPath, docId);
     } finally {
-      fs.rmSync(tmpDir, { recursive: true, force: true });
+      try { fs.rmSync(tmpDir, { recursive: true, force: true, maxRetries: 3, retryDelay: 200 }); } catch (cleanupError) {
+        console.warn(`[Preview] Could not remove conversion temp ${tmpDir}: ${cleanupError.message}`);
+      }
     }
   }
 
@@ -253,4 +265,5 @@ module.exports = {
   generateDocumentPreviews,
   getPageImagePath,
   deletePreviewAssets,
+  alignPagesToCount,
 };

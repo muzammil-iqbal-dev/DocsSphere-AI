@@ -16,11 +16,13 @@ function cleanExtractedSymbols(text) {
   return String(text || '')
     .replace(/<[^>]*>/g, ' ')
     .replace(/&(?:lt|gt|amp|quot|apos);/gi, ' ')
+    .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F-\x9F]/g, ' ')
     // Replace Wingdings/Symbol private-use bullet glyphs (, , etc.) with clean bullets
     .replace(/[\uf000-\uf8ff]/g, '•')
     .replace(/\uFFFD/g, '')
     .replace(/\r\n/g, '\n')
     .replace(/[ \t]+\n/g, '\n')
+    .replace(/[ \t]{2,}/g, ' ')
     .trim();
 }
 
@@ -181,6 +183,7 @@ class OcrService {
       const dataBuffer = fs.readFileSync(filePath);
       let rawText = '';
       let numPages = 1;
+      let pageTexts = [];
 
       if (typeof pdfParse === 'function') {
         const pdfData = await pdfParse(dataBuffer);
@@ -194,6 +197,7 @@ class OcrService {
           .replace(/\n*--\s*\d+\s+of\s+\d+\s*--\n*/g, '\n')
           .trim();
         numPages = (res.pages && res.pages.length) || 1;
+        pageTexts = (res.pages || []).map((page) => cleanExtractedSymbols(page.text || ''));
         await parser.destroy().catch(() => {});
       }
 
@@ -217,7 +221,9 @@ class OcrService {
         confidence,
         status: confidence >= 70 ? 'Ready' : 'Needs Review',
         pages: numPages,
-        structuredPages: rawText.split(/\f|\n*--\s*\d+\s+of\s+\d+\s*--\n*/).filter((s) => s.trim()).map((part, i) => structuredPage(i + 1, `Page ${i + 1}`, part)),
+        structuredPages: pageTexts.length
+          ? pageTexts.map((part, i) => structuredPage(i + 1, `Page ${i + 1}`, part))
+          : rawText.split(/\f/).filter((s) => s.trim()).map((part, i) => structuredPage(i + 1, `Page ${i + 1}`, part)),
       };
     } catch (err) {
       return {

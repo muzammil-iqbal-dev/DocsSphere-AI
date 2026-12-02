@@ -1,6 +1,12 @@
 # DocSphereAI — Module Implementation Status
 
-Status was checked against `lib/`, `backend/`, and `test/widget_test.dart` on 2026-11-09. A use case listed in `docs/01-account.md` through `docs/08-administration.md` is not treated as implemented unless the code performs that behaviour.
+Status was checked against `lib/`, `backend/`, and `test/widget_test.dart` on 2026-12-02. A use case listed in `docs/01-account.md` through `docs/08-administration.md` is not treated as implemented unless the code performs that behaviour.
+
+## Document Preview — implementation update (2026-12-02)
+
+Structured page records, a MuPDF PNG renderer, original-file storage, and a LibreOffice verification script were already present in the working tree. The upload path did not persist structured extraction pages, the Flutter preview did not use page images, and image/edit/reprocess routes were absent. The current implementation adds PPTX slide and table blocks, XLSX sheet tables, a last-step XML sanitizer, page-aligned chunks, background rendering with a persisted `previewStatus`, owner-scoped image retrieval, page text edits with document reindexing, same-id replacement, and a reprocess CLI. Flutter now displays the original rendered page beside page text, with zoom/navigation and a structured text fallback. Layout changes require editing and replacing the original file.
+
+The preview implementation is **partial pending environment verification**. LibreOffice 26.8.3.1 is installed and `--version` succeeds, but conversion of both the generated PPTX/DOCX samples and the repository DOCX timed out at 30 seconds, including an elevated run. The app records preview failure and falls back to structured extracted text. MongoDB Atlas rejected the current network IP, so database-backed tests, edit/search/owner-isolation integration, reprocessing of user documents, and the RAG evaluation could not be verified here. `npm run verify:preview` reports the real extraction and rendering pipeline checks; it must pass on a machine where LibreOffice conversion and MongoDB are available before marking this complete.
 
 ## Status words
 

@@ -13,7 +13,9 @@ async function run() {
   if (!process.env.MONGODB_URI) throw new Error('MONGODB_URI is required.');
   await mongoose.connect(process.env.MONGODB_URI);
   const target = process.argv[2];
-  const query = target ? { _id: target } : { deleted: false };
+  const query = target
+    ? (/^[a-f\d]{24}$/i.test(target) ? { _id: target } : { originalName: target })
+    : { deleted: false };
   const docs = await Document.find(query);
   for (const doc of docs) {
     const extracted = await OcrService.extractText(doc.filePath, doc.mimeType);

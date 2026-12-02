@@ -48,7 +48,8 @@ class Doc {
 
   bool get isImage {
     if (mimeType.toLowerCase().startsWith('image/')) return true;
-    final target = (originalName.isNotEmpty ? originalName : name).toLowerCase();
+    final target =
+        (originalName.isNotEmpty ? originalName : name).toLowerCase();
     return target.endsWith('.jpg') ||
         target.endsWith('.jpeg') ||
         target.endsWith('.png') ||
@@ -86,10 +87,14 @@ class Doc {
       deleted: json['deleted'] == true,
       id: (json['_id'] ?? json['id'] ?? '').toString(),
       ocrConfidence: json['ocrConfidence'] is num ? json['ocrConfidence'] : 0,
-      size: json['size'] is int ? json['size'] : int.tryParse(json['size']?.toString() ?? '0') ?? 0,
+      size: json['size'] is int
+          ? json['size']
+          : int.tryParse(json['size']?.toString() ?? '0') ?? 0,
       originalName: (json['originalName'] ?? '').toString(),
       mimeType: (json['mimeType'] ?? '').toString(),
-      pages: (json['pages'] as List<dynamic>? ?? []).whereType<Map<String, dynamic>>().toList(),
+      pages: (json['pages'] as List<dynamic>? ?? [])
+          .whereType<Map<String, dynamic>>()
+          .toList(),
       pageCount: (json['pageCount'] as num?)?.toInt() ?? 1,
       previewStatus: (json['previewStatus'] ?? 'pending').toString(),
     );
