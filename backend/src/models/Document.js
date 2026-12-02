@@ -77,6 +77,42 @@ const documentSchema = new mongoose.Schema(
       type: String,
       default: '',
     },
+    pages: [
+      {
+        index: { type: Number, required: true },
+        title: { type: String, default: '' },
+        text: { type: String, default: '' },
+        edited: { type: Boolean, default: false },
+        blocks: [
+          {
+            type: {
+              type: String,
+              enum: ['heading', 'paragraph', 'bullet', 'table'],
+              default: 'paragraph',
+            },
+            text: { type: String, default: '' },
+            rows: { type: [[String]], default: undefined },
+          },
+        ],
+      },
+    ],
+    pageCount: {
+      type: Number,
+      default: 1,
+    },
+    previewStatus: {
+      type: String,
+      enum: ['pending', 'ready', 'failed'],
+      default: 'pending',
+    },
+    previewError: {
+      type: String,
+      default: '',
+    },
+    edited: {
+      type: Boolean,
+      default: false,
+    },
     chunks: [
       {
         text: String,

@@ -6,6 +6,7 @@ import '../../widgets/app_components.dart';
 import '../../widgets/page_shell.dart';
 import '../../workspace/workspace_controller.dart';
 import '../library/library_screen.dart';
+import '../../widgets/document_preview.dart';
 
 /// Document detail screen with original simulated preview, OCR text view, metadata, and lifecycle actions.
 class DocumentDetailScreen extends StatelessWidget {
@@ -138,6 +139,21 @@ class DocumentDetailScreen extends StatelessWidget {
     WorkspaceController c,
     Doc d,
   ) {
+    return AppCard(
+      padding: const EdgeInsets.all(22),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        _title('Document preview', icon: Icons.visibility_outlined),
+        const SizedBox(height: 12),
+        DocumentPreview(doc: d, token: c.currentSession?.token, onChanged: (updated) {
+          d.text = updated.text;
+          d.pages = updated.pages;
+          d.category = updated.category;
+          d.type = updated.type;
+          d.author = updated.author;
+          d.status = updated.status;
+        }),
+      ]),
+    );
     final token = c.currentSession?.token;
     final cleanText = _cleanDisplayText(d.text);
     final sizeLabel = _formatSize(d.size);

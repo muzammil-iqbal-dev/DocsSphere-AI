@@ -15,8 +15,12 @@ class ClassifierService {
     let author = 'Unknown';
     let expiry = null;
 
-    // 1. Classification & Type Detection
-    if (
+    // Presentation file format is stronger evidence than academic vocabulary in slide content.
+    if (/\.(pptx?|odp)$/i.test(originalName)) {
+      category = 'Presentations';
+      type = 'Slide Deck';
+      author = 'Presenter';
+    } else if (
       lower.includes('transcript') ||
       lower.includes('degree') ||
       lower.includes('university') ||
@@ -27,7 +31,9 @@ class ClassifierService {
       category = 'Academic';
       type = lower.includes('transcript')
         ? 'University Transcript'
-        : 'Degree Certificate';
+        : /\b(degree certificate|certificate of degree)\b/i.test(text)
+          ? 'Degree Certificate'
+          : 'Academic Document';
       author = this._extractAuthority(text, ['university', 'college', 'institute', 'academy']) || 'Academic Institution';
     } else if (
       lower.includes('national identity') ||

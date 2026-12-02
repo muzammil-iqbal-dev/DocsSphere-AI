@@ -8,6 +8,10 @@ const {
   getDocuments,
   getDocumentById,
   getFile,
+  getPageImage,
+  editPage,
+  reprocessDocument,
+  replaceFile,
   correctText,
   updateDetails,
   updateFlag,
@@ -23,6 +27,11 @@ router.post('/upload', upload.single('file'), uploadDocument);
 
 // Get list of documents for authenticated owner
 router.get('/', getDocuments);
+
+router.get('/:id/pages/:index/image', getPageImage);
+router.put('/:id/pages/:index/text', editPage);
+router.post('/:id/reprocess', reprocessDocument);
+router.put('/:id/replace', upload.single('file'), replaceFile);
 
 // Get single document
 router.get('/:id', getDocumentById);

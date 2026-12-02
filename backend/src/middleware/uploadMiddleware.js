@@ -33,7 +33,7 @@ const fileFilter = (req, file, cb) => {
   ];
 
   const ext = path.extname(file.originalname).toLowerCase();
-  const allowedExt = ['.pdf', '.png', '.jpg', '.jpeg', '.webp', '.tiff', '.txt', '.docx', '.pptx'];
+  const allowedExt = ['.pdf', '.png', '.jpg', '.jpeg', '.webp', '.tiff', '.txt', '.docx', '.pptx', '.xlsx'];
 
   if (allowedMime.includes(file.mimetype) || allowedExt.includes(ext)) {
     cb(null, true);

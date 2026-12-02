@@ -19,6 +19,9 @@ class Doc {
     this.size = 0,
     this.originalName = '',
     this.mimeType = '',
+    this.pages = const [],
+    this.pageCount = 1,
+    this.previewStatus = 'pending',
   });
 
   String name;
@@ -39,6 +42,9 @@ class Doc {
   int size;
   String originalName;
   String mimeType;
+  List<Map<String, dynamic>> pages;
+  int pageCount;
+  String previewStatus;
 
   bool get isImage {
     if (mimeType.toLowerCase().startsWith('image/')) return true;
@@ -83,6 +89,9 @@ class Doc {
       size: json['size'] is int ? json['size'] : int.tryParse(json['size']?.toString() ?? '0') ?? 0,
       originalName: (json['originalName'] ?? '').toString(),
       mimeType: (json['mimeType'] ?? '').toString(),
+      pages: (json['pages'] as List<dynamic>? ?? []).whereType<Map<String, dynamic>>().toList(),
+      pageCount: (json['pageCount'] as num?)?.toInt() ?? 1,
+      previewStatus: (json['previewStatus'] ?? 'pending').toString(),
     );
   }
 

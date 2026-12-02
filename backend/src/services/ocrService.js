@@ -14,12 +14,19 @@ try {
 
 function cleanExtractedSymbols(text) {
   return String(text || '')
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/&(?:lt|gt|amp|quot|apos);/gi, ' ')
     // Replace Wingdings/Symbol private-use bullet glyphs (, , etc.) with clean bullets
     .replace(/[\uf000-\uf8ff]/g, '•')
     .replace(/\uFFFD/g, '')
     .replace(/\r\n/g, '\n')
     .replace(/[ \t]+\n/g, '\n')
     .trim();
+}
+
+function structuredPage(index, title, text, blocks) {
+  const safeText = cleanExtractedSymbols(text);
+  return { index, title: cleanExtractedSymbols(title || `Page ${index}`), text: safeText, blocks: blocks || safeText.split(/\n+/).filter(Boolean).map((line) => ({ type: 'paragraph', text: line })) };
 }
 
 class OcrService {
@@ -50,6 +57,8 @@ class OcrService {
         return await this._extractDocx(filePath);
       } else if (ext === '.pptx' && JSZip) {
         return await this._extractPptx(filePath);
+      } else if (ext === '.xlsx' && JSZip) {
+        return await this._extractXlsx(filePath);
       } else {
         // Plain text, drawio, xml or code formats
         try {
@@ -98,9 +107,20 @@ class OcrService {
         });
 
       const parts = [];
+      const pages = [];
       for (const sf of slideFiles) {
         const xml = await zip.files[sf].async('text');
         const slideNum = sf.match(/\d+/)[0];
+        const shapes = Array.from(xml.matchAll(/<p:sp[ >][\s\S]*?<\/p:sp>/g)).map((m) => m[0]);
+        const blocks = [];
+        for (const shape of shapes) {
+          const lines = Array.from(shape.matchAll(/<a:p\b[^>]*>([\s\S]*?)<\/a:p>/g)).map((para) => Array.from(para[1].matchAll(/<a:t[^>]*>([\s\S]*?)<\/a:t>/g)).map((m) => m[1]).join(''));
+          for (const line of lines.filter((v) => v.trim())) blocks.push({ type: blocks.length === 0 ? 'heading' : 'paragraph', text: cleanExtractedSymbols(line) });
+        }
+        for (const table of Array.from(xml.matchAll(/<a:tbl\b[\s\S]*?<\/a:tbl>/g)).map((m) => m[0])) {
+          const rows = Array.from(table.matchAll(/<a:tr\b[^>]*>([\s\S]*?)<\/a:tr>/g)).map((row) => Array.from(row[1].matchAll(/<a:tc\b[^>]*>([\s\S]*?)<\/a:tc>/g)).map((cell) => Array.from(cell[1].matchAll(/<a:t[^>]*>([\s\S]*?)<\/a:t>/g)).map((m) => cleanExtractedSymbols(m[1])).join(' ')));
+          if (rows.length) blocks.push({ type: 'table', text: rows.map((r) => r.join(' | ')).join('\n'), rows });
+        }
         const runs = Array.from(xml.matchAll(/<a:t[^>]*>([\s\S]*?)<\/a:t>/g))
           .map((m) =>
             m[1]
@@ -114,6 +134,7 @@ class OcrService {
         if (runs.length > 0) {
           parts.push(`Slide ${slideNum}: ${runs.join(' ')}`);
         }
+        pages.push(structuredPage(Number(slideNum), `Slide ${slideNum}`, blocks.map((b) => b.type === 'table' ? b.rows.map((r) => r.join(' | ')).join('\n') : b.text).join('\n'), blocks));
       }
 
       const text = cleanExtractedSymbols(parts.join('\n'));
@@ -122,6 +143,7 @@ class OcrService {
         confidence: text.length > 0 ? 96 : 50,
         status: text.length > 0 ? 'Ready' : 'Needs Review',
         pages: slideFiles.length || 1,
+        structuredPages: pages,
       };
     } catch (e) {
       return {
@@ -137,10 +159,12 @@ class OcrService {
     try {
       const result = await mammoth.extractRawText({ path: filePath });
       const text = cleanExtractedSymbols(result.value || '');
+      const blocks = (result.value || '').split(/\n+/).map((line) => cleanExtractedSymbols(line)).filter(Boolean).map((line) => ({ type: /^.{1,80}$/.test(line) ? 'paragraph' : 'paragraph', text: line }));
       return {
         text,
         confidence: 95,
         status: text.length > 0 ? 'Ready' : 'Needs Review',
+        structuredPages: [structuredPage(1, 'Page 1', text, blocks)],
       };
     } catch (e) {
       return {
@@ -193,6 +217,7 @@ class OcrService {
         confidence,
         status: confidence >= 70 ? 'Ready' : 'Needs Review',
         pages: numPages,
+        structuredPages: rawText.split(/\f|\n*--\s*\d+\s+of\s+\d+\s*--\n*/).filter((s) => s.trim()).map((part, i) => structuredPage(i + 1, `Page ${i + 1}`, part)),
       };
     } catch (err) {
       return {
@@ -274,7 +299,25 @@ class OcrService {
       };
     }
   }
+
+  static async _extractXlsx(filePath) {
+    try {
+      const zip = await JSZip.loadAsync(fs.readFileSync(filePath));
+      const sharedXml = zip.files['xl/sharedStrings.xml'] ? await zip.files['xl/sharedStrings.xml'].async('text') : '';
+      const shared = Array.from(sharedXml.matchAll(/<si\b[^>]*>([\s\S]*?)<\/si>/g)).map((si) => Array.from(si[1].matchAll(/<t[^>]*>([\s\S]*?)<\/t>/g)).map((m) => cleanExtractedSymbols(m[1])).join(''));
+      const sheetFiles = Object.keys(zip.files).filter((name) => /^xl\/worksheets\/sheet\d+\.xml$/i.test(name)).sort();
+      const pages = [];
+      for (let i = 0; i < sheetFiles.length; i++) {
+        const xml = await zip.files[sheetFiles[i]].async('text');
+        const rows = Array.from(xml.matchAll(/<row\b[^>]*>([\s\S]*?)<\/row>/g)).map((row) => Array.from(row[1].matchAll(/<c\b[^>]*>([\s\S]*?)<\/c>/g)).map((cell) => { const val = (cell[1].match(/<v[^>]*>([\s\S]*?)<\/v>/) || [])[1] || ''; const idx = Number(val); return /\bt="s"/.test(cell[0]) ? (shared[idx] || '') : cleanExtractedSymbols(val); }));
+        pages.push(structuredPage(i + 1, `Sheet ${i + 1}`, rows.map((r) => r.join(' | ')).join('\n'), [{ type: 'table', text: rows.map((r) => r.join(' | ')).join('\n'), rows }]));
+      }
+      const text = pages.map((p) => `${p.title}\n${p.text}`).join('\n');
+      return { text, confidence: text ? 95 : 50, status: text ? 'Ready' : 'Needs Review', pages: pages.length || 1, structuredPages: pages };
+    } catch (e) { return { text: '', confidence: 0, status: 'Failed', error: e.message }; }
+  }
 }
 
 module.exports = OcrService;
+module.exports.cleanExtractedSymbols = cleanExtractedSymbols;
 
