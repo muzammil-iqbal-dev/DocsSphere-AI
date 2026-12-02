@@ -477,7 +477,52 @@ describe('Smart Assistant v2 (POST /api/assistant/ask) Suite', () => {
       assert.equal(body.sources.length, 0);
       assert.ok(!String(body.message).includes('2020-06-12'));
       assert.ok(!String(body.message).toLowerCase().includes('saif ullah'));
+
+      // Even if Stage 1 LLM omits doc_types ([]) and sets fact_field='expiry_date', deterministic guard MUST still block CNIC!
+      setLlmProviderOverride({
+        getModelInfo: () => ({ provider: 'mock_empty_doctypes', model: 'mock' }),
+        generateStructuredJson: async () => ({
+          intent: 'fact_question',
+          language: 'en',
+          resolved_query: 'When does my passport expire?',
+          search_variants: ['passport expiry'],
+          entities: { doc_types: [], category: 'Identity', fact_field: 'expiry_date' },
+          metadata_kind: 'none',
+          needed_items: [],
+          confidence: 0.9,
+        }),
+      });
+      const rMock = await ask(tokenC, 'When does my passport expire?');
+      assert.equal(rMock.status, 200);
+      assert.equal(rMock.body.type, 'not_found');
+      assert.equal(rMock.body.sources.length, 0);
+      setLlmProviderOverride(null);
+
+      // Smart Search expiry & strict type filtering
+      const expRes = await fetch(`${baseUrl}/search`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tokenC}` },
+        body: JSON.stringify({ query: 'Find documents expiring soon' }),
+      });
+      const expBody = await expRes.json();
+      assert.equal(expRes.status, 200);
+      assert.ok(expBody.results.some((r) => r.document.name.includes('CNIC')));
+
+      const passSearchRes = await fetch(`${baseUrl}/search`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tokenC}` },
+        body: JSON.stringify({ query: 'Passport renewal documents' }),
+      });
+      const passSearchBody = await passSearchRes.json();
+      assert.equal(passSearchRes.status, 200);
+      assert.equal(passSearchBody.results.length, 0);
+
+      // Reverse check: Passport-only user (tokenA) asking about CNIC must NOT leak Passport
+      const rev = await ask(tokenA, 'When does my CNIC expire?');
+      assert.equal(rev.status, 200);
+      assert.equal(rev.body.type, 'not_found');
     } finally {
+      setLlmProviderOverride(null);
       await AssistantTurn.deleteMany({ userId: ownerC._id });
       await DocumentFact.deleteMany({ userId: ownerC._id });
       await Chunk.deleteMany({ userId: ownerC._id });

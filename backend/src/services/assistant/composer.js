@@ -9,6 +9,7 @@ const { wrapChunkAsData, sanitizeDocumentText } = require('./guard');
 const { callStructuredJsonWithRetry, isRealLlmAvailable } = require('./llmHelper');
 const { computeDocState, formatDocCard } = require('./metadataQueryService');
 const { retrieveCandidates } = require('./retrieval');
+const { extractStrictDocTypes, docMatchesStrictTypes } = require('./docTypeMatcher');
 
 const ANSWER_SCHEMA = {
   type: 'OBJECT',
@@ -206,9 +207,9 @@ function resolveFactFieldName(rawField, resolvedQuery) {
  * Dynamic DocumentFact lookup by entities.fact_field (replaces hardcoded cnic/passport/gpa chain).
  * Returns ALL matching verified facts if multiple documents have the field.
  */
-async function tryFactLookup(understanding, userId) {
+async function tryFactLookup(understanding, userId, rawText = '') {
   const entities = understanding.entities || {};
-  const factField = resolveFactFieldName(entities.fact_field, understanding.resolved_query);
+  const factField = resolveFactFieldName(entities.fact_field, understanding.resolved_query || rawText);
   if (!factField) return null;
 
   let facts = await DocumentFact.find({ userId, fieldName: factField })
@@ -242,15 +243,15 @@ async function tryFactLookup(understanding, userId) {
 
   if (valid.length === 0) return null;
 
-  // Filter by doc_types / person_or_org ONLY if it narrows cleanly without hiding ties
-  const docTypes = (entities.doc_types || []).map((t) => t.toLowerCase());
+  // Filter deterministically by strict doc_types (from LLM entities + raw query) and person_or_org
+  const strictDocTypes = extractStrictDocTypes(understanding, rawText);
   const personOrg = (entities.person_or_org || '').toLowerCase();
   let matched = valid;
 
-  if (docTypes.length > 0 || personOrg) {
+  if (strictDocTypes.length > 0 || personOrg) {
     const filtered = valid.filter((f) => {
+      const dtHit = docMatchesStrictTypes(f.docId, strictDocTypes);
       const haystack = `${f.docId.name || ''} ${f.docId.type || ''} ${f.docId.category || ''} ${f.docId.author || ''} ${f.docId.text || ''}`.toLowerCase();
-      const dtHit = docTypes.length === 0 || docTypes.some((dt) => haystack.includes(dt));
       const poHit = !personOrg || haystack.includes(personOrg);
       return dtHit && poHit;
     });
@@ -757,32 +758,20 @@ async function handlePrepareTask(understanding, rawText, userId) {
   };
 }
 
-const STRICT_DOC_TYPE_SYNONYMS = {
-  passport: ['passport', 'pasport', 'پاسپورٹ'],
-  cnic: ['cnic', 'national identity', 'identity card', 'shanakhti', 'شناختی', 'nadra'],
-  licence: ['licence', 'license', 'driving'],
-  'driving licence': ['licence', 'license', 'driving'],
-  degree: ['degree', 'diploma', 'sanad', 'ڈگری'],
-  transcript: ['transcript', 'gpa', 'cgpa', 'ٹرانسکرپٹ'],
-  cv: ['cv', 'resume', 'curriculum vitae'],
-  'bank statement': ['bank', 'statement', 'account', 'balance'],
-};
+function filterByStrictDocTypes(retrievalResult, understanding, rawText = '') {
+  const strictTypes = extractStrictDocTypes(understanding, rawText);
+  if (strictTypes.length === 0 || !retrievalResult || !retrievalResult.docs) return retrievalResult;
 
-function filterByStrictDocTypes(retrievalResult, understanding) {
-  const docTypes = ((understanding.entities && understanding.entities.doc_types) || [])
-    .map((t) => String(t || '').toLowerCase().trim())
-    .filter(Boolean);
-  if (docTypes.length === 0 || !retrievalResult || !retrievalResult.docs) return retrievalResult;
-
-  // Expand synonyms for requested strict types
-  const strictGroups = docTypes
-    .map((dt) => STRICT_DOC_TYPE_SYNONYMS[dt] || [dt])
-    .filter((arr) => arr.length > 0);
-
-  const matchingDocs = retrievalResult.docs.filter((d) => {
-    const hay = `${d.docName || ''} ${d.docType || ''} ${((d.chunks || []).map((c) => c.textOriginal).join(' '))}`.toLowerCase();
-    return strictGroups.some((syns) => syns.some((s) => hay.includes(s)));
-  });
+  const matchingDocs = retrievalResult.docs.filter((d) =>
+    docMatchesStrictTypes(
+      {
+        docName: d.docName,
+        docType: d.docType,
+        chunkText: (d.chunks || []).map((c) => c.textOriginal).join(' '),
+      },
+      strictTypes
+    )
+  );
 
   if (matchingDocs.length === retrievalResult.docs.length) return retrievalResult;
 
@@ -803,13 +792,13 @@ async function handleSearchAndCompose(understanding, rawText, userId) {
 
   // Fast path: direct structured DocumentFact lookup for fact_question
   if (understanding.intent === 'fact_question' || (understanding.entities && understanding.entities.fact_field)) {
-    const factRes = await tryFactLookup(understanding, userId);
+    const factRes = await tryFactLookup(understanding, userId, rawText);
     if (factRes) return factRes;
   }
 
   // Fallback ladder Step 1: Strict retrieval
   const rawStrictRet = await retrieveCandidates(understanding, rawText, userId, { relaxed: false });
-  const strictRet = filterByStrictDocTypes(rawStrictRet, understanding);
+  const strictRet = filterByStrictDocTypes(rawStrictRet, understanding, rawText);
   if (strictRet.passedGate && strictRet.chunks.length > 0) {
     const composed = await composeGroundedRag(understanding, rawText, userId, strictRet);
     if (composed && !composed.llmAbstained) {
@@ -819,7 +808,7 @@ async function handleSearchAndCompose(understanding, rawText, userId) {
 
   // Fallback ladder Step 2: Relaxed retry (drop adjectives, doc_types only, gate - 0.1)
   const rawRelaxedRet = await retrieveCandidates(understanding, rawText, userId, { relaxed: true });
-  const relaxedRet = filterByStrictDocTypes(rawRelaxedRet, understanding);
+  const relaxedRet = filterByStrictDocTypes(rawRelaxedRet, understanding, rawText);
   if (relaxedRet.passedGate && relaxedRet.chunks.length > 0) {
     const composed = await composeGroundedRag(understanding, rawText, userId, relaxedRet);
     if (composed && !composed.llmAbstained) {

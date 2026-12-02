@@ -7,8 +7,9 @@ const ChunkingService = require('../services/chunkingService');
 const FactsService = require('../services/factsService');
 const { getEmbeddingProvider } = require('../providers/embeddingProvider');
 const { getVectorStoreProvider } = require('../providers/vectorStoreProvider');
+const { extractStrictDocTypes, docMatchesStrictTypes } = require('../services/assistant/docTypeMatcher');
 
-// @desc    UC12: Search documents in everyday language (Hybrid Dense + BM25)
+// @desc    UC12: Search documents in everyday language (Hybrid Dense + BM25 + Expiry/Type awareness)
 // @route   POST /api/search
 // @access  Private (Owner)
 exports.searchDocuments = async (req, res) => {
@@ -22,7 +23,58 @@ exports.searchDocuments = async (req, res) => {
       });
     }
 
-    const searchResponse = await HybridSearchService.search(query, req.user.id, { limit: 10 });
+    const strictTypes = extractStrictDocTypes(null, query);
+    const isExpiryQuery = /\b(expir(e|ing|ed|y)|renew(al)?)\b/i.test(query);
+
+    // Expiry-aware path: when searching for expiring/expired/renewal docs, check real MongoDB expiry dates
+    if (isExpiryQuery) {
+      const expDocs = await Document.find({
+        userId: req.user.id,
+        hidden: false,
+        deleted: false,
+        expiry: { $ne: null },
+      })
+        .sort({ expiry: 1 })
+        .limit(20)
+        .lean();
+
+      const matchedExpDocs = expDocs.filter((d) => docMatchesStrictTypes(d, strictTypes));
+      if (matchedExpDocs.length > 0 || strictTypes.length > 0) {
+        const now = Date.now();
+        const results = matchedExpDocs.slice(0, 10).map((d) => {
+          const expDate = new Date(d.expiry);
+          const dateStr = expDate.toISOString().split('T')[0];
+          const daysLeft = Math.ceil((expDate.getTime() - now) / (1000 * 60 * 60 * 24));
+          const stateLabel =
+            daysLeft < 0
+              ? `Expired on ${dateStr}`
+              : daysLeft <= 30
+                ? `Expiring soon (${daysLeft}d left · ${dateStr})`
+                : `Valid until ${dateStr}`;
+          return {
+            document: {
+              _id: d._id,
+              name: d.name,
+              category: d.category,
+              type: d.type,
+              expiry: d.expiry,
+            },
+            score: daysLeft < 0 || daysLeft <= 30 ? 9.8 : 8.5,
+            matchingSnippet: `${stateLabel} — ${d.summary || (d.text || '').slice(0, 120)}`,
+          };
+        });
+
+        return res.status(200).json({
+          success: true,
+          count: results.length,
+          query,
+          results,
+          message: results.length === 0 ? 'No matching documents with expiry dates found.' : undefined,
+        });
+      }
+    }
+
+    const searchResponse = await HybridSearchService.search(query, req.user.id, { limit: 15 });
     const topChunks = searchResponse.results;
 
     if (!topChunks || topChunks.length === 0) {
@@ -34,31 +86,43 @@ exports.searchDocuments = async (req, res) => {
       });
     }
 
-    // Group chunks by document while maintaining highest chunk score
+    // Group chunks by document while maintaining highest chunk score & strict docType isolation
     const docMap = new Map();
     for (const ch of topChunks) {
       const docIdStr = ch.docId.toString();
-      if (!docMap.has(docIdStr)) {
-        docMap.set(docIdStr, {
-          document: {
-            _id: ch.docId,
-            name: ch.docName,
-            category: ch.category,
-            type: ch.docType,
-          },
-          score: Math.round((ch.denseScore || ch.rrfScore || 0.5) * 100) / 10,
-          matchingSnippet: ch.textOriginal ? ch.textOriginal.slice(0, 160) : '',
-        });
+      if (docMap.has(docIdStr)) continue;
+
+      if (
+        strictTypes.length > 0 &&
+        !docMatchesStrictTypes(
+          { docName: ch.docName, docType: ch.docType, chunkText: ch.textOriginal },
+          strictTypes
+        )
+      ) {
+        continue;
       }
+
+      const rawScore = ch.denseScore && ch.denseScore > 0 ? ch.denseScore : Math.min(0.95, (ch.rrfScore || 0.015) * 25);
+      docMap.set(docIdStr, {
+        document: {
+          _id: ch.docId,
+          name: ch.docName,
+          category: ch.category,
+          type: ch.docType,
+        },
+        score: Math.round(rawScore * 100) / 10,
+        matchingSnippet: ch.textOriginal ? ch.textOriginal.slice(0, 160) : '',
+      });
     }
 
-    const results = Array.from(docMap.values());
+    const results = Array.from(docMap.values()).slice(0, 10);
 
     return res.status(200).json({
       success: true,
       count: results.length,
       query,
       results,
+      message: results.length === 0 ? 'No matching documents found.' : undefined,
     });
   } catch (error) {
     console.error('[Search Error]', error);
