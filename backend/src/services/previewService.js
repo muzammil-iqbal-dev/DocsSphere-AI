@@ -8,6 +8,7 @@ const { pathToFileURL } = require('url');
 const MAX_PREVIEW_PAGES = 100;
 const LIBREOFFICE_TIMEOUT_MS = 30000;
 const PREVIEW_ROOT = path.resolve(__dirname, '../../uploads/previews');
+const TEMP_ROOT = path.resolve(__dirname, '../../uploads/.tmp');
 
 function resolveLibreOfficePath() {
   const envPath = (process.env.LIBREOFFICE_PATH || '').trim();
@@ -76,7 +77,8 @@ async function convertToPdfWithLibreOffice(inputPath, outDir, options = {}) {
   }
 
   fs.mkdirSync(outDir, { recursive: true });
-  const profileDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lo-profile-'));
+  fs.mkdirSync(TEMP_ROOT, { recursive: true });
+  const profileDir = fs.mkdtempSync(path.join(TEMP_ROOT, 'lo-profile-'));
   const profileUrl = pathToFileURL(profileDir).href;
   const timeoutMs = options.timeoutMs || LIBREOFFICE_TIMEOUT_MS;
   const cliTarget = process.platform === 'win32' && soffice.toLowerCase().endsWith('soffice.exe') && fs.existsSync(soffice.slice(0, -4) + '.com')
@@ -228,7 +230,8 @@ async function generateDocumentPreviews(filePath, mimeType, docId) {
   }
 
   if (isOffice) {
-    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lo-pdf-'));
+    fs.mkdirSync(TEMP_ROOT, { recursive: true });
+    const tmpDir = fs.mkdtempSync(path.join(TEMP_ROOT, 'lo-pdf-'));
     try {
       const pdfPath = await convertToPdfWithLibreOffice(filePath, tmpDir);
       return await renderPdfToPngPages(pdfPath, docId);

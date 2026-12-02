@@ -119,7 +119,9 @@ async function main() {
   console.log(`Executable : ${soffice}`);
   console.log(`Version    : ${version || 'unknown'}\n`);
 
-  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lo-verify-'));
+  const tmpRoot = path.resolve(__dirname, '../uploads/.tmp');
+  fs.mkdirSync(tmpRoot, { recursive: true });
+  const tmpDir = fs.mkdtempSync(path.join(tmpRoot, 'lo-verify-'));
   const mupdf = await import('mupdf');
   let allPassed = true;
 
