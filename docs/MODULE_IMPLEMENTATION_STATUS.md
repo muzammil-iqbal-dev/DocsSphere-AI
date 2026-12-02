@@ -8,6 +8,8 @@ Structured page records, a MuPDF PNG renderer, original-file storage, and a Libr
 
 The preview implementation is **partial pending environment verification**. LibreOffice 26.8.3.1 is installed and `--version` succeeds, but conversion of both the generated PPTX/DOCX samples and the repository DOCX timed out at 30 seconds, including an elevated run. The app records preview failure and falls back to structured extracted text. MongoDB Atlas rejected the current network IP, so database-backed tests, edit/search/owner-isolation integration, reprocessing of user documents, and the RAG evaluation could not be verified here. `npm run verify:preview` reports the real extraction and rendering pipeline checks; it must pass on a machine where LibreOffice conversion and MongoDB are available before marking this complete.
 
+Follow-up UI fixes: the detail view now sanitizes legacy XML fragments for display, offers **Refresh extracted text** to reprocess older uploads, and explains that the page editor changes searchable text while layout changes require replacing the original. The original-file download supplies bytes to Flutter's save dialog, including its web implementation. Flutter analysis passed after these changes. The LibreOffice rendering limitation above still applies.
+
 ## Status words
 
 | Status | Meaning |
