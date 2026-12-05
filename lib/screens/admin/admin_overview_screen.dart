@@ -37,11 +37,14 @@ class AdminOverviewScreen extends StatelessWidget {
         ],
       );
 
-  List<Widget> _serviceRows() => [
-        ['Text reading & OCR (Tesseract / EasyOCR)', 'Ready'],
-        ['AI Document Classifier & Metadata Extractor', 'Ready'],
-        ['Vector Search & Qdrant Indexer', 'Ready'],
-      ]
+  List<Widget> _serviceRows(WorkspaceController c) {
+    final services = (c.adminOverview['services'] as List<dynamic>? ?? [])
+        .whereType<Map<String, dynamic>>()
+        .toList();
+    if (services.isEmpty) {
+      return [const ListTile(title: Text('Service telemetry is unavailable.'))];
+    }
+    return services
           .map(
             (s) => ListTile(
               contentPadding: EdgeInsets.zero,
@@ -59,24 +62,29 @@ class AdminOverviewScreen extends StatelessWidget {
                 ),
               ),
               title: Text(
-                s[0],
+                  s['name']?.toString() ?? 'Service',
                 style:
                     const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
               ),
-              subtitle: const Text(
-                'Demonstration gateway active',
-                style: TextStyle(fontSize: 11.5),
+              subtitle: Text(
+                [
+                  s['detail']?.toString() ?? '',
+                  if (s['responseTimeMs'] is num) '${s['responseTimeMs']} ms',
+                  if (s['lastKnownAt'] != null) 'Last available ${s['lastKnownAt']}',
+                ].where((part) => part.isNotEmpty).join(' · '),
+                style: const TextStyle(fontSize: 11.5),
               ),
-              trailing: StatusBadge(label: s[1]),
+              trailing: StatusBadge(label: s['status']?.toString() ?? 'Unknown'),
             ),
           )
           .toList();
+  }
 
   @override
   Widget build(BuildContext context) {
     final c = controller;
+    final usage = c.adminOverview['usage'] as Map<String, dynamic>? ?? {};
     final active = c.accounts.where((a) => a.status == 'Active').length;
-    final failed = c.docs.where((d) => d.status == 'Failed').length;
 
     return PageShell(
       title: 'Admin Overview',
@@ -96,44 +104,49 @@ class AdminOverviewScreen extends StatelessWidget {
                     ? 2
                     : 1;
 
-            return GridView.count(
+            final cards = [
+              StatCard(
+                label: 'Total registered accounts',
+                value: '${usage['accounts'] ?? c.accounts.length}',
+                icon: Icons.people_outline,
+                detail: 'Active system user directory',
+                onTap: () => c.go('Manage Accounts'),
+              ),
+              StatCard(
+                label: 'Uploaded documents',
+                value: '${usage['uploads'] ?? 0}',
+                icon: Icons.upload_file_outlined,
+                detail: 'Aggregate count; no document details shown',
+              ),
+              StatCard(
+                label: 'Active accounts',
+                value: '$active',
+                icon: Icons.verified_user_outlined,
+                detail: 'Privacy protected identities',
+                accentColor: AppColors.secondary,
+                onTap: () => c.go('Manage Accounts'),
+              ),
+              StatCard(
+                label: 'System error events',
+                value: '${usage['failedProcessing'] ?? 0}',
+                icon: Icons.error_outline,
+                detail: 'Operational failure logs',
+                accentColor: AppColors.danger,
+                onTap: () => c.go('Reported Issues'),
+              ),
+            ];
+
+            return GridView.builder(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
-              crossAxisCount: count,
-              mainAxisSpacing: 14,
-              crossAxisSpacing: 14,
-              childAspectRatio: count == 4 ? 2.3 : 2.5,
-              children: [
-                StatCard(
-                  label: 'Total registered accounts',
-                  value: '${c.accounts.length}',
-                  icon: Icons.people_outline,
-                  detail: 'Active system user directory',
-                  onTap: () => c.go('Manage Accounts'),
-                ),
-                StatCard(
-                  label: 'Uploaded documents',
-                  value: '${c.docs.length}',
-                  icon: Icons.upload_file_outlined,
-                  detail: 'Aggregate demonstration metrics',
-                ),
-                StatCard(
-                  label: 'Active accounts',
-                  value: '$active',
-                  icon: Icons.verified_user_outlined,
-                  detail: 'Privacy protected identities',
-                  accentColor: AppColors.secondary,
-                  onTap: () => c.go('Manage Accounts'),
-                ),
-                StatCard(
-                  label: 'System error events',
-                  value: '$failed',
-                  icon: Icons.error_outline,
-                  detail: 'Operational failure logs',
-                  accentColor: AppColors.danger,
-                  onTap: () => c.go('Reported Issues'),
-                ),
-              ],
+              itemCount: cards.length,
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: count,
+                mainAxisSpacing: 14,
+                crossAxisSpacing: 14,
+                mainAxisExtent: 128,
+              ),
+              itemBuilder: (_, i) => cards[i],
             );
           },
         ),
@@ -154,7 +167,7 @@ class AdminOverviewScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  ..._serviceRows(),
+                  ..._serviceRows(c),
                 ],
               ),
             );
@@ -173,6 +186,7 @@ class AdminOverviewScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 8),
+                  if (c.issues.isEmpty) const Text('No issues have been reported.'),
                   ...c.issues.take(3).map(
                         (i) => IssueRow(
                           issue: i,

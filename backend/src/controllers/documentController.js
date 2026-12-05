@@ -13,8 +13,10 @@ const FactsService = require('../services/factsService');
 const { getEmbeddingProvider } = require('../providers/embeddingProvider');
 const { getVectorStoreProvider, invalidateUserCache } = require('../providers/vectorStoreProvider');
 const PreviewService = require('../services/previewService');
+const { reportTechnicalIssue } = require('../services/technicalIssueService');
 
 const MAX_EDITED_TEXT_LENGTH = 200000;
+const previewJobs = new Set();
 function pageRecords(result, fallbackText, expectedCount = 1) {
   const pages = Array.isArray(result.structuredPages) ? result.structuredPages : [];
   if (!pages.length) return Array.from({ length: Math.max(1, Math.min(expectedCount || 1, 100)) }, (_, i) => ({ index: i + 1, title: `Page ${i + 1}`, text: i === 0 ? fallbackText : '', blocks: i === 0 ? [{ type: 'paragraph', text: fallbackText }] : [] }));
@@ -23,6 +25,9 @@ function pageRecords(result, fallbackText, expectedCount = 1) {
 function startPreviewGeneration(doc) {
   const id = doc._id;
   const ownerId = doc.userId;
+  const jobId = String(id);
+  if (previewJobs.has(jobId)) return;
+  previewJobs.add(jobId);
   setImmediate(async () => {
     try {
       const rendered = await PreviewService.generateDocumentPreviews(doc.filePath, doc.mimeType, id);
@@ -31,7 +36,10 @@ function startPreviewGeneration(doc) {
       await Document.updateOne({ _id: id, userId: ownerId }, { $set: { previewStatus: rendered.pageCount ? 'ready' : 'failed', pageCount: physicalCount, pages: aligned, previewError: '' } });
     } catch (err) {
       await Document.updateOne({ _id: id, userId: ownerId }, { $set: { previewStatus: 'failed', previewError: err.message } });
+      await reportTechnicalIssue('Document preview', 'Preview generation failed', 'A document page preview could not be generated.');
       console.warn(`[Preview] Generation failed for ${id}: ${err.message}`);
+    } finally {
+      previewJobs.delete(jobId);
     }
   });
 }
@@ -90,6 +98,7 @@ exports.uploadDocument = async (req, res) => {
     const ocrResult = await OcrService.extractText(filePath, mimetype);
 
     if (ocrResult.status === 'Failed') {
+      await reportTechnicalIssue('Text extraction', 'OCR or parser failed', 'A file could not be read by the configured text extraction pipeline.');
       doc.status = 'Failed';
       doc.ocrConfidence = 0;
       doc.summary = ocrResult.error || 'Failed to extract text from file.';
@@ -189,6 +198,7 @@ exports.uploadDocument = async (req, res) => {
           ]);
         } catch (bgErr) {
           console.error(`[UC08] Background indexing failed for doc ${doc._id}:`, bgErr.message);
+          await reportTechnicalIssue('Search indexing', 'Document indexing failed', 'A document could not be added to semantic search.');
         }
       });
     }
@@ -200,6 +210,7 @@ exports.uploadDocument = async (req, res) => {
     });
   } catch (error) {
     console.error('[Upload Error]', error);
+    await reportTechnicalIssue('Document processing', 'Upload processing failed', 'A document upload could not be processed.');
     return res.status(500).json({
       success: false,
       message: error.message || 'Server error uploading document.',
@@ -246,6 +257,11 @@ exports.getDocumentById = async (req, res) => {
       });
     }
 
+    // Recover documents left pending when the server restarted during rendering.
+    if (doc.previewStatus === 'pending' && !previewJobs.has(String(doc._id))) {
+      startPreviewGeneration(doc);
+    }
+
     return res.status(200).json({
       success: true,
       document: doc,
@@ -264,7 +280,12 @@ exports.getPageImage = async (req, res) => {
   if (!doc) return res.status(404).json({ success: false, message: 'Document not found.' });
   const idx = Number(req.params.index);
   if (!Number.isInteger(idx) || idx < 1 || idx > doc.pageCount) return res.status(404).json({ success: false, message: 'Page not found.' });
-  const imagePath = PreviewService.getPageImagePath(doc._id, idx, req.query.size === 'thumb' ? 'thumb' : 'full');
+  const imageSize = req.query.size === 'thumb' ? 'thumb' : 'full';
+  let imagePath = PreviewService.getPageImagePath(doc._id, idx, imageSize);
+  if (!imagePath && doc.previewStatus === 'ready') {
+    await PreviewService.generatePagePreview(doc.filePath, doc.mimeType, doc._id, idx, imageSize);
+    imagePath = PreviewService.getPageImagePath(doc._id, idx, imageSize);
+  }
   if (!imagePath) return res.status(doc.previewStatus === 'pending' ? 202 : 404).json({ success: false, previewStatus: doc.previewStatus, message: 'Page image is not available.' });
   return res.type('png').sendFile(path.resolve(imagePath));
   } catch (err) { return res.status(500).json({ success: false, message: err.message || 'Could not retrieve page image.' }); }

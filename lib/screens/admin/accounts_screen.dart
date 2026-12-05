@@ -53,26 +53,28 @@ class _AccountsScreenState extends State<AccountsScreen> {
         title: const Text('Account Administration'),
         content: SizedBox(
           width: 520,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _detailField('Full Name', a.name),
-              _detailField('Email', a.email),
-              _detailField('Status', a.status),
-              _detailField(
-                'Created Date',
-                WorkspaceController.formatDate(a.created),
-              ),
-              _detailField('Last Activity', a.last),
-              const SizedBox(height: 12),
-              const NoticeBanner(
-                message:
-                    'Document privacy boundary: Personal document records, extracted OCR texts, and filenames are hidden from Admin tools.',
-                isSuccess: true,
-              ),
-            ],
-          ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _detailField('User ID', a.id ?? 'N/A'),
+                _detailField('Full Name', a.name),
+                _detailField('Email', a.email),
+                _detailField('Status', a.status),
+                _detailField('Uploaded Docs', '${a.docCount} document(s)'),
+                _detailField(
+                  'Created Date',
+                  WorkspaceController.formatDate(a.created),
+                ),
+                _detailField('Last Activity', a.last),
+                const SizedBox(height: 12),
+                const NoticeBanner(
+                  message:
+                      'Document privacy boundary: Only aggregate document counts are visible. Personal filenames, OCR texts, and files are hidden from Admin tools.',
+                  isSuccess: true,
+                ),
+              ],
+            ),
         ),
         actions: [
           TextButton(
@@ -95,12 +97,65 @@ class _AccountsScreenState extends State<AccountsScreen> {
       ),
     );
 
-    if (action == 'Suspend') {
-      setState(() => a.status = 'Suspended');
-      await widget.controller.updateAccountStatus(a, 'Suspended');
-    } else if (action == 'Reactivate') {
-      setState(() => a.status = 'Active');
-      await widget.controller.updateAccountStatus(a, 'Active');
+    if (action == 'Suspend' || action == 'Reactivate') {
+      if (!mounted) return;
+      final isSuspend = action == 'Suspend';
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Text(isSuspend ? 'Confirm Suspend Account' : 'Confirm Reactivate Account'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                isSuspend
+                    ? 'Are you sure you want to suspend this account? All active tokens will be revoked immediately.'
+                    : 'Reactivate this account so the owner can sign in again?',
+              ),
+              const SizedBox(height: 12),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceSubtle,
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
+                  border: Border.all(color: AppColors.line),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SelectableText(
+                      'User ID: ${a.id ?? 'N/A'}',
+                      style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5),
+                    ),
+                    const SizedBox(height: 4),
+                    Text('Name: ${a.name}'),
+                    Text('Email: ${a.email}'),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: isSuspend ? AppColors.danger : AppColors.success,
+              ),
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(isSuspend ? 'Confirm Suspend' : 'Confirm Reactivate'),
+            ),
+          ],
+        ),
+      );
+      if (confirmed != true) return;
+      final newStatus = isSuspend ? 'Suspended' : 'Active';
+      setState(() => a.status = newStatus);
+      await widget.controller.updateAccountStatus(a, newStatus);
     }
   }
 
@@ -208,7 +263,7 @@ class _AccountsScreenState extends State<AccountsScreen> {
                       style: const TextStyle(fontWeight: FontWeight.w700),
                     ),
                     subtitle: Text(
-                      '${a.email} · Registered ${WorkspaceController.formatDate(a.created)} · Last: ${a.last}',
+                      '${a.email} · ${a.docCount} docs · ID: ${a.id ?? 'N/A'} · Registered ${WorkspaceController.formatDate(a.created)}',
                     ),
                     trailing: Wrap(
                       crossAxisAlignment: WrapCrossAlignment.center,

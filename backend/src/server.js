@@ -18,6 +18,7 @@ app.use(express.json());
 // Routes
 // UC01, UC02, UC03: Authentication
 app.use('/api/auth', require('./routes/authRoutes'));
+app.use('/api/admin', require('./routes/adminRoutes'));
 
 // UC04, UC05, UC06, UC07: Document Processing
 app.use('/api/documents', require('./routes/documentRoutes'));
@@ -25,6 +26,7 @@ app.use('/api/documents', require('./routes/documentRoutes'));
 // UC08, UC12, UC13: Smart Search & AI Assistant
 app.use('/api/search', require('./routes/searchRoutes'));
 app.use('/api/assistant', require('./routes/assistantRoutes'));
+app.use('/api/issues', require('./routes/issueRoutes'));
 
 // Multer error handling middleware
 app.use((err, req, res, next) => {

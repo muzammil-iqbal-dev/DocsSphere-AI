@@ -141,7 +141,7 @@ Completed:
 | 05 | Life Canvas | UC14 | Prototype | Should consume links from UC08. Links are not computed |
 | 06 | Goal Dashboard | UC15–UC18 | Prototype | Should match documents from 02/04. Matching is seeded only |
 | 07 | Document Lifecycle Utilities | UC19–UC30 | Prototype | Dates and flags on `Doc`. No detector, no Windows notifications |
-| 08 | Administration | UC31–UC34 | Prototype | Should use 01’s `User` records. Uses `DemoAccount` and `DemoIssue` |
+| 08 | Administration | UC31–UC34 | Implemented | MongoDB `User` and `TechnicalIssue`, Admin-only API, aggregate service telemetry, Flutter Admin screens |
 
 ## UC checklist
 
@@ -177,10 +177,10 @@ Completed:
 | UC28 | Restore | Prototype | Clears `deleted` | Rematch goals. Persist |
 | UC29 | Permanent delete | Partial | Two confirms, then `docs.remove`. Widget test covers this | Also delete text, vectors, and canvas links, which do not exist yet. Only offered for deleted docs |
 | UC30 | Calendar | Prototype | Month grid. Highlights expiry dates. Selecting a day lists those docs | Other important dates. Empty explanation. Hide rule: calendar uses non-deleted docs, so hidden docs still highlight |
-| UC31 | Suspend | Prototype | Changes a `DemoAccount.status` after confirm | Update Mongo `isSuspended` and end that user’s sessions. Do not show document content |
-| UC32 | Reactivate | Prototype | Sets demo status back to Active | Persist on `User` |
-| UC33 | Usage and health | Prototype | Counts demo accounts and the whole demo `docs` list. Service rows are constants marked Ready | Aggregate counts from the database. Live OCR, AI, and search health. Unavailable plus last-known time. No file names or document text |
-| UC34 | Review issues | Prototype | List, status, and note on `DemoIssue` | Persist issues raised by real failures. Status vocabulary New / In Progress / Resolved |
+| UC31 | Suspend | Implemented | Admin-only endpoint updates Mongo `isSuspended`, increments `tokenVersion`, and the UI reports failures | None |
+| UC32 | Reactivate | Implemented | Admin-only endpoint clears `isSuspended`; the owner can log in again | None |
+| UC33 | Usage and health | Implemented | Admin-only endpoint returns aggregate owner/upload/failure counts, live database/vector probes, OCR/AI configuration, Office converter status, probe response times, and last successful check time | Per-service latency history is not retained; last-known checks reset on backend restart |
+| UC34 | Review issues | Implemented | Processing, OCR, indexing, and preview failures create privacy-safe issue records; Admin can update status and note | None |
 
 ## Screen and model locations
 

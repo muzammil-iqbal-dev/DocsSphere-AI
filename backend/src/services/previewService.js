@@ -6,7 +6,8 @@ const { execFile } = require('child_process');
 const { pathToFileURL } = require('url');
 
 const MAX_PREVIEW_PAGES = 100;
-const LIBREOFFICE_TIMEOUT_MS = 30000;
+const PREWARM_THUMBNAILS = 20;
+const LIBREOFFICE_TIMEOUT_MS = 90000;
 const PREVIEW_ROOT = path.resolve(__dirname, '../../uploads/previews');
 const TEMP_ROOT = path.resolve(__dirname, '../../uploads/.tmp');
 
@@ -149,7 +150,7 @@ function deletePreviewAssets(docId) {
 }
 
 /**
- * Render all PDF pages (up to MAX_PREVIEW_PAGES) to thumb & full PNGs using pure-Node MuPDF.
+ * Render thumbnails for every PDF page and the first full page. Other full pages render on demand.
  */
 async function renderPdfToPngPages(pdfPath, docId) {
   const mupdf = await import('mupdf');
@@ -161,20 +162,20 @@ async function renderPdfToPngPages(pdfPath, docId) {
   const outDir = getPreviewDir(docId);
   fs.mkdirSync(outDir, { recursive: true });
 
-  for (let i = 0; i < capped; i++) {
+  for (let i = 0; i < Math.min(capped, PREWARM_THUMBNAILS); i++) {
     const page = pdfDoc.loadPage(i);
     const bounds = page.getBounds();
     const pageW = Math.max(1, bounds[2] - bounds[0]);
 
-    // Scale full preview to ~1200px wide (capped at 2.0x) and thumbnail to ~260px wide
-    const fullScale = Math.min(2.0, Math.max(1.0, 1200 / pageW));
+    // Thumbnails are prewarmed; larger pages render only when selected.
     const thumbScale = Math.min(0.6, Math.max(0.2, 260 / pageW));
-
-    const fullPix = page.toPixmap(mupdf.Matrix.scale(fullScale, fullScale), mupdf.ColorSpace.DeviceRGB, false, true);
-    fs.writeFileSync(path.join(outDir, `page-${i + 1}-full.png`), Buffer.from(fullPix.asPNG()));
-
     const thumbPix = page.toPixmap(mupdf.Matrix.scale(thumbScale, thumbScale), mupdf.ColorSpace.DeviceRGB, false, true);
     fs.writeFileSync(path.join(outDir, `page-${i + 1}-thumb.png`), Buffer.from(thumbPix.asPNG()));
+    if (i === 0) {
+      const fullScale = Math.min(2.0, Math.max(1.0, 1200 / pageW));
+      const fullPix = page.toPixmap(mupdf.Matrix.scale(fullScale, fullScale), mupdf.ColorSpace.DeviceRGB, false, true);
+      fs.writeFileSync(path.join(outDir, 'page-1-full.png'), Buffer.from(fullPix.asPNG()));
+    }
   }
 
   return { pageCount: capped, totalPages };
@@ -244,6 +245,8 @@ async function generateDocumentPreviews(filePath, mimeType, docId) {
     const tmpDir = fs.mkdtempSync(path.join(TEMP_ROOT, 'lo-pdf-'));
     try {
       const pdfPath = await convertToPdfWithLibreOffice(filePath, tmpDir);
+      fs.mkdirSync(getPreviewDir(docId), { recursive: true });
+      fs.copyFileSync(pdfPath, path.join(getPreviewDir(docId), '_source.pdf'));
       return await renderPdfToPngPages(pdfPath, docId);
     } finally {
       try { fs.rmSync(tmpDir, { recursive: true, force: true, maxRetries: 3, retryDelay: 200 }); } catch (cleanupError) {
@@ -255,14 +258,41 @@ async function generateDocumentPreviews(filePath, mimeType, docId) {
   return { pageCount: 0, totalPages: 0 };
 }
 
+async function generatePagePreview(filePath, mimeType, docId, pageIndex, size = 'full') {
+  const index = Number(pageIndex);
+  if (!Number.isInteger(index) || index < 1 || index > MAX_PREVIEW_PAGES) throw new Error('Invalid preview page.');
+  const ext = path.extname(filePath || '').toLowerCase();
+  const isPdf = mimeType === 'application/pdf' || ext === '.pdf';
+  const isOffice = ['.pptx', '.ppt', '.docx', '.doc', '.xlsx', '.xls'].includes(ext) ||
+    (mimeType && (mimeType.includes('presentation') || mimeType.includes('wordprocessing') || mimeType.includes('spreadsheet')));
+  if (!isPdf && !isOffice) throw new Error('On-demand page preview is not supported for this file.');
+
+  const cachedPdf = path.join(getPreviewDir(docId), '_source.pdf');
+  if (!isPdf && !fs.existsSync(cachedPdf)) throw new Error('Converted preview source is unavailable.');
+  let pdfPath = isPdf ? filePath : cachedPdf;
+  const mupdf = await import('mupdf');
+  const pdfDoc = mupdf.Document.openDocument(fs.readFileSync(pdfPath), 'application/pdf');
+  if (index > pdfDoc.countPages()) throw new Error('Preview page does not exist.');
+  const page = pdfDoc.loadPage(index - 1);
+  const bounds = page.getBounds();
+  const width = Math.max(1, bounds[2] - bounds[0]);
+  const scale = size === 'thumb' ? Math.min(0.6, Math.max(0.2, 260 / width)) : Math.min(2.0, Math.max(1.0, 1200 / width));
+  const pix = page.toPixmap(mupdf.Matrix.scale(scale, scale), mupdf.ColorSpace.DeviceRGB, false, true);
+  const outDir = getPreviewDir(docId);
+  fs.mkdirSync(outDir, { recursive: true });
+  fs.writeFileSync(path.join(outDir, `page-${index}-${size === 'thumb' ? 'thumb' : 'full'}.png`), Buffer.from(pix.asPNG()));
+}
+
 module.exports = {
   MAX_PREVIEW_PAGES,
+  PREWARM_THUMBNAILS,
   resolveLibreOfficePath,
   getLibreOfficeVersion,
   convertToPdfWithLibreOffice,
   renderPdfToPngPages,
   renderImageAsPage1,
   generateDocumentPreviews,
+  generatePagePreview,
   getPageImagePath,
   deletePreviewAssets,
   alignPagesToCount,

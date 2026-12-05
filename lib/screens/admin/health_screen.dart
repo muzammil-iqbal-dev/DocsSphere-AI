@@ -33,6 +33,10 @@ class HealthScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = controller;
+    final usage = c.adminOverview['usage'] as Map<String, dynamic>? ?? {};
+    final services = (c.adminOverview['services'] as List<dynamic>? ?? [])
+        .whereType<Map<String, dynamic>>()
+        .toList();
 
     return PageShell(
       title: 'Usage & Service Health',
@@ -53,28 +57,28 @@ class HealthScreen extends StatelessWidget {
               children: [
                 StatCard(
                   label: 'Active accounts',
-                  value: '${c.accounts.length}',
+                  value: '${usage['accounts'] ?? c.accounts.length}',
                   icon: Icons.people_outline,
                   detail: 'All registered accounts',
                 ),
                 StatCard(
                   label: 'Stored documents',
-                  value: '${c.docs.length}',
+                  value: '${usage['uploads'] ?? 0}',
                   icon: Icons.upload_file_outlined,
                   detail: 'Total system storage count',
                 ),
                 StatCard(
-                  label: 'OCR accuracy index',
-                  value: '98.4%',
-                  icon: Icons.auto_awesome_outlined,
-                  detail: 'Confidence across extractions',
+                  label: 'Failed processing',
+                  value: '${usage['failedProcessing'] ?? 0}',
+                  icon: Icons.error_outline,
+                  detail: 'Documents with failed processing',
                   accentColor: AppColors.secondary,
                 ),
                 StatCard(
-                  label: 'Gateway latency',
-                  value: '18 ms',
+                  label: 'Services available',
+                  value: '${services.where((s) => s['status'] == 'Ready' || s['status'] == 'Configured').length}/${services.length}',
                   icon: Icons.speed_outlined,
-                  detail: 'FastAPI gateway response',
+                  detail: 'Live checks at ${c.adminOverview['checkedAt'] ?? 'unknown time'}',
                   accentColor: AppColors.primary,
                 ),
               ],
@@ -92,36 +96,19 @@ class HealthScreen extends StatelessWidget {
                 icon: Icons.health_and_safety_outlined,
               ),
               const SizedBox(height: 12),
-              ...[
-                [
-                  'Text Reading & OCR Pipeline',
-                  'Ready',
-                  'Tesseract / EasyOCR (Urdu & English) · 12 ms avg',
-                ],
-                [
-                  'AI Classification & Extraction',
-                  'Ready',
-                  'LangChain Entity Extractor · 84 ms avg',
-                ],
-                [
-                  'Qdrant Vector Database',
-                  'Ready',
-                  'qdrant-server:6333 · 99.98% uptime',
-                ],
-                [
-                  'MongoDB Storage Engine',
-                  'Ready',
-                  'mongodb:27017 · 42ms read latency',
-                ],
-              ].map(
+              ...(services.isEmpty ? [<String, dynamic>{'name': 'Service telemetry', 'status': 'Unavailable', 'detail': 'Could not load service checks.'}] : services).map(
                 (s) => ListTile(
                   contentPadding: EdgeInsets.zero,
                   title: Text(
-                    s[0],
+                    s['name']?.toString() ?? 'Service',
                     style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
-                  subtitle: Text(s[2]),
-                  trailing: StatusBadge(label: s[1]),
+                  subtitle: Text([
+                    s['detail']?.toString() ?? '',
+                    if (s['responseTimeMs'] is num) '${s['responseTimeMs']} ms',
+                    if (s['lastKnownAt'] != null) 'Last available ${s['lastKnownAt']}',
+                  ].where((part) => part.isNotEmpty).join(' · ')),
+                  trailing: StatusBadge(label: s['status']?.toString() ?? 'Unknown'),
                 ),
               ),
             ],

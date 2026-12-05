@@ -1,6 +1,6 @@
 import 'dart:convert';
-import 'dart:ui' show Size;
 
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -81,13 +81,16 @@ void main() {
     expect(find.text('Conference Notes'), findsOneWidget);
   });
 
-  testWidgets('Admin demo has no route to private document content',
+  testWidgets('Admin has no route to private document content',
       (tester) async {
     await tester.binding.setSurfaceSize(const Size(1440, 960));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(const DocSphereApp());
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Open Admin demo'));
+    final fields = find.byType(TextField);
+    await tester.enterText(fields.at(0), 'admin@docsphere.ai');
+    await tester.enterText(fields.at(1), 'Admin@DocSphere2026');
+    await tester.tap(find.byType(FilledButton).first);
     await tester.pumpAndSettle();
     expect(find.text('Admin Overview'), findsWidgets);
     expect(find.text('Manage Accounts'), findsOneWidget);

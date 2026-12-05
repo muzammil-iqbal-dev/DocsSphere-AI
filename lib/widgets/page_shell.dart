@@ -23,7 +23,8 @@ class PageShell extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, box) => SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(32, 28, 32, 40),
+        key: ValueKey('page-shell-$title'),
+        padding: const EdgeInsets.fromLTRB(32, 38, 32, 40),
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 1360),
@@ -67,7 +68,7 @@ class PageShell extends StatelessWidget {
                           Text(
                             title,
                             style: const TextStyle(
-                              fontSize: 24,
+                              fontSize: 28,
                               fontWeight: FontWeight.w800,
                               color: AppColors.ink,
                               letterSpacing: -0.4,

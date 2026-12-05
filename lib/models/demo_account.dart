@@ -7,6 +7,7 @@ class DemoAccount {
     this.created,
     this.last, {
     this.id,
+    this.docCount = 0,
   });
 
   final String name;
@@ -15,4 +16,5 @@ class DemoAccount {
   final DateTime created;
   final String last;
   final String? id;
+  final int docCount;
 }

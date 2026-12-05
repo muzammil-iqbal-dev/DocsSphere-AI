@@ -28,6 +28,7 @@ class _DocumentPreviewState extends State<DocumentPreview> {
   String? error;
   Timer? previewPoll;
   int previewPollAttempts = 0;
+  bool previewPollRequestActive = false;
 
   @override
   void initState() {
@@ -52,6 +53,8 @@ class _DocumentPreviewState extends State<DocumentPreview> {
       return;
     }
     previewPoll = Timer.periodic(const Duration(seconds: 2), (_) async {
+      if (previewPollRequestActive) return;
+      previewPollRequestActive = true;
       try {
         final updated =
             await DocumentService.fetchDocument(widget.doc.id, widget.token!);
@@ -63,6 +66,13 @@ class _DocumentPreviewState extends State<DocumentPreview> {
           previewPoll = null;
           widget.onChanged(updated);
           setState(() {});
+        } else {
+          previewPollAttempts++;
+          if (previewPollAttempts >= 45 && mounted) {
+            previewPoll?.cancel();
+            previewPoll = null;
+            setState(() => error = 'Preview is taking longer than expected. Tap Refresh extracted text to retry.');
+          }
         }
       } catch (_) {
         previewPollAttempts++;
@@ -72,6 +82,8 @@ class _DocumentPreviewState extends State<DocumentPreview> {
           setState(() => error =
               'Could not check preview status. Use Refresh extracted text to retry.');
         }
+      } finally {
+        previewPollRequestActive = false;
       }
     });
   }
@@ -313,6 +325,97 @@ class _DocumentPreviewState extends State<DocumentPreview> {
         }).toList());
   }
 
+  void _openFullScreen(int count) {
+    int modalPage = page;
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setModalState) {
+          final url =
+              '${ApiConfig.baseUrl}/documents/${widget.doc.id}/pages/$modalPage/image?size=full';
+          return Dialog(
+            insetPadding: const EdgeInsets.all(20),
+            child: SizedBox(
+              width: MediaQuery.of(ctx).size.width * 0.92,
+              height: MediaQuery.of(ctx).size.height * 0.88,
+              child: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(18, 12, 12, 10),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            '${widget.doc.name} — Page $modalPage of $count',
+                            style: const TextStyle(
+                                fontWeight: FontWeight.w700, fontSize: 16),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: 'Previous page',
+                          onPressed: modalPage > 1
+                              ? () => setModalState(() => modalPage--)
+                              : null,
+                          icon: const Icon(Icons.chevron_left),
+                        ),
+                        IconButton(
+                          tooltip: 'Next page',
+                          onPressed: modalPage < count
+                              ? () => setModalState(() => modalPage++)
+                              : null,
+                          icon: const Icon(Icons.chevron_right),
+                        ),
+                        IconButton(
+                          tooltip: 'Close',
+                          onPressed: () => Navigator.pop(ctx),
+                          icon: const Icon(Icons.close),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Divider(height: 1),
+                  Expanded(
+                    child: Container(
+                      color: const Color(0xFFF1F5F9),
+                      padding: const EdgeInsets.all(16),
+                      child: InteractiveViewer(
+                        minScale: 0.5,
+                        maxScale: 5.0,
+                        child: Center(
+                          child: Image.network(
+                            url,
+                            headers: widget.token == null
+                                ? {}
+                                : {'Authorization': 'Bearer ${widget.token}'},
+                            fit: BoxFit.contain,
+                            loadingBuilder: (_, child, progress) =>
+                                progress == null
+                                    ? child
+                                    : const Center(
+                                        child: CircularProgressIndicator()),
+                            errorBuilder: (_, __, ___) => Center(
+                              child: Padding(
+                                padding: const EdgeInsets.all(24),
+                                child: Text(
+                                  'Page image unavailable for page $modalPage.',
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final count = widget.doc.pageCount.clamp(1, 100);
@@ -340,7 +443,7 @@ class _DocumentPreviewState extends State<DocumentPreview> {
                 'Page image preview is unavailable. The extracted text below is still editable.',
                 style: TextStyle(fontSize: 12, color: Colors.deepOrange)))
       else if (error != null)
-        Text(error!, style: const TextStyle(color: Colors.red)),
+        Row(children: [Expanded(child: Text(error!, style: const TextStyle(color: Colors.red))), TextButton(onPressed: () { previewPollAttempts = 0; setState(() => error = null); _pollPreviewStatus(); }, child: const Text('Check preview'))]),
       const SizedBox(height: 8),
       Expanded(child: _structuredPage()),
       const SizedBox(height: 8),
@@ -351,12 +454,24 @@ class _DocumentPreviewState extends State<DocumentPreview> {
     final original = Column(children: [
       Expanded(
           child: widget.doc.previewStatus == 'pending'
-              ? const Center(
+              ? Center(
                   child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  CircularProgressIndicator(),
-                  SizedBox(height: 10),
-                  Text('Preparing preview…')
-                ]))
+                    if (error == null)
+                      const CircularProgressIndicator()
+                    else
+                      const Icon(Icons.hourglass_top, size: 32),
+                    const SizedBox(height: 10),
+                    Text(error ?? 'Preparing preview…'),
+                    if (error != null)
+                      TextButton(
+                        onPressed: () {
+                          previewPollAttempts = 0;
+                          setState(() => error = null);
+                          _pollPreviewStatus();
+                        },
+                        child: const Text('Check preview'),
+                      ),
+                  ]))
               : InteractiveViewer(
                   minScale: .7,
                   maxScale: 4,
@@ -366,6 +481,9 @@ class _DocumentPreviewState extends State<DocumentPreview> {
                               ? {}
                               : {'Authorization': 'Bearer ${widget.token}'},
                           fit: BoxFit.contain,
+                          loadingBuilder: (context, child, progress) => progress == null
+                              ? child
+                              : const Center(child: CircularProgressIndicator()),
                           errorBuilder: (_, __, ___) => _structuredPage())))),
       SizedBox(
           height: 76,
@@ -417,6 +535,12 @@ class _DocumentPreviewState extends State<DocumentPreview> {
                 style: Theme.of(context).textTheme.titleMedium),
             Wrap(spacing: 6, children: [
               TextButton.icon(
+                  onPressed: widget.doc.previewStatus == 'pending'
+                      ? null
+                      : () => _openFullScreen(count),
+                  icon: const Icon(Icons.open_in_full_rounded),
+                  label: const Text('Full screen')),
+              TextButton.icon(
                   onPressed: _downloadOriginal,
                   icon: const Icon(Icons.download_outlined),
                   label: const Text('Download original')),
@@ -428,18 +552,18 @@ class _DocumentPreviewState extends State<DocumentPreview> {
           ]),
       const SizedBox(height: 10),
       SizedBox(
-          height: 440,
+          height: 680,
           child: LayoutBuilder(
-              builder: (context, constraints) => constraints.maxWidth < 650
+              builder: (context, constraints) => constraints.maxWidth < 760
                   ? Column(children: [
-                      Expanded(child: original),
+                      Expanded(flex: 3, child: original),
                       const Divider(),
-                      Expanded(child: editor)
+                      Expanded(flex: 2, child: editor)
                     ])
                   : Row(children: [
-                      Expanded(child: original),
+                      Expanded(flex: 3, child: original),
                       const VerticalDivider(),
-                      Expanded(child: editor)
+                      Expanded(flex: 2, child: editor)
                     ]))),
     ]);
   }

@@ -81,12 +81,7 @@ class _IssuesScreenState extends State<IssuesScreen> {
     );
 
     if (saved == true) {
-      setState(() {
-        issue.status = status;
-        issue.note = note.text.trim();
-      });
-      widget.controller.notify();
-      widget.controller.toast('Issue status updated to "$status".');
+      widget.controller.updateIssue(issue, status, note.text.trim());
     }
     note.dispose();
   }
@@ -126,25 +121,23 @@ class _IssuesScreenState extends State<IssuesScreen> {
           ),
         ),
         const SizedBox(height: 16),
-        AppCard(
+        if (list.isEmpty)
+          const AppCard(
+            child: Padding(
+              padding: EdgeInsets.all(28),
+              child: Center(child: Text('No issues have been reported.')),
+            ),
+          )
+        else AppCard(
           padding: const EdgeInsets.all(16),
           child: Column(
             children: [
-              if (list.isEmpty)
-                const Padding(
-                  padding: EdgeInsets.all(32),
-                  child: Text(
-                    'No technical issues reported.',
-                    style: TextStyle(color: AppColors.muted),
-                  ),
-                )
-              else
-                ...list.map(
-                  (i) => IssueRow(
-                    issue: i,
-                    onTap: _issueDetails,
-                  ),
+              ...list.map(
+                (i) => IssueRow(
+                  issue: i,
+                  onTap: _issueDetails,
                 ),
+              ),
             ],
           ),
         ),

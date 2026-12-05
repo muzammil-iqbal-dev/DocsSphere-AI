@@ -437,7 +437,7 @@ class _AuthFormState extends State<_AuthForm> {
           const Divider(),
           const SizedBox(height: 16),
           const Text(
-            'QUICK ACCESS DEMO ROLES',
+            'QUICK ACCESS DEMO',
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 11,
@@ -447,28 +447,17 @@ class _AuthFormState extends State<_AuthForm> {
             ),
           ),
           const SizedBox(height: 10),
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: loading ? null : () => _loginDemo(asAdmin: false),
-                  icon: const Icon(Icons.person, size: 16),
-                  label: const Text('Open Owner demo'),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: loading ? null : () => _loginDemo(asAdmin: true),
-                  icon: const Icon(Icons.shield, size: 16),
-                  label: const Text('Open Admin demo'),
-                ),
-              ),
-            ],
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              onPressed: loading ? null : () => _loginDemo(asAdmin: false),
+              icon: const Icon(Icons.person, size: 16),
+              label: const Text('Open Owner demo'),
+            ),
           ),
           const SizedBox(height: 10),
           const Text(
-            'The Admin workspace is pre-provisioned in MongoDB. Public sign-up creates Document Owner workspaces only.',
+            'Administrators sign in above with their provisioned Admin credentials. Public sign-up creates Document Owner workspaces only.',
             textAlign: TextAlign.center,
             style: TextStyle(color: AppColors.muted, fontSize: 11, height: 1.4),
           ),

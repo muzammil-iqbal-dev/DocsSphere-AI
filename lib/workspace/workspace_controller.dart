@@ -4,6 +4,7 @@ import '../data/demo_data.dart';
 import '../models/models.dart';
 import '../services/auth_service.dart';
 import '../services/document_service.dart';
+import '../services/admin_service.dart';
 import '../theme/app_theme.dart';
 
 /// Central workspace controller holding all application state and business logic.
@@ -63,6 +64,8 @@ class WorkspaceController extends ChangeNotifier {
   late List<Goal> goals;
   late List<DemoAccount> accounts;
   late List<DemoIssue> issues;
+  Map<String, dynamic> adminOverview = {};
+  bool adminDataLoading = false;
 
   // ─── Chat ───────────────────────────────────────────────────────────────────
   List<ChatTurn> chat = [
@@ -101,6 +104,7 @@ class WorkspaceController extends ChangeNotifier {
         ('Lifecycle', Icons.timer_outlined, 'Expiry Tracking'),
         ('Lifecycle', Icons.visibility_off_outlined, 'Hidden Documents'),
         ('Lifecycle', Icons.delete_outline, 'Deleted Documents'),
+        ('Account', Icons.flag_outlined, 'Report Issue'),
         ('Account', Icons.settings_outlined, 'Settings'),
         ('Account', Icons.person_outline, 'Profile'),
       ];
@@ -142,7 +146,10 @@ class WorkspaceController extends ChangeNotifier {
       goals = [];
       chat = [];
       page = 'Admin Overview';
+      accounts = [];
+      issues = [];
       loadAdminAccounts();
+      loadAdminData();
     } else {
       // Document Owner workspace
       final isDemoOwner = session.email == 'demo.owner@docsphere.ai' ||
@@ -175,6 +182,7 @@ class WorkspaceController extends ChangeNotifier {
     admin = asAdmin;
     realAccount = false;
     currentSession = null;
+    adminOverview = {};
     userName = name ?? (asAdmin ? 'Morgan Chen' : 'Avery Rahman');
     userEmail = email ??
         (asAdmin ? 'demo.admin@example.test' : 'demo.owner@example.test');
@@ -214,6 +222,8 @@ class WorkspaceController extends ChangeNotifier {
     assistantConversationId = '';
     accounts = [];
     issues = [];
+    adminOverview = {};
+    adminDataLoading = false;
     page = 'Home';
     notifyListeners();
   }
@@ -284,6 +294,11 @@ class WorkspaceController extends ChangeNotifier {
     categoryFilter = 'All categories';
     favoriteFilter = false;
     notifyListeners();
+    if (admin && currentSession != null &&
+        {'Admin Overview', 'Reported Issues', 'Usage & Service Health'}.contains(destination)) {
+      loadAdminData();
+      if (destination == 'Admin Overview') loadAdminAccounts();
+    }
   }
 
   /// Admin management: Loads registered users from backend into accounts list
@@ -295,7 +310,7 @@ class WorkspaceController extends ChangeNotifier {
       return;
     }
     final rawUsers = await AuthService.fetchUsers(currentSession!.token);
-    if (rawUsers != null && rawUsers.isNotEmpty) {
+    if (rawUsers != null) {
       accounts = rawUsers.map((u) {
         return DemoAccount(
           u['fullName']?.toString() ?? 'User',
@@ -304,12 +319,51 @@ class WorkspaceController extends ChangeNotifier {
           DateTime.tryParse(u['createdAt']?.toString() ?? '') ?? DateTime.now(),
           'Recent',
           id: u['id']?.toString() ?? u['_id']?.toString(),
+          docCount: (u['documentCount'] as num?)?.toInt() ?? 0,
         );
       }).toList();
       notifyListeners();
-    } else if (accounts.isEmpty) {
-      accounts = DemoData.buildAccounts();
     }
+  }
+
+  Future<bool> submitIssueReport(String service, String type, String detail) async {
+    if (currentSession == null) {
+      toast('Sign in to submit an issue report.', error: true);
+      return false;
+    }
+    final ok = await AdminService.submitIssue(
+      token: currentSession!.token,
+      service: service,
+      type: type,
+      detail: detail,
+    );
+    if (ok) {
+      toast('Issue reported to administrators.');
+    } else {
+      toast('Could not submit report. Please try again.', error: true);
+    }
+    return ok;
+  }
+
+  Future<void> loadAdminData() async {
+    if (!admin || currentSession == null) return;
+    adminDataLoading = true;
+    notifyListeners();
+    final token = currentSession!.token;
+    final results = await Future.wait([
+      AdminService.fetchOverview(token),
+      AdminService.fetchIssues(token),
+    ]);
+    if (results[0] is Map<String, dynamic>) {
+      adminOverview = results[0] as Map<String, dynamic>;
+    }
+    if (results[1] is List<Map<String, dynamic>>) {
+      issues = (results[1] as List<Map<String, dynamic>>)
+          .map(DemoIssue.fromJson)
+          .toList();
+    }
+    adminDataLoading = false;
+    notifyListeners();
   }
 
   // ─── Toast ───────────────────────────────────────────────────────────────────
@@ -674,15 +728,19 @@ class WorkspaceController extends ChangeNotifier {
   // ─── Admin Actions ────────────────────────────────────────────────────────────
 
   Future<void> updateAccountStatus(DemoAccount a, String status) async {
-    a.status = status;
     final isSuspended = status == 'Suspended';
     if (currentSession?.token != null && a.id != null) {
-      await AuthService.updateSuspension(
+      final saved = await AuthService.updateSuspension(
         userId: a.id!,
         isSuspended: isSuspended,
         token: currentSession!.token,
       );
+      if (!saved) {
+        toast('Could not update this account. Please try again.', error: true);
+        return;
+      }
     }
+    a.status = status;
     toast(status == 'Suspended'
         ? "${a.name}'s account has been suspended."
         : "${a.name}'s account has been reactivated.");
@@ -690,10 +748,24 @@ class WorkspaceController extends ChangeNotifier {
   }
 
   void updateIssue(DemoIssue issue, String status, String note) {
-    issue.status = status;
-    issue.note = note;
-    toast('Issue status updated to "$status".');
-    notifyListeners();
+    final token = currentSession?.token;
+    if (token == null || issue.id == null) {
+      issue.status = status;
+      issue.note = note;
+      toast('Issue status updated to "$status".');
+      notifyListeners();
+      return;
+    }
+    AdminService.updateIssue(issue.id!, status, note, token).then((saved) {
+      if (saved) {
+        issue.status = status;
+        issue.note = note;
+        toast('Issue status updated to "$status".');
+        notifyListeners();
+      } else {
+        toast('Could not save the issue update.', error: true);
+      }
+    });
   }
 
   // ─── AI Assistant ─────────────────────────────────────────────────────────────

@@ -1,5 +1,6 @@
 // UC01, UC02, UC03: Authentication Controller
 const User = require('../models/User');
+const Document = require('../models/Document');
 const jwt = require('jsonwebtoken');
 const { getJwtSecret } = require('../config/jwt');
 
@@ -71,9 +72,17 @@ exports.register = async (req, res) => {
       });
     }
 
-    // UC01 Step 5 & Alternative Flow: Check if email is already registered
+    // UC01 Step 5 & Alternative Flow: Check if email is already registered (or suspended)
     const existingUser = await User.findOne({ email: email.toLowerCase() });
     if (existingUser) {
+      if (existingUser.isSuspended) {
+        return res.status(403).json({
+          success: false,
+          isSuspended: true,
+          message:
+            'This account has been suspended by an administrator and cannot register again with this email. Contact an administrator to reactivate it.',
+        });
+      }
       return res.status(409).json({
         success: false,
         alreadyRegistered: true,
@@ -231,9 +240,14 @@ exports.getMe = async (req, res) => {
 // @access  Private (Admin)
 exports.getUsers = async (req, res) => {
   try {
-    const users = await User.find({})
-      .select('-password')
-      .sort({ createdAt: -1 });
+    const [users, docCounts] = await Promise.all([
+      User.find({ role: 'Owner' }).select('-password').sort({ createdAt: -1 }),
+      Document.aggregate([
+        { $match: { deleted: false } },
+        { $group: { _id: '$userId', count: { $sum: 1 } } },
+      ]),
+    ]);
+    const countMap = new Map(docCounts.map((c) => [String(c._id), c.count]));
 
     return res.status(200).json({
       success: true,
@@ -244,6 +258,7 @@ exports.getUsers = async (req, res) => {
         email: u.email,
         role: u.role,
         isSuspended: u.isSuspended,
+        documentCount: countMap.get(String(u._id)) || 0,
         createdAt: u.createdAt,
       })),
     });
@@ -278,7 +293,7 @@ exports.updateUserStatus = async (req, res) => {
     }
 
     const targetUser = await User.findById(id);
-    if (!targetUser) {
+    if (!targetUser || targetUser.role !== 'Owner') {
       return res.status(404).json({
         success: false,
         message: 'Target user not found.',

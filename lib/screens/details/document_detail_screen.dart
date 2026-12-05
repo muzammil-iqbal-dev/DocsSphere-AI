@@ -158,57 +158,51 @@ class DocumentDetailScreen extends StatelessWidget {
 
     final expiry = d.expiry == null ? null : c.expiryState(d);
 
-    // Left Column: Original simulated document preview & OCR Text
-    final left = Column(
-      children: [
-        _buildPreviewCard(context, c, d),
-        const SizedBox(height: 16),
-        AppCard(
-          padding: const EdgeInsets.all(22),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _title(
-                'Extracted OCR text',
-                icon: Icons.text_snippet_outlined,
-                trailing: TextButton.icon(
-                  onPressed: () => onReviewText?.call(d),
-                  icon: const Icon(Icons.edit_note, size: 18),
-                  label: Text(
-                    d.status == 'Needs Review'
-                        ? 'Review & correct text'
-                        : 'Edit text',
-                  ),
+    // Left Column: Extracted OCR Text (full preview card sits full-width above!)
+    final left = AppCard(
+      padding: const EdgeInsets.all(22),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _title(
+            'Extracted OCR text',
+            icon: Icons.text_snippet_outlined,
+            trailing: TextButton.icon(
+              onPressed: () => onReviewText?.call(d),
+              icon: const Icon(Icons.edit_note, size: 18),
+              label: Text(
+                d.status == 'Needs Review'
+                    ? 'Review & correct text'
+                    : 'Edit text',
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          if (d.text.isEmpty)
+            const NoticeBanner(
+              message:
+                  'No extracted text is available. The file is preserved while background OCR processing waits for a connected service.',
+            )
+          else
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: AppColors.surfaceSubtle,
+                borderRadius: BorderRadius.circular(AppRadius.md),
+                border: Border.all(color: AppColors.line),
+              ),
+              child: SelectableText(
+                _cleanDisplayText(d.text),
+                style: const TextStyle(
+                  height: 1.65,
+                  color: AppColors.inkSubtle,
+                  fontSize: 13.5,
+                  fontFamily: 'Consolas, monospace',
                 ),
               ),
-              const SizedBox(height: 12),
-              if (d.text.isEmpty)
-                const NoticeBanner(
-                  message:
-                      'No extracted text is available. The file is preserved while background OCR processing waits for a connected service.',
-                )
-              else
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: AppColors.surfaceSubtle,
-                    borderRadius: BorderRadius.circular(AppRadius.md),
-                    border: Border.all(color: AppColors.line),
-                  ),
-                  child: SelectableText(
-                    _cleanDisplayText(d.text),
-                    style: const TextStyle(
-                      height: 1.65,
-                      color: AppColors.inkSubtle,
-                      fontSize: 13.5,
-                      fontFamily: 'Consolas, monospace',
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ],
+            ),
+        ],
+      ),
     );
 
     // Right Column: Key Details, Warnings, Lifecycle actions
@@ -381,6 +375,8 @@ class DocumentDetailScreen extends StatelessWidget {
       description:
           'Document inspection workspace with verified original and extracted text.',
       content: [
+        _buildPreviewCard(context, c, d),
+        const SizedBox(height: 16),
         LayoutBuilder(
           builder: (context, box) => box.maxWidth > 950
               ? Row(
