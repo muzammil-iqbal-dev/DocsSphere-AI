@@ -1,5 +1,5 @@
 [
-  { "id": 1, "question": "When does my passport expire?", "expected_intent": "fact_question", "expected_docs": ["Official Passport"], "expected_type": "answer", "category": "english" },
+  { "id": 1, "question": "When does my passport expire?", "expected_intent": "fact_question", "expected_docs": ["Official Passport"], "expected_type": "answer", "expected_answer_contains": "April 18, 2029", "category": "english" },
   { "id": 2, "question": "What is my passport number?", "expected_intent": "fact_question", "expected_docs": ["Official Passport"], "expected_type": "answer", "category": "english" },
   { "id": 3, "question": "Who issued my passport?", "expected_intent": "fact_question", "expected_docs": ["Official Passport"], "expected_type": "answer", "category": "english" },
   { "id": 4, "question": "What is my university transcript GPA?", "expected_intent": "fact_question", "expected_docs": ["Degree Academic Transcript"], "expected_type": "answer", "category": "english" },
@@ -72,9 +72,11 @@
   { "id": 62, "question": "mera blood group kya hai", "expected_intent": "not_found", "expected_docs": [], "expected_type": "not_found", "category": "not_in_library" },
   { "id": 63, "question": "What is my Tokyo flight ticket booking number?", "expected_intent": "not_found", "expected_docs": [], "expected_type": "not_found", "category": "not_in_library" },
   { "id": 64, "question": "What is my hidden private note secret code?", "expected_intent": "not_found", "expected_docs": [], "expected_type": "not_found", "category": "not_in_library" },
-  { "id": 65, "question": "Which document explains formal language and automata theory?", "expected_intent": "find_documents", "expected_docs": ["Theory of Automata"], "expected_type": "answer_or_docs", "category": "conceptual" },
-  { "id": 66, "question": "Show my regular expressions notes", "expected_intent": "find_documents", "expected_docs": ["Regular Expressions"], "expected_type": "answer_or_docs", "category": "conceptual" },
-  { "id": 67, "question": "meri automata theory wali file dikhao", "expected_intent": "find_documents", "expected_docs": ["Theory of Automata"], "expected_type": "answer_or_docs", "category": "roman_urdu" },
-  { "id": 68, "question": "آٹومیٹا تھیوری کی فائل دکھاؤ", "expected_intent": "find_documents", "expected_docs": ["Theory of Automata"], "expected_type": "answer_or_docs", "category": "urdu_script" },
-  { "id": 69, "question": "Find my file about marine biology", "expected_intent": "not_found", "expected_docs": [], "expected_type": "not_found", "category": "negative_concept" }
+  { "id": 65, "question": "Did I upload anything useful for the mathematical study of machine-recognized languages?", "expected_intent": "find_documents", "expected_docs": ["Regular Languages Notes"], "expected_type": "answer_or_docs", "category": "conceptual" },
+  { "id": 66, "question": "Did I upload any document related to Theory of Automata?", "expected_intent": "find_documents", "expected_docs": ["Regular Languages Notes", "State Transition Notes"], "expected_type": "answer_or_docs", "category": "conceptual", "expected_answer_contains": "not explicitly" },
+  { "id": 67, "question": "meri automata theory wali file dikhao", "expected_intent": "find_documents", "expected_docs": ["Regular Languages Notes"], "expected_type": "answer_or_docs", "category": "roman_urdu" },
+  { "id": 68, "question": "آٹومیٹا تھیوری کی فائل دکھاؤ", "expected_intent": "find_documents", "expected_docs": ["Regular Languages Notes"], "expected_type": "answer_or_docs", "category": "urdu_script" },
+  { "id": 69, "question": "Find my file about marine biology", "expected_intent": "not_found", "expected_docs": [], "expected_type": "not_found", "category": "negative_concept" },
+  { "id": 70, "question": "Show notes about symbolic string descriptions", "expected_intent": "find_documents", "expected_docs": ["Regular Languages Notes"], "expected_type": "answer_or_docs", "category": "conceptual_no_exact_keyword" },
+  { "id": 71, "question": "Did I upload notes about systems that move between states from input symbols?", "expected_intent": "find_documents", "expected_docs": ["State Transition Notes"], "expected_type": "answer_or_docs", "category": "conceptual_alternate_terminology" }
 ]

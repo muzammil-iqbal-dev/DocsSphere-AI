@@ -32,18 +32,17 @@ class ChunkingService {
       if (!text.trim()) continue;
       // Preserve headings, table rows, and paragraph boundaries as block boundaries.
       const blocks = [];
-      let cursor = 0;
-      for (const line of text.split(/\r?\n/)) {
-        const start = cursor;
-        cursor += line.length + 1;
-        if (line.trim()) blocks.push({ text: line.trim(), start: start + line.indexOf(line.trim()) });
+      for (const match of text.matchAll(/([^\r\n]*)(\r\n|\n|\r|$)/g)) {
+        if (!match[0]) break;
+        const line = match[1];
+        if (line.trim()) blocks.push({ text: line.trim(), start: match.index + line.indexOf(line.trim()) });
       }
       let group = [];
       const emit = () => {
         if (!group.length) return;
-        const body = group.map((b) => b.text).join('\n');
         const start = group[0].start;
         const end = group[group.length - 1].start + group[group.length - 1].text.length;
+        const body = text.slice(start, end);
         chunks.push({
           userId: doc.userId, docId: doc._id, docVersion: doc.docVersion || 1,
           docName: doc.name, docType: doc.type || 'Document', category: doc.category || 'General',
@@ -56,9 +55,9 @@ class ChunkingService {
           embeddingDim: doc.embeddingDimension || ragConfig.embedding.dimension, embedding: [],
         });
         // Character overlap is represented in offsets and normalized content, without duplicate line truncation.
-        const tail = body.slice(-overlap);
-        const last = group[group.length - 1];
-        group = tail ? [{ text: tail, start: Math.max(start, end - tail.length) }] : [];
+        const tailStart = Math.max(start, end - overlap);
+        const tail = text.slice(tailStart, end);
+        group = tail ? [{ text: tail, start: tailStart }] : [];
       };
       for (const block of blocks) {
         // Oversized paragraphs are split at sentence/whitespace boundaries.
@@ -74,17 +73,22 @@ class ChunkingService {
             while (part.length > pieceLimit) {
               let cut = part.lastIndexOf(' ', pieceLimit);
               if (cut < pieceLimit * 0.6) cut = pieceLimit;
-              pieces.push({ text: part.slice(0, cut).trim(), start: block.start + offset });
+              const head = part.slice(0, cut);
+              const leading = head.length - head.trimStart().length;
+              pieces.push({ text: head.trim(), start: block.start + offset + leading });
               offset += cut;
-              part = part.slice(cut).trimStart();
-              offset += part.length ? (part.length - part.trimStart().length) : 0;
+              part = part.slice(cut);
+              const nextLeading = part.length - part.trimStart().length;
+              part = part.trimStart();
+              offset += nextLeading;
             }
             if (part) pieces.push({ text: part, start: block.start + offset });
           }
         }
         for (const piece of pieces) {
           const candidate = [...group, piece].map((b) => b.text).join('\n');
-          if (group.length && candidate.length > target) emit();
+          const isOverlapOnly = group.length === 1 && group[0].text.length <= overlap;
+          if (group.length && candidate.length > target && !(isOverlapOnly && candidate.length <= maxChars)) emit();
           if (piece.text.length > maxChars) {
             // Defensive whitespace split for punctuation-free text.
             let left = piece.text;
@@ -105,9 +109,11 @@ class ChunkingService {
     return chunks;
   }
 
-  static buildEmbeddingText(chunk) {
+  static buildEmbeddingText(chunk, documentMetadata = {}) {
     const context = [`Document: ${chunk.docName || 'Document'}`, `Category: ${chunk.category || 'Other'}`, `Type: ${chunk.docType || 'Document'}`, `Page: ${chunk.pageNo || 1}`, chunk.subjectArea ? `Subject: ${chunk.subjectArea}` : '', Array.isArray(chunk.topics) && chunk.topics.length ? `Topics: ${chunk.topics.join(', ')}` : '', Array.isArray(chunk.concepts) && chunk.concepts.length ? `Concepts: ${chunk.concepts.join(', ')}` : ''].filter(Boolean).join(' | ');
-    return `${context}\n${chunk.textOriginal || ''}`;
+    const summary = documentMetadata.summary || chunk.summary || '';
+    const concepts = documentMetadata.concepts || chunk.concepts || [];
+    return `${context}${summary ? ` | Summary: ${summary}` : ''}${concepts.length ? ` | Concepts: ${concepts.join(', ')}` : ''}\n${chunk.textOriginal || ''}`;
   }
 }
 

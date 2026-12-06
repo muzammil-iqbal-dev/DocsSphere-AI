@@ -3,10 +3,6 @@ const Document = require('../models/Document');
 const Chunk = require('../models/Chunk');
 const HybridSearchService = require('../services/hybridSearchService');
 const RagService = require('../services/ragService');
-const ChunkingService = require('../services/chunkingService');
-const FactsService = require('../services/factsService');
-const { getEmbeddingProvider } = require('../providers/embeddingProvider');
-const { getVectorStoreProvider } = require('../providers/vectorStoreProvider');
 const { extractStrictDocTypes, docMatchesStrictTypes } = require('../services/assistant/docTypeMatcher');
 const { indexDocument } = require('../services/semanticIndexService');
 

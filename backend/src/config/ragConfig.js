@@ -40,7 +40,7 @@ module.exports = {
 
   // Chunking parameters
   chunking: {
-    chunkSizeChars: 450,
+    chunkSizeChars: 600,
     chunkSizeCharsLong: 800,
     chunkOverlapChars: 60,
     minChunkChars: 40,

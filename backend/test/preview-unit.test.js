@@ -45,7 +45,7 @@ test('replace and reprocess keep document id and rebuild extracted content', asy
   const uploadPath = path.join(tempDir, `replacement-${Date.now()}.txt`); fs.writeFileSync(uploadPath, 'sample');
   const mongoose = require('mongoose'); const ownerId = new mongoose.Types.ObjectId();
   const doc = { _id: new mongoose.Types.ObjectId(), userId: ownerId, filePath: path.join(tempDir, 'old.txt'), originalName: 'old.txt', mimeType: 'text/plain', docVersion: 1, pages: [], text: '', save: async () => {} };
-  const originals = { findOne: Document.findOne, updateOne: Document.updateOne, extractText: OcrService.extractText, generate: Preview.generateDocumentPreviews, deletePreview: Preview.deletePreviewAssets, deleteMany: Chunk.deleteMany, bulkWrite: Chunk.bulkWrite, factDelete: DocumentFact.deleteMany, factInsert: DocumentFact.insertMany, find: Chunk.find, geminiEmbed: GeminiEmbeddingProvider.prototype.embedQuery, localEmbed: LocalFeatureEmbeddingProvider.prototype.embedQuery, store: process.env.RAG_VECTOR_STORE, immediate: global.setImmediate };
+  const originals = { findOne: Document.findOne, updateOne: Document.updateOne, extractText: OcrService.extractText, generate: Preview.generateDocumentPreviews, deletePreview: Preview.deletePreviewAssets, deleteMany: Chunk.deleteMany, bulkWrite: Chunk.bulkWrite, factDelete: DocumentFact.deleteMany, factInsert: DocumentFact.insertMany, find: Chunk.find, geminiEmbed: GeminiEmbeddingProvider.prototype.embedQuery, localEmbed: LocalFeatureEmbeddingProvider.prototype.embedQuery, geminiDocumentEmbed: GeminiEmbeddingProvider.prototype.embedDocument, localDocumentEmbed: LocalFeatureEmbeddingProvider.prototype.embedDocument, store: process.env.RAG_VECTOR_STORE, immediate: global.setImmediate };
   let extraction = { status: 'Ready', text: 'new replacement content', confidence: 99, pages: 1, structuredPages: [{ index: 1, title: 'Page 1', text: 'new replacement content', blocks: [] }] };
   Document.findOne = async () => doc; Document.updateOne = async () => ({}); OcrService.extractText = async () => extraction;
   Preview.generateDocumentPreviews = async () => ({ pageCount: 1 }); Preview.deletePreviewAssets = () => {};
@@ -53,6 +53,7 @@ test('replace and reprocess keep document id and rebuild extracted content', asy
   process.env.RAG_VECTOR_STORE = 'atlas'; resetVectorStoreProviderCache();
   global.setImmediate = () => 0;
   GeminiEmbeddingProvider.prototype.embedQuery = async () => [0.1, 0.2]; LocalFeatureEmbeddingProvider.prototype.embedQuery = async () => [0.1, 0.2];
+  GeminiEmbeddingProvider.prototype.embedDocument = async () => new Array(768).fill(0.1); LocalFeatureEmbeddingProvider.prototype.embedDocument = async () => new Array(768).fill(0.1);
   const response = { statusCode: 200, status(code) { this.statusCode = code; return this; }, json(value) { this.body = value; return this; } };
   try {
     await Controller.replaceFile({ params: { id: String(doc._id) }, user: { id: String(ownerId) }, file: { path: uploadPath, originalname: 'replacement.txt', mimetype: 'text/plain', size: 6 } }, response);
@@ -63,7 +64,7 @@ test('replace and reprocess keep document id and rebuild extracted content', asy
     assert.equal(response2.statusCode, 200); assert.equal(doc.docVersion, 3); assert.match(doc.text, /reprocessed preview content/);
   } finally {
     Document.findOne = originals.findOne; Document.updateOne = originals.updateOne; OcrService.extractText = originals.extractText; Preview.generateDocumentPreviews = originals.generate; Preview.deletePreviewAssets = originals.deletePreview;
-    Chunk.deleteMany = originals.deleteMany; Chunk.bulkWrite = originals.bulkWrite; DocumentFact.deleteMany = originals.factDelete; DocumentFact.insertMany = originals.factInsert; Chunk.find = originals.find; GeminiEmbeddingProvider.prototype.embedQuery = originals.geminiEmbed; LocalFeatureEmbeddingProvider.prototype.embedQuery = originals.localEmbed;
+    Chunk.deleteMany = originals.deleteMany; Chunk.bulkWrite = originals.bulkWrite; DocumentFact.deleteMany = originals.factDelete; DocumentFact.insertMany = originals.factInsert; Chunk.find = originals.find; GeminiEmbeddingProvider.prototype.embedQuery = originals.geminiEmbed; LocalFeatureEmbeddingProvider.prototype.embedQuery = originals.localEmbed; GeminiEmbeddingProvider.prototype.embedDocument = originals.geminiDocumentEmbed; LocalFeatureEmbeddingProvider.prototype.embedDocument = originals.localDocumentEmbed;
     if (originals.store === undefined) delete process.env.RAG_VECTOR_STORE; else process.env.RAG_VECTOR_STORE = originals.store; resetVectorStoreProviderCache();
     global.setImmediate = originals.immediate;
     try { fs.unlinkSync(uploadPath); } catch (_) {}

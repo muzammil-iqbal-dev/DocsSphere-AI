@@ -128,14 +128,18 @@ describe('Module 03 — Smart Search & AI Assistant Test Suite', () => {
 
     const chunks1 = ChunkingService.createChunks(testDoc1);
     for (const c of chunks1) {
-      c.embedding = await embeddingProvider.embedQuery(c.textOriginal);
+      c.embedding = await embeddingProvider.embedDocument(ChunkingService.buildEmbeddingText(c));
+      c.embeddingModel = embeddingProvider.getModelInfo().model;
+      c.embeddingDim = embeddingProvider.getModelInfo().dimension;
     }
     await vectorStoreProvider.upsertChunks(chunks1);
     await FactsService.syncDocumentFacts(testDoc1, chunks1, 'ocr');
 
     const chunks2 = ChunkingService.createChunks(testDoc2);
     for (const c of chunks2) {
-      c.embedding = await embeddingProvider.embedQuery(c.textOriginal);
+      c.embedding = await embeddingProvider.embedDocument(ChunkingService.buildEmbeddingText(c));
+      c.embeddingModel = embeddingProvider.getModelInfo().model;
+      c.embeddingDim = embeddingProvider.getModelInfo().dimension;
     }
     await vectorStoreProvider.upsertChunks(chunks2);
     await FactsService.syncDocumentFacts(testDoc2, chunks2, 'ocr');

@@ -9,6 +9,11 @@ test('chunks preserve Unicode, inherited metadata, page numbers, and page-local 
   assert.ok(chunks.every((c) => c.pageNo === 3 && c.docVersion === 4 && c.category === 'Research'));
   assert.ok(chunks.some((c) => /جدید/u.test(c.textOriginal)));
   assert.ok(chunks.every((c) => c.charStart >= 0 && c.charEnd >= c.charStart));
+  assert.ok(chunks.every((c) => c.textOriginal === body.slice(c.charStart, c.charEnd)));
+  for (let i = 1; i < chunks.length; i++) {
+    const overlap = chunks[i - 1].charEnd - chunks[i].charStart;
+    assert.ok(overlap >= 0 && overlap <= 100);
+  }
   assert.ok(chunks.every((c) => c.keywords.some((word) => /theory|automata/u.test(word))));
 });
 

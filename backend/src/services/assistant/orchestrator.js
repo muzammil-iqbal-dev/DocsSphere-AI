@@ -96,7 +96,7 @@ async function runAssistant({ text, userId, conversationId: inputConvId }) {
   }
 
   // ── Stage 1: Understand ─────────────────────────────────────────────────────
-  const understanding = await understand(guard.text, history);
+  const understanding = await understand(guard.text, history, userId);
   const lang = understanding.language || guard.language;
   let result;
 

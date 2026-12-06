@@ -6,7 +6,7 @@ const { getEmbeddingProvider } = require('../providers/embeddingProvider');
 const { getVectorStoreProvider } = require('../providers/vectorStoreProvider');
 const bm25Index = require('./bm25Index');
 
-async function indexDocument(doc, options = {}) {
+async function indexDocumentUnsafe(doc, options = {}) {
   await Document.updateOne({ _id: doc._id }, { $set: { status: 'Processing' } });
   let metadata = null;
   try {
@@ -30,6 +30,12 @@ async function indexDocument(doc, options = {}) {
     doc.subjectArea = metadata.subjectArea;
   } catch (error) {
     console.warn(`[SemanticMetadata] enrichment skipped for doc ${doc._id}: ${error.message}`);
+    doc.topics = [];
+    doc.entities = [];
+    doc.keyTerms = [];
+    doc.concepts = [];
+    doc.subjectArea = '';
+    await Document.updateOne({ _id: doc._id }, { $set: { topics: [], entities: [], keyTerms: [], concepts: [], subjectArea: '', semanticStatus: 'Failed' } });
   }
 
   const provider = getVectorStoreProvider();
@@ -42,9 +48,7 @@ async function indexDocument(doc, options = {}) {
 
   for (const chunk of chunks) {
     chunk.subjectArea = doc.subjectArea || '';
-    chunk.summary = doc.summary || '';
     chunk.topics = doc.topics || [];
-    chunk.concepts = doc.concepts || [];
     chunk.chunkKind = 'content';
   }
 
@@ -78,9 +82,7 @@ async function indexDocument(doc, options = {}) {
       ocrConfidence: doc.ocrConfidence || 100,
       keywords: [],
       subjectArea: metadata.subjectArea,
-      summary: metadata.summary,
       topics: metadata.topics,
-      concepts: metadata.concepts,
       chunkKind: 'enrichment',
       embedding: [],
     });
@@ -89,7 +91,7 @@ async function indexDocument(doc, options = {}) {
   const embeddingProvider = getEmbeddingProvider();
   const modelInfo = embeddingProvider.getModelInfo();
   for (const chunk of chunks) {
-    chunk.embedding = await embeddingProvider.embedDocument(ChunkingService.buildEmbeddingText(chunk));
+    chunk.embedding = await embeddingProvider.embedDocument(ChunkingService.buildEmbeddingText(chunk, doc));
     chunk.embeddingModel = modelInfo.model;
     chunk.embeddingDim = modelInfo.dimension;
   }
@@ -108,6 +110,15 @@ async function indexDocument(doc, options = {}) {
   });
 
   return { chunks, metadata, modelInfo };
+}
+
+async function indexDocument(doc, options = {}) {
+  try {
+    return await indexDocumentUnsafe(doc, options);
+  } catch (error) {
+    await Document.updateOne({ _id: doc._id }, { $set: { status: 'Pending Index' } }).catch(() => {});
+    throw error;
+  }
 }
 
 module.exports = { indexDocument };

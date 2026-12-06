@@ -8,8 +8,8 @@ const _embedCache = new Map();
 const EMBED_CACHE_TTL_MS = 10 * 60 * 1000; // 10 minutes
 const EMBED_CACHE_MAX = 500; // max entries
 
-function getCachedEmbedding(text) {
-  const key = (text || '').trim();
+function getCachedEmbedding(text, modelKey) {
+  const key = `${modelKey}:${(text || '').trim()}`;
   const hit = _embedCache.get(key);
   if (hit && (Date.now() - hit.timestamp < EMBED_CACHE_TTL_MS)) {
     // Refresh LRU order
@@ -20,8 +20,8 @@ function getCachedEmbedding(text) {
   return null;
 }
 
-function setCachedEmbedding(text, vector) {
-  const key = (text || '').trim();
+function setCachedEmbedding(text, vector, modelKey) {
+  const key = `${modelKey}:${(text || '').trim()}`;
   if (_embedCache.has(key)) {
     _embedCache.delete(key);
   } else if (_embedCache.size >= EMBED_CACHE_MAX) {
@@ -93,7 +93,7 @@ class GeminiEmbeddingProvider extends EmbeddingProvider {
         const model = this.genAI.getGenerativeModel({ model: this.primaryModel });
         const res = await model.embedContent(payload);
         const values = res?.embedding?.values;
-        if (!Array.isArray(values) || values.length !== this.dimension) {
+        if (!Array.isArray(values) || values.length !== this.dimension || !values.every(Number.isFinite)) {
           throw new Error(`Embedding returned invalid dimension: ${values?.length}`);
         }
         return values;
@@ -106,10 +106,11 @@ class GeminiEmbeddingProvider extends EmbeddingProvider {
   }
 
   async embedQuery(text) {
-    const cached = getCachedEmbedding(text);
+    const modelKey = `${this.primaryModel}:${this.dimension}`;
+    const cached = getCachedEmbedding(text, modelKey);
     if (cached) return cached;
     const vector = await this._embed(text, true);
-    setCachedEmbedding(text, vector);
+    setCachedEmbedding(text, vector, modelKey);
     return vector;
   }
 
@@ -131,25 +132,12 @@ class GeminiEmbeddingProvider extends EmbeddingProvider {
 /**
  * Local Deterministic Feature Vector Provider (768-D)
  * Used as fallback when cloud API key is absent or offline.
- * Supports English and Urdu Unicode code point projections with a bilingual concept bridge.
+ * Supports language-agnostic Unicode code point projections for explicitly enabled local use.
  */
 class LocalFeatureEmbeddingProvider extends EmbeddingProvider {
   constructor(dimension = 768) {
     super();
     this.dimension = dimension;
-    this.bilingualBridge = {
-      'ڈگری': 'degree academic graduation',
-      'ٹرانسکرپٹ': 'transcript grades marks gpa',
-      'اسناد': 'certificate transcript degree',
-      'پاسپورٹ': 'passport identity travel visa',
-      'شناختی': 'identity cnic card nic',
-      'میعاد': 'expiry valid until date expire',
-      'بل': 'bill invoice payment electricity utility',
-      'تنخواہ': 'salary income payment finance',
-      'ملازمت': 'job career experience resume cv',
-      'یونیورسٹی': 'university college academic',
-      'گریڈز': 'grades gpa marks transcript',
-    };
   }
 
   getModelInfo() {
@@ -166,17 +154,7 @@ class LocalFeatureEmbeddingProvider extends EmbeddingProvider {
     if (!text || text.trim().length === 0) return vec;
 
     const tokens = text.toLowerCase().match(/[\p{L}\p{N}]+/gu) || [];
-    const allTokens = [...tokens];
-
-    // Bilingual concept expansion for Urdu terms
-    for (const t of tokens) {
-      if (this.bilingualBridge[t]) {
-        const expanded = this.bilingualBridge[t].split(/\s+/);
-        allTokens.push(...expanded);
-      }
-    }
-
-    for (const token of allTokens) {
+    for (const token of tokens) {
       let h = 2166136261;
       for (let i = 0; i < token.length; i++) {
         h ^= token.charCodeAt(i);

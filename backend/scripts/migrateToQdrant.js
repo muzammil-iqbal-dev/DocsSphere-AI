@@ -14,8 +14,9 @@ const BATCH_SIZE = 200;
 async function migrate() {
   await connectDB();
 
-  const expectedDim = ragConfig.embedding.dimension;
   const embeddingProvider = getEmbeddingProvider();
+  const modelInfo = embeddingProvider.getModelInfo();
+  const expectedDim = modelInfo.dimension;
   const qdrant = new QdrantVectorStoreProvider({ timeout: 60000 });
   await qdrant.ping();
   await qdrant._ensureCollection();
@@ -37,23 +38,27 @@ async function migrate() {
     if (!batch.length) break;
 
     // Re-embed legacy chunks whose vector dimension does not match ragConfig.embedding.dimension
-    const mismatched = batch.filter(
-      (c) => !Array.isArray(c.embedding) || c.embedding.length !== expectedDim || !c.embedding.every(Number.isFinite)
-    );
+    const mismatched = batch.filter((c) => !Array.isArray(c.embedding) || c.embedding.length !== expectedDim || !c.embedding.every(Number.isFinite) || c.embeddingModel !== modelInfo.model || c.embeddingDim !== expectedDim);
     if (mismatched.length > 0) {
       console.log(`[MigrateToQdrant] Re-embedding ${mismatched.length} legacy chunk(s) to ${expectedDim}-D...`);
+      const Document = require('../src/models/Document');
+      const docIds = Array.from(new Set(mismatched.map((chunk) => String(chunk.docId))));
+      const docs = await Document.find({ _id: { $in: docIds } }).select('_id summary topics concepts subjectArea').lean();
+      const docById = new Map(docs.map((doc) => [String(doc._id), doc]));
       const CONCURRENCY = 10;
       const mongoOps = [];
       for (let i = 0; i < mismatched.length; i += CONCURRENCY) {
         const slice = mismatched.slice(i, i + CONCURRENCY);
         await Promise.all(
           slice.map(async (ch) => {
-            ch.embedding = await embeddingProvider.embedDocument(ChunkingService.buildEmbeddingText(ch));
+            const doc = docById.get(String(ch.docId)) || {};
+            ch.embedding = await embeddingProvider.embedDocument(ChunkingService.buildEmbeddingText(ch, doc));
             ch.embeddingDim = ch.embedding.length;
+            ch.embeddingModel = modelInfo.model;
             mongoOps.push({
               updateOne: {
                 filter: { _id: ch._id },
-                update: { $set: { embedding: ch.embedding, embeddingDim: ch.embeddingDim } },
+                update: { $set: { embedding: ch.embedding, embeddingDim: ch.embeddingDim, embeddingModel: ch.embeddingModel } },
               },
             });
           })

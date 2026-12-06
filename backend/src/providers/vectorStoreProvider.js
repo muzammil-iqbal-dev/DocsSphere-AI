@@ -20,7 +20,7 @@ function makeCacheKey(filter = {}) {
   const hidden = filter.hidden !== undefined ? filter.hidden : false;
   const deleted = filter.deleted !== undefined ? filter.deleted : false;
   const ver = filter.docVersion || 'all';
-  return `${uid}:${hidden}:${deleted}:${ver}`;
+  return `${uid}:${hidden}:${deleted}:${ver}:${filter.embeddingModel || 'any'}:${filter.embeddingDim || 'any'}`;
 }
 
 function invalidateUserCache(userId) {
@@ -110,7 +110,7 @@ class AtlasVectorStoreProvider extends VectorStoreProvider {
     const ops = chunks.map((c) => ({
       updateOne: {
         filter: { docId: c.docId, chunkIndex: c.chunkIndex, docVersion: c.docVersion },
-        update: { $set: c },
+        update: { $set: c, $unset: { summary: '', concepts: '' } },
         upsert: true,
       },
     }));
@@ -130,7 +130,7 @@ class AtlasVectorStoreProvider extends VectorStoreProvider {
     const fetchPromise = (async () => {
       // Select only fields required for dense scoring + citation/verification (~40% smaller payload)
       const rawChunks = await Chunk.find(mongoFilter)
-        .select('userId docId docName category docType pageNo chunkIndex textOriginal ocrConfidence embedding')
+        .select('userId docId docVersion docName category docType pageNo chunkIndex charStart charEnd textOriginal textNormalized keywords topics subjectArea chunkKind language embeddingModel embeddingDim ocrConfidence embedding')
         .maxTimeMS(25000)
         .lean();
 
@@ -155,6 +155,9 @@ class AtlasVectorStoreProvider extends VectorStoreProvider {
   }
 
   async searchDense(queryVector, filter = {}, topK = 10) {
+    if (!Array.isArray(queryVector) || queryVector.length !== ragConfig.embedding.dimension || !queryVector.every(Number.isFinite)) {
+      throw new Error(`Rejecting invalid query vector: expected ${ragConfig.embedding.dimension} finite values`);
+    }
     const uid = filter.userId && mongoose.Types.ObjectId.isValid(filter.userId)
       ? new mongoose.Types.ObjectId(filter.userId)
       : filter.userId;
@@ -167,6 +170,8 @@ class AtlasVectorStoreProvider extends VectorStoreProvider {
     if (filter.docVersion) {
       mongoFilter.docVersion = filter.docVersion;
     }
+    if (filter.embeddingModel) mongoFilter.embeddingModel = filter.embeddingModel;
+    if (filter.embeddingDim) mongoFilter.embeddingDim = filter.embeddingDim;
 
     // ── STEP 1: Try in-memory cache first (fastest path, < 1ms for 100s of chunks) ──
     const cacheKey = makeCacheKey(filter);
@@ -201,8 +206,10 @@ class AtlasVectorStoreProvider extends VectorStoreProvider {
         {
           $project: {
             _id: 1, userId: 1, docId: 1, docVersion: 1,
-            chunkIndex: 1, pageNo: 1, textOriginal: 1,
-            textNormalized: 1, ocrConfidence: 1,
+            docName: 1, docType: 1, category: 1, chunkIndex: 1, pageNo: 1,
+            charStart: 1, charEnd: 1, textOriginal: 1, textNormalized: 1,
+            topics: 1, subjectArea: 1, chunkKind: 1,
+            language: 1, embeddingModel: 1, embeddingDim: 1, ocrConfidence: 1,
             score: { $meta: 'vectorSearchScore' },
           },
         },
@@ -292,6 +299,7 @@ class ResilientQdrantProvider extends VectorStoreProvider {
     try {
       return await this.qdrant.upsertChunks(chunks);
     } catch (err) {
+      if (/invalid embedding|invalid dimension|embedding model|vector space|collection .* dimension/i.test(err.message || '')) throw err;
       _logQdrantWarningOnce(err);
       return await this.atlas.upsertChunks(chunks);
     }
