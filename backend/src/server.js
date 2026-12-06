@@ -76,6 +76,22 @@ app.get('/api/health', async (req, res) => {
 
 const PORT = process.env.PORT || 5000;
 
+if (process.env.NODE_ENV !== 'test') {
+  const { retryPendingIndexDocs } = require('./services/indexRetryService');
+  let retryRunning = false;
+  setInterval(async () => {
+    if (retryRunning) return;
+    retryRunning = true;
+    try {
+      await retryPendingIndexDocs();
+    } catch (error) {
+      console.error('[IndexRetry] Scheduled retry failed:', error.message);
+    } finally {
+      retryRunning = false;
+    }
+  }, 10 * 60 * 1000);
+}
+
 const startServer = async () => {
   await connectDB();
   const server = app.listen(PORT, () => {

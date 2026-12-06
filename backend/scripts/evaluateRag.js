@@ -127,6 +127,30 @@ async function seedLibrary(userId) {
       summary: 'Driving Licence expiring soon.',
     },
     {
+      name: 'Regular Languages Notes',
+      originalName: 'regular_languages_notes.pdf',
+      category: 'Academic',
+      type: 'Course Notes',
+      status: 'Ready',
+      text: 'Symbolic patterns describe sets of strings using concatenation, alternation, and Kleene closure. Finite-state recognizers accept strings described by these patterns. The notes compare equivalent pattern expressions and state machines.',
+      summary: 'Notes on symbolic string patterns, operations, and finite-state recognition.',
+      topics: ['formal languages', 'symbolic patterns', 'finite-state recognition'],
+      concepts: ['concatenation', 'alternation', 'Kleene closure', 'finite-state recognizers'],
+      subjectArea: 'Formal language methods',
+    },
+    {
+      name: 'State Transition Notes',
+      originalName: 'state_transition_notes.pdf',
+      category: 'Academic',
+      type: 'Course Notes',
+      status: 'Ready',
+      text: 'An input symbol moves a system between named states. Acceptance depends on reaching designated final states. Transition tables describe which input sequences are accepted.',
+      summary: 'State transitions and acceptance conditions for sequences.',
+      topics: ['state transitions', 'sequence acceptance'],
+      concepts: ['transition tables', 'acceptance states', 'input sequences'],
+      subjectArea: 'Finite-state systems',
+    },
+    {
       name: 'Hidden Private Note',
       originalName: 'hidden_note.pdf',
       category: 'Other',
@@ -150,7 +174,11 @@ async function seedLibrary(userId) {
     });
     const chunks = ChunkingService.createChunks(doc);
     for (const ch of chunks) {
-      ch.embedding = await embedder.embedQuery(ch.textOriginal);
+      ch.subjectArea = doc.subjectArea || '';
+      ch.topics = doc.topics || [];
+      ch.embedding = await embedder.embedDocument(ChunkingService.buildEmbeddingText(ch, doc));
+      ch.embeddingModel = embedder.getModelInfo().model;
+      ch.embeddingDim = embedder.getModelInfo().dimension;
       allChunks.push(ch);
     }
     await FactsService.syncDocumentFacts(doc, chunks, 'ocr');
@@ -204,6 +232,8 @@ async function runEvaluation() {
   let recallAt5Count = 0;
   let mrrSum = 0;
   let retrievalTotal = 0;
+  let conceptTotal = 0;
+  let conceptHitCount = 0;
 
   let answerAccCount = 0;
   let answerableTotal = 0;
@@ -215,6 +245,11 @@ async function runEvaluation() {
 
   let abstainCorrectCount = 0;
   let abstainTotal = 0;
+  let exactAnswerTotal = 0;
+  let exactAnswerCount = 0;
+  let sourceLinkTotal = 0;
+  let sourceLinkCount = 0;
+  const conceptualCaseResults = [];
 
   const latencies = [];
   const convMap = new Map();
@@ -234,6 +269,14 @@ async function runEvaluation() {
     const actualIntent = (res.debug && res.debug.intent) || res.type;
     const intentOk = intentMatches(row.expected_intent, actualIntent, res.type);
     if (intentOk) intentMatchCount++;
+    for (const source of res.sources || []) {
+      sourceLinkTotal++;
+      if (source.docId && source.name && source.page > 0 && source.quote && source.openUrl === `/api/documents/${source.docId}/file`) sourceLinkCount++;
+    }
+    if (row.expected_answer_contains) {
+      exactAnswerTotal++;
+      if (String(res.message || '').toLocaleLowerCase().includes(String(row.expected_answer_contains).toLocaleLowerCase())) exactAnswerCount++;
+    }
 
     const isAbstainCase = row.expected_type === 'out_of_scope' || row.expected_type === 'not_found';
     if (isAbstainCase) {
@@ -243,6 +286,7 @@ async function runEvaluation() {
       } else if (verbose) {
         console.log(`  [ABSTAIN MISS #${row.id}] "${row.question}" -> got type=${res.type}`);
       }
+      if (row.category === 'negative_concept') conceptualCaseResults.push({ id: row.id, question: row.question, passed: res.type === 'not_found', returned: (res.sources || []).map((source) => source.name) });
       continue;
     }
 
@@ -263,12 +307,21 @@ async function runEvaluation() {
       }
       if (rank > 0 && rank <= 5) recallAt5Count++;
       if (rank > 0) mrrSum += 1 / rank;
+      if (['conceptual', 'conceptual_no_exact_keyword', 'conceptual_alternate_terminology', 'roman_urdu', 'urdu_script'].includes(row.category)) {
+        conceptTotal++;
+        if (rank > 0) conceptHitCount++;
+        conceptualCaseResults.push({ id: row.id, question: row.question, passed: rank > 0, returned: uniqueNames });
+      }
       if (rank < 0 && verbose) {
         console.log(`  [RECALL MISS #${row.id}] "${row.question}" -> got [${uniqueNames.join(', ')}]`);
       }
 
       citationTotal++;
-      if (rank > 0) citationValidCount++;
+      const groundedSource = (res.sources || []).find((source) =>
+        row.expected_docs.some((expected) => String(source.name || '').toLowerCase().includes(expected.toLowerCase())) &&
+        source.docId && source.page > 0 && source.quote && source.openUrl === `/api/documents/${source.docId}/file`
+      );
+      if (rank > 0 && groundedSource) citationValidCount++;
     }
 
     answerableTotal++;
@@ -293,6 +346,9 @@ async function runEvaluation() {
   const mrr = retrievalTotal > 0 ? mrrSum / retrievalTotal : 1.0;
   const answerAcc = answerableTotal > 0 ? (answerAccCount / answerableTotal) * 100 : 100;
   const citationPrec = citationTotal > 0 ? (citationValidCount / citationTotal) * 100 : 100;
+  const conceptRecall = conceptTotal > 0 ? (conceptHitCount / conceptTotal) * 100 : 100;
+  const exactAnswerAcc = exactAnswerTotal > 0 ? (exactAnswerCount / exactAnswerTotal) * 100 : null;
+  const sourceLinkRate = sourceLinkTotal > 0 ? (sourceLinkCount / sourceLinkTotal) * 100 : 100;
   const unsupportedRate = (unsupportedClaimCount / dataset.length) * 100;
   const abstainRate = abstainTotal > 0 ? (abstainCorrectCount / abstainTotal) * 100 : 100;
 
@@ -302,12 +358,17 @@ async function runEvaluation() {
   console.log(` Total Queries Evaluated   : ${dataset.length}`);
   console.log(` Intent Accuracy           : ${intentAcc.toFixed(1)}% (Target >= 90%)`);
   console.log(` Retrieval Recall@5        : ${recall5.toFixed(1)}% (Target >= 90%)`);
+  console.log(` Concept Retrieval Recall  : ${conceptRecall.toFixed(1)}% (${conceptHitCount}/${conceptTotal})`);
   console.log(` Mean Reciprocal Rank (MRR): ${mrr.toFixed(3)}`);
   console.log(` Answer Accuracy           : ${answerAcc.toFixed(1)}%`);
   console.log(` Citation Precision        : ${citationPrec.toFixed(1)}%`);
+  console.log(` Exact Answer Accuracy     : ${exactAnswerAcc === null ? 'N/A (no expected-answer strings)' : `${exactAnswerAcc.toFixed(1)}% (${exactAnswerCount}/${exactAnswerTotal})`}`);
+  console.log(` Complete Source Links     : ${sourceLinkRate.toFixed(1)}% (${sourceLinkCount}/${sourceLinkTotal})`);
   console.log(` Unsupported Claim Rate    : ${unsupportedRate.toFixed(1)}% (Target == 0.0%)`);
   console.log(` Correct Abstention Rate   : ${abstainRate.toFixed(1)}% (Target >= 95%)`);
   console.log(` Latency (P50 / P95)       : ${p50} ms / ${p95} ms`);
+  console.log(`\n Conceptual acceptance cases:`);
+  for (const row of conceptualCaseResults) console.log(`  ${row.passed ? 'PASS' : 'FAIL'} #${row.id}: ${row.question} -> ${row.returned.join(', ') || 'no result'}`);
   console.log(`======================================================\n`);
 
   // Cleanup

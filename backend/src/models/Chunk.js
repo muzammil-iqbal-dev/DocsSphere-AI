@@ -80,6 +80,14 @@ const chunkSchema = new mongoose.Schema(
       type: [String],
       default: [],
     },
+    topics: { type: [String], default: [] },
+    subjectArea: { type: String, default: '' },
+    chunkKind: {
+      type: String,
+      enum: ['content', 'enrichment'],
+      default: 'content',
+      index: true,
+    },
     embeddingModel: {
       type: String,
       required: true,

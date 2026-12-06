@@ -3,11 +3,8 @@ const Document = require('../models/Document');
 const Chunk = require('../models/Chunk');
 const HybridSearchService = require('../services/hybridSearchService');
 const RagService = require('../services/ragService');
-const ChunkingService = require('../services/chunkingService');
-const FactsService = require('../services/factsService');
-const { getEmbeddingProvider } = require('../providers/embeddingProvider');
-const { getVectorStoreProvider } = require('../providers/vectorStoreProvider');
 const { extractStrictDocTypes, docMatchesStrictTypes } = require('../services/assistant/docTypeMatcher');
+const { indexDocument } = require('../services/semanticIndexService');
 
 // @desc    UC12: Search documents in everyday language (Hybrid Dense + BM25 + Expiry/Type awareness)
 // @route   POST /api/search
@@ -184,26 +181,9 @@ exports.reindexDocument = async (req, res) => {
       });
     }
 
-    const embeddingProvider = getEmbeddingProvider();
-    const vectorStoreProvider = getVectorStoreProvider();
-
-    // 1. Purge old chunks
-    await vectorStoreProvider.deleteDocumentChunks(doc._id, req.user.id);
-
-    // 2. Create chunks
-    const chunks = ChunkingService.createChunks(doc);
-    for (const ch of chunks) {
-      ch.embedding = await embeddingProvider.embedQuery(ChunkingService.buildEmbeddingText(ch));
-    }
-
-    // 3. Upsert into Chunk collection
-    await vectorStoreProvider.upsertChunks(chunks);
-
-    // 4. Sync structured facts
-    await FactsService.syncDocumentFacts(doc, chunks, 'ocr');
-
-    doc.status = 'Ready';
+    doc.status = 'Processing';
     await doc.save();
+    const { chunks } = await indexDocument(doc);
 
     return res.status(200).json({
       success: true,
@@ -212,6 +192,7 @@ exports.reindexDocument = async (req, res) => {
       document: doc,
     });
   } catch (error) {
+    if (req.params.id) await Document.updateOne({ _id: req.params.id, userId: req.user.id }, { $set: { status: 'Pending Index' } }).catch(() => {});
     return res.status(500).json({
       success: false,
       message: error.message || 'Server error re-indexing document.',

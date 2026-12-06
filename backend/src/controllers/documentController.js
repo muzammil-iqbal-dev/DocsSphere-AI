@@ -8,12 +8,11 @@ const AuxiliaryTask = require('../models/AuxiliaryTask');
 const OcrService = require('../services/ocrService');
 const ClassifierService = require('../services/classifierService');
 const SearchService = require('../services/searchService');
-const ChunkingService = require('../services/chunkingService');
 const FactsService = require('../services/factsService');
-const { getEmbeddingProvider } = require('../providers/embeddingProvider');
 const { getVectorStoreProvider, invalidateUserCache } = require('../providers/vectorStoreProvider');
 const PreviewService = require('../services/previewService');
 const { reportTechnicalIssue } = require('../services/technicalIssueService');
+const { indexDocument } = require('../services/semanticIndexService');
 
 const MAX_EDITED_TEXT_LENGTH = 200000;
 const previewJobs = new Set();
@@ -45,13 +44,12 @@ function startPreviewGeneration(doc) {
 }
 
 async function reindexEditedDocument(doc, userId) {
-  const provider = getVectorStoreProvider();
-  await provider.deleteDocumentChunks(doc._id, userId);
-  const chunks = ChunkingService.createChunks(doc, doc.pages.map((p) => ({ pageNo: p.index, text: p.text })));
-  const embeddings = getEmbeddingProvider();
-  for (const chunk of chunks) chunk.embedding = await embeddings.embedQuery(ChunkingService.buildEmbeddingText(chunk));
-  await provider.upsertChunks(chunks);
-  await FactsService.syncDocumentFacts(doc, chunks, 'user_edit');
+  try {
+    await indexDocument(doc);
+  } catch (error) {
+    await Document.updateOne({ _id: doc._id, userId }, { $set: { status: 'Pending Index' } });
+    throw error;
+  }
   invalidateUserCache(userId);
 }
 
@@ -150,47 +148,16 @@ exports.uploadDocument = async (req, res) => {
     const legacyChunks = SearchService.prepareDocumentChunks(doc.text);
     doc.chunks = legacyChunks.chunks;
     doc.searchIndex = legacyChunks.searchIndex;
-    doc.status = 'Ready';
+    doc.status = 'Processing';
     await doc.save();
 
     if (process.env.NODE_ENV === 'test') {
-      // In tests, execute synchronously so test assertions succeed deterministically
-      const embeddingProvider = getEmbeddingProvider();
-      const vectorStoreProvider = getVectorStoreProvider();
-      const createdChunks = ChunkingService.createChunks(doc, doc.pages.map((page) => ({ pageNo: page.index, text: page.text })));
-      for (const ch of createdChunks) {
-        ch.embedding = await embeddingProvider.embedQuery(ChunkingService.buildEmbeddingText(ch));
-      }
-      await vectorStoreProvider.upsertChunks(createdChunks);
-      await FactsService.syncDocumentFacts(doc, createdChunks, 'ocr');
-      await AuxiliaryTask.insertMany([
-        { userId: doc.userId, docId: doc._id, taskType: 'duplicate_check_uc21', status: 'Pending' },
-        { userId: doc.userId, docId: doc._id, taskType: 'contradiction_check_uc22', status: 'Pending' },
-        { userId: doc.userId, docId: doc._id, taskType: 'life_canvas_links', status: 'Pending' },
-      ]);
+      await indexDocument(doc);
     } else {
       // In live production, execute background embedding via setImmediate so Flutter never times out
       setImmediate(async () => {
         try {
-          const embeddingProvider = getEmbeddingProvider();
-          const vectorStoreProvider = getVectorStoreProvider();
-
-          const createdChunks = ChunkingService.createChunks(doc, doc.pages.map((page) => ({ pageNo: page.index, text: page.text })));
-
-          // Embed in batches of 5 to avoid Gemini rate-limit bursts
-          const BATCH = 5;
-          for (let i = 0; i < createdChunks.length; i += BATCH) {
-            const batch = createdChunks.slice(i, i + BATCH);
-            await Promise.all(
-              batch.map(async (ch) => {
-                ch.embedding = await embeddingProvider.embedQuery(ChunkingService.buildEmbeddingText(ch));
-              })
-            );
-          }
-
-          await vectorStoreProvider.upsertChunks(createdChunks);
-          await FactsService.syncDocumentFacts(doc, createdChunks, 'ocr');
-
+          await indexDocument(doc);
           await AuxiliaryTask.insertMany([
             { userId: doc.userId, docId: doc._id, taskType: 'duplicate_check_uc21', status: 'Pending' },
             { userId: doc.userId, docId: doc._id, taskType: 'contradiction_check_uc22', status: 'Pending' },
@@ -198,6 +165,7 @@ exports.uploadDocument = async (req, res) => {
           ]);
         } catch (bgErr) {
           console.error(`[UC08] Background indexing failed for doc ${doc._id}:`, bgErr.message);
+          await Document.updateOne({ _id: doc._id }, { $set: { status: 'Pending Index' } });
           await reportTechnicalIssue('Search indexing', 'Document indexing failed', 'A document could not be added to semantic search.');
         }
       });
@@ -315,8 +283,22 @@ exports.reprocessDocument = async (req, res) => {
   try {
     const doc = await Document.findOne({ _id: req.params.id, userId: req.user.id, hidden: false, deleted: false });
     if (!doc) return res.status(404).json({ success: false, message: 'Document not found.' });
-    const result = await OcrService.extractText(doc.filePath, doc.mimeType);
-    if (result.status === 'Failed') throw new Error(result.error || 'Text extraction failed.');
+    doc.status = 'Processing';
+    await doc.save();
+    let result;
+    try { result = await OcrService.extractText(doc.filePath, doc.mimeType); }
+    catch (ocrError) {
+      doc.status = 'Failed';
+      doc.ocrConfidence = 0;
+      await doc.save();
+      return res.status(422).json({ success: false, message: ocrError.message || 'File could not be opened.', document: doc });
+    }
+    if (result.status === 'Failed') {
+      doc.status = 'Failed';
+      doc.ocrConfidence = 0;
+      await doc.save();
+      return res.status(422).json({ success: false, message: result.error || 'Text extraction failed.', document: doc });
+    }
     doc.text = result.text; doc.pages = pageRecords(result, result.text, result.pages); doc.pageCount = doc.pages.length;
     const analysis = ClassifierService.analyze(doc.text, doc.originalName);
     doc.category = analysis.category; doc.type = analysis.type; doc.author = analysis.author; doc.summary = analysis.summary;
@@ -326,7 +308,10 @@ exports.reprocessDocument = async (req, res) => {
     await doc.save(); PreviewService.deletePreviewAssets(doc._id); startPreviewGeneration(doc);
     await reindexEditedDocument(doc, req.user.id);
     return res.json({ success: true, document: doc });
-  } catch (err) { return res.status(500).json({ success: false, message: err.message }); }
+  } catch (err) {
+    if (req.params.id) await Document.updateOne({ _id: req.params.id, userId: req.user.id }, { $set: { status: 'Pending Index' } }).catch(() => {});
+    return res.status(500).json({ success: false, message: err.message });
+  }
 };
 
 exports.replaceFile = async (req, res) => {
@@ -394,50 +379,16 @@ exports.correctText = async (req, res) => {
 
     // UC08: Update chunks & search index with verified text — run in background
     doc.docVersion = (doc.docVersion || 1) + 1;
-
-    const legacyChunks = SearchService.prepareDocumentChunks(doc.text);
-    doc.chunks = legacyChunks.chunks;
-    doc.searchIndex = legacyChunks.searchIndex;
-    doc.status = 'Ready';
+    doc.status = 'Processing';
 
     await doc.save();
 
     if (process.env.NODE_ENV === 'test') {
-      const embeddingProvider = getEmbeddingProvider();
-      const vectorStoreProvider = getVectorStoreProvider();
-
-      await vectorStoreProvider.deleteDocumentChunks(doc._id, req.user.id);
-
-      const createdChunks = ChunkingService.createChunks(doc);
-      for (const ch of createdChunks) {
-        ch.embedding = await embeddingProvider.embedQuery(ChunkingService.buildEmbeddingText(ch));
-      }
-
-      await vectorStoreProvider.upsertChunks(createdChunks);
-      await FactsService.syncDocumentFacts(doc, createdChunks, 'ocr');
+      await reindexEditedDocument(doc, req.user.id);
     } else {
-      // Background re-embedding (UC08)
       setImmediate(async () => {
-        try {
-          const embeddingProvider = getEmbeddingProvider();
-          const vectorStoreProvider = getVectorStoreProvider();
-
-          await vectorStoreProvider.deleteDocumentChunks(doc._id, req.user.id);
-
-          const createdChunks = ChunkingService.createChunks(doc);
-          const BATCH = 5;
-          for (let i = 0; i < createdChunks.length; i += BATCH) {
-            const batch = createdChunks.slice(i, i + BATCH);
-            await Promise.all(batch.map(async (ch) => {
-              ch.embedding = await embeddingProvider.embedQuery(ChunkingService.buildEmbeddingText(ch));
-            }));
-          }
-
-          await vectorStoreProvider.upsertChunks(createdChunks);
-          await FactsService.syncDocumentFacts(doc, createdChunks, 'ocr');
-        } catch (bgErr) {
-          console.error(`[UC08] Re-index failed for doc ${doc._id}:`, bgErr.message);
-        }
+        try { await reindexEditedDocument(doc, req.user.id); }
+        catch (bgErr) { console.error(`[UC08] Re-index failed for doc ${doc._id}:`, bgErr.message); }
       });
     }
 

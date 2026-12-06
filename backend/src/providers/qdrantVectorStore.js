@@ -37,21 +37,34 @@ class QdrantVectorStoreProvider extends VectorStoreProvider {
     if (this._ready) return this._ready;
     this._ready = (async () => {
       const { collections } = await this.client.getCollections();
-      if (!collections.some((c) => c.name === this.collection)) {
+      const exists = collections.some((c) => c.name === this.collection);
+      if (!exists) {
         await this.client.createCollection(this.collection, {
           vectors: { size: ragConfig.embedding.dimension, distance: 'Cosine' },
         });
-        for (const f of ['userId', 'docId', 'category']) {
-          await this.client.createPayloadIndex(this.collection, {
-            field_name: f,
-            field_schema: 'keyword',
-          });
+      } else {
+        const current = await this.client.getCollection(this.collection);
+        const configured = current?.config?.params?.vectors;
+        const sizes = configured && typeof configured === 'object' && 'size' in configured
+          ? [configured.size]
+          : Object.values(configured || {}).map((vector) => vector?.size).filter(Number.isFinite);
+        if (sizes.length && sizes.some((size) => size !== ragConfig.embedding.dimension)) {
+          throw new Error(`Qdrant collection ${this.collection} uses vector dimension ${sizes.join(',')}; configured embeddings require ${ragConfig.embedding.dimension}. Reindex into a compatible collection.`);
         }
-        for (const f of ['hidden', 'deleted']) {
-          await this.client.createPayloadIndex(this.collection, {
-            field_name: f,
-            field_schema: 'bool',
-          });
+      }
+      // Ensure indexes on both new and pre-existing collections.
+      const indexes = [
+        ...['userId', 'docId', 'category', 'embeddingModel', 'chunkKind', 'language', 'subjectArea'].map((field_name) => ({ field_name, field_schema: 'keyword' })),
+        ...['hidden', 'deleted'].map((field_name) => ({ field_name, field_schema: 'bool' })),
+        { field_name: 'docVersion', field_schema: 'integer' },
+        { field_name: 'embeddingDim', field_schema: 'integer' },
+      ];
+      for (const index of indexes) {
+        try {
+          await this.client.createPayloadIndex(this.collection, index);
+        } catch (error) {
+          const message = error.message || '';
+          if (!/already exists|field already indexed/i.test(message) && error.status !== 409 && error.statusCode !== 409) throw error;
         }
       }
     })().catch((e) => {
@@ -63,32 +76,39 @@ class QdrantVectorStoreProvider extends VectorStoreProvider {
 
   _buildPoints(chunks) {
     const expectedDim = ragConfig.embedding.dimension;
-    return chunks
-      .filter(
-        (c) =>
-          Array.isArray(c.embedding) &&
-          c.embedding.length === expectedDim &&
-          c.embedding.every(Number.isFinite)
-      )
-      .map((c) => ({
-        id: pointId(c.docId, c.docVersion || 1, c.chunkIndex),
-        vector: c.embedding,
-        payload: {
-          mongoId: c._id ? String(c._id) : undefined,
-          userId: String(c.userId),
-          docId: String(c.docId),
-          docVersion: c.docVersion || 1,
-          chunkIndex: c.chunkIndex,
-          pageNo: c.pageNo || 1,
-          hidden: !!c.hidden,
-          deleted: !!c.deleted,
-          docName: c.docName,
-          category: c.category,
-          docType: c.docType,
-          textOriginal: c.textOriginal,
-          ocrConfidence: c.ocrConfidence,
-        },
-      }));
+    const invalid = (chunks || []).filter((c) =>
+      !Array.isArray(c.embedding) || c.embedding.length !== expectedDim || !c.embedding.every(Number.isFinite)
+    );
+    for (const c of invalid) {
+      console.error(`[Qdrant] Invalid embedding docId=${c.docId} chunkIndex=${c.chunkIndex} expected=${expectedDim} actual=${Array.isArray(c.embedding) ? c.embedding.length : 'missing'}`);
+    }
+    if (invalid.length > 0) {
+      throw new Error(`Refusing Qdrant upsert: ${invalid.length} chunk(s) have invalid embeddings`);
+    }
+    return chunks.map((c) => ({
+      id: pointId(c.docId, c.docVersion || 1, c.chunkIndex),
+      vector: c.embedding,
+      payload: {
+        mongoId: c._id ? String(c._id) : undefined,
+        userId: String(c.userId),
+        docId: String(c.docId),
+        docVersion: c.docVersion || 1,
+        chunkIndex: c.chunkIndex,
+        pageNo: c.pageNo || 1,
+        hidden: !!c.hidden,
+        deleted: !!c.deleted,
+        docName: c.docName,
+        category: c.category,
+        docType: c.docType,
+        textOriginal: c.textOriginal,
+        ocrConfidence: c.ocrConfidence,
+        embeddingModel: c.embeddingModel || ragConfig.embedding.model,
+        embeddingDim: c.embeddingDim || ragConfig.embedding.dimension,
+        language: c.language || 'en',
+        subjectArea: c.subjectArea || '',
+        chunkKind: c.chunkKind || 'content',
+      },
+    }));
   }
 
   /**
@@ -128,6 +148,8 @@ class QdrantVectorStoreProvider extends VectorStoreProvider {
     if (filter.docVersion !== undefined) {
       must.push({ key: 'docVersion', match: { value: filter.docVersion } });
     }
+    if (filter.embeddingModel) must.push({ key: 'embeddingModel', match: { value: filter.embeddingModel } });
+    if (filter.embeddingDim) must.push({ key: 'embeddingDim', match: { value: filter.embeddingDim } });
 
     // @qdrant/js-client-rest v1.20+ uses .query() which returns { points: ScoredPoint[] }
     const res = await this.client.query(this.collection, {

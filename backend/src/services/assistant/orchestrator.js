@@ -27,6 +27,7 @@ function buildStableResponse({
   confidence = 0,
   verified = true,
   debug = null,
+  retrievalError = false,
 }) {
   const payload = {
     success: true,
@@ -43,6 +44,7 @@ function buildStableResponse({
     followUps,
     confidence,
     verified,
+    ...(retrievalError ? { retrievalError: true } : {}),
   };
 
   if (process.env.ASSISTANT_DEBUG === '1' && debug) {
@@ -94,7 +96,7 @@ async function runAssistant({ text, userId, conversationId: inputConvId }) {
   }
 
   // ── Stage 1: Understand ─────────────────────────────────────────────────────
-  const understanding = await understand(guard.text, history);
+  const understanding = await understand(guard.text, history, userId);
   const lang = understanding.language || guard.language;
   let result;
 
@@ -251,6 +253,7 @@ async function runAssistant({ text, userId, conversationId: inputConvId }) {
         variants: understanding.search_variants || [],
         latencyMs,
       },
+      retrievalError: result.retrievalError === true,
     }),
   };
 }

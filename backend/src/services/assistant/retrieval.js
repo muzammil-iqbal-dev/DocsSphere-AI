@@ -1,6 +1,7 @@
 // Stage 3: Multi-Variant Parallel Hybrid Retrieval + Entity Boost + Doc Collapse + Rerank
 const ragConfig = require('../../config/ragConfig');
 const Document = require('../../models/Document');
+const Chunk = require('../../models/Chunk');
 const HybridSearchService = require('../hybridSearchService');
 const { rerank } = require('./rerank');
 
@@ -18,38 +19,28 @@ async function retrieveCandidates(understanding, rawText, userId, options = {}) 
   if (relaxed) {
     // Relaxed fallback variants: core doc_types / nouns only
     const docTypeTerms = Array.isArray(entities.doc_types) ? entities.doc_types : [];
-    const tokens = resolvedQuery
-      .toLowerCase()
-      .replace(/[^a-z0-9\u0600-\u06ff\s]/g, ' ')
-      .split(/\s+/)
-      .filter((w) => w.length >= 3);
-    rawVariants = [...docTypeTerms, tokens.slice(0, 4).join(' '), rawText];
+    const tokens = resolvedQuery.toLocaleLowerCase().match(/[\p{L}\p{N}]{3,}/gu) || [];
+    const core = tokens.slice(0, 4).join(' ');
+    rawVariants = [docTypeTerms.join(' '), core, (understanding.topic_expansion || []).slice(0, 8).join(' '), rawText || resolvedQuery];
   } else {
-    rawVariants = [
-      resolvedQuery,
-      ...(Array.isArray(understanding.search_variants) ? understanding.search_variants : []),
-      rawText,
-    ];
+    rawVariants = Array.isArray(understanding.search_variants) ? understanding.search_variants.slice(0, 4) : [];
+    if (!rawVariants.length) rawVariants = [resolvedQuery, rawText];
   }
 
-  const variants = Array.from(
-    new Set(rawVariants.map((v) => String(v || '').trim()).filter(Boolean))
-  ).slice(0, 4);
+  const variants = rawVariants.map((v) => String(v || '').trim()).filter(Boolean).slice(0, 4);
+  while (variants.length < 4) variants.push(variants[variants.length - 1] || resolvedQuery || String(rawText || '').trim());
 
   if (variants.length === 0) {
     return { docs: [], chunks: [], maxDenseScore: 0, confidence: 0, passedGate: false, variants: [] };
   }
 
   // Parallel hybrid retrieval across variants
-  const variantResponses = await Promise.all(
-    variants.map((v) =>
-      HybridSearchService.search(v, userId, { limit: limitPerVariant }).catch(() => ({
-        results: [],
-        maxDenseScore: 0,
-        confidencePassed: false,
-      }))
-    )
-  );
+  const settled = await Promise.allSettled(variants.map((v) => HybridSearchService.search(v, userId, { limit: limitPerVariant })));
+  const retrievalErrors = settled.filter((r) => r.status === 'rejected').map((r) => r.reason?.message || 'Retrieval failed');
+  const variantResponses = settled.filter((r) => r.status === 'fulfilled').map((r) => r.value);
+  if (!variantResponses.length && retrievalErrors.length) {
+    return { docs: [], chunks: [], maxDenseScore: 0, confidence: 0, passedGate: false, variants, retrievalError: true, retrievalErrors };
+  }
 
   let maxDenseScore = 0;
   const rankedLists = [];
@@ -106,19 +97,49 @@ async function retrieveCandidates(understanding, rawText, userId, options = {}) 
         category: ch.category || 'Other',
         docType: ch.docType || 'Document',
         bestChunk: ch,
+        bestEvidenceChunk: (ch.chunkKind || 'content') === 'content' ? ch : null,
         chunks: [ch],
         maxDenseScore: ch.denseScore || 0,
         boostedScore,
       });
     } else {
       const grp = docGroups.get(docId);
-      if (grp.chunks.length < 2) grp.chunks.push(ch);
+      if (ch.chunkKind === 'content' && !grp.chunks.some((existing) => existing.chunkKind === 'content')) grp.chunks.unshift(ch);
+      else if (grp.chunks.length < 2) grp.chunks.push(ch);
+      if (ch.chunkKind === 'content' && (!grp.bestEvidenceChunk || (ch.denseScore || 0) > (grp.bestEvidenceChunk.denseScore || 0))) grp.bestEvidenceChunk = ch;
       if ((ch.denseScore || 0) > grp.maxDenseScore) grp.maxDenseScore = ch.denseScore || 0;
       if (boostedScore > grp.boostedScore) grp.boostedScore = boostedScore;
     }
   }
 
   let docList = Array.from(docGroups.values());
+  const missingEvidenceIds = docList.filter((doc) => !doc.chunks.some((chunk) => (chunk.chunkKind || 'content') === 'content')).map((doc) => doc.docId);
+  if (missingEvidenceIds.length) {
+    const contentChunks = await Chunk.find({ userId, docId: { $in: missingEvidenceIds }, hidden: false, deleted: false, chunkKind: 'content' })
+      .select('docId docName docType category pageNo charStart charEnd textOriginal textNormalized summary topics concepts subjectArea language chunkKind')
+      .sort({ docId: 1, chunkIndex: 1 })
+      .lean();
+    for (const chunk of contentChunks) {
+      const group = docGroups.get(String(chunk.docId));
+      if (group && !group.chunks.some((item) => (item.chunkKind || 'content') === 'content')) {
+        group.chunks.push(chunk);
+        group.bestEvidenceChunk = chunk;
+      }
+    }
+  }
+  const activeDocs = await Document.find({ _id: { $in: docList.map((doc) => doc.docId) }, userId, hidden: false, deleted: false })
+    .select('_id name type category summary topics concepts subjectArea')
+    .lean();
+  const activeById = new Map(activeDocs.map((doc) => [String(doc._id), doc]));
+  docList = docList.filter((group) => {
+    const doc = activeById.get(group.docId);
+    if (!doc) return false;
+    group.docMetadata = doc;
+    group.docName = doc.name || group.docName;
+    group.docType = doc.type || group.docType;
+    group.category = doc.category || group.category;
+    return true;
+  });
 
   // Hard filter only when explicit dates were requested
   if (entities.date_from || entities.date_to) {
@@ -153,7 +174,7 @@ async function retrieveCandidates(understanding, rawText, userId, options = {}) 
   // LLM rerank over top 12 docs
   const rerankedDocs = skipRerank
     ? top12Docs.map((d) => ({ ...d, rerankScore: 1 }))
-    : await rerank(resolvedQuery, top12Docs);
+    : await rerank(resolvedQuery, top12Docs, understanding.topic_expansion || []);
 
   const gate = relaxed
     ? Math.max(0.25, ragConfig.retrieval.confidenceGateThreshold - 0.1)
@@ -167,12 +188,14 @@ async function retrieveCandidates(understanding, rawText, userId, options = {}) 
     rerankedDocs.length > 0 &&
     docTypes.some((dt) => (rerankedDocs[0].docName || '').toLowerCase().includes(dt));
 
-  const passedGate = rerankedDocs.length > 0 && (maxDenseScore >= gate || hasDocTypeMatch);
+  const passedGate = rerankedDocs.length > 0 && (
+    maxDenseScore >= gate || (hasDocTypeMatch && maxDenseScore >= gate - 0.15)
+  );
 
   const flatChunks = [];
   for (const d of rerankedDocs.slice(0, 5)) {
     for (const ch of d.chunks) {
-      flatChunks.push(ch);
+      if ((ch.chunkKind || 'content') === 'content') flatChunks.push(ch);
     }
   }
 
@@ -183,6 +206,8 @@ async function retrieveCandidates(understanding, rawText, userId, options = {}) 
     confidence,
     passedGate,
     variants,
+    retrievalError: variantResponses.length === 0 && retrievalErrors.length > 0,
+    retrievalErrors,
   };
 }
 

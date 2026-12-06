@@ -93,7 +93,9 @@ describe('Smart Assistant v2 (POST /api/assistant/ask) Suite', () => {
       const doc = await Document.create({ userId, ...fields });
       const chunks = ChunkingService.createChunks(doc);
       for (const ch of chunks) {
-        ch.embedding = await embedder.embedQuery(ch.textOriginal);
+        ch.embedding = await embedder.embedDocument(ChunkingService.buildEmbeddingText(ch));
+        ch.embeddingModel = embedder.getModelInfo().model;
+        ch.embeddingDim = embedder.getModelInfo().dimension;
       }
       await vs.upsertChunks(chunks);
       await FactsService.syncDocumentFacts(doc, chunks, 'ocr');
@@ -466,7 +468,9 @@ describe('Smart Assistant v2 (POST /api/assistant/ask) Suite', () => {
       });
       const chunks = ChunkingService.createChunks(cnicDoc);
       for (const ch of chunks) {
-        ch.embedding = await embedder.embedQuery(ch.textOriginal);
+        ch.embedding = await embedder.embedDocument(ChunkingService.buildEmbeddingText(ch));
+        ch.embeddingModel = embedder.getModelInfo().model;
+        ch.embeddingDim = embedder.getModelInfo().dimension;
       }
       await vs.upsertChunks(chunks);
       await FactsService.syncDocumentFacts(cnicDoc, chunks, 'ocr');
@@ -657,7 +661,11 @@ describe('Smart Assistant v2 (POST /api/assistant/ask) Suite', () => {
       for (const s of specs) {
         const doc = await Document.create({ userId: ownerD._id, ...s });
         const chunks = ChunkingService.createChunks(doc);
-        for (const ch of chunks) ch.embedding = await embedder.embedQuery(ch.textOriginal);
+        for (const ch of chunks) {
+          ch.embedding = await embedder.embedDocument(ChunkingService.buildEmbeddingText(ch));
+          ch.embeddingModel = embedder.getModelInfo().model;
+          ch.embeddingDim = embedder.getModelInfo().dimension;
+        }
         await vs.upsertChunks(chunks);
         await FactsService.syncDocumentFacts(doc, chunks, 'ocr');
       }
