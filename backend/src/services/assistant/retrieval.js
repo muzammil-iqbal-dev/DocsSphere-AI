@@ -5,6 +5,17 @@ const Chunk = require('../../models/Chunk');
 const HybridSearchService = require('../hybridSearchService');
 const { rerank } = require('./rerank');
 
+const TITLE_QUERY_STOP_WORDS = new Set(['find', 'show', 'get', 'my', 'the', 'a', 'an', 'to', 'for', 'in', 'of', 'and', 'please', 'document', 'documents', 'file', 'files']);
+
+function titleMatchCoverage(query, title) {
+  const terms = (String(query || '').normalize('NFKC').toLocaleLowerCase().match(/[\p{L}\p{N}]+/gu) || [])
+    .filter((term) => term.length > 1 && !TITLE_QUERY_STOP_WORDS.has(term));
+  if (terms.length < 2) return 0;
+  const titleTerms = new Set(String(title || '').normalize('NFKC').toLocaleLowerCase().match(/[\p{L}\p{N}]+/gu) || []);
+  const covered = terms.filter((term) => titleTerms.has(term) || [...titleTerms].some((titleTerm) => titleTerm.startsWith(term) || term.startsWith(titleTerm)));
+  return covered.length / terms.length;
+}
+
 async function retrieveCandidates(understanding, rawText, userId, options = {}) {
   const {
     relaxed = false,
@@ -189,7 +200,8 @@ async function retrieveCandidates(understanding, rawText, userId, options = {}) 
     docTypes.some((dt) => (rerankedDocs[0].docName || '').toLowerCase().includes(dt));
 
   const passedGate = rerankedDocs.length > 0 && (
-    maxDenseScore >= gate || (hasDocTypeMatch && maxDenseScore >= gate - 0.15)
+    maxDenseScore >= gate || (hasDocTypeMatch && maxDenseScore >= gate - 0.15) ||
+    (rerankedDocs[0].bestEvidenceChunk && titleMatchCoverage(`${rawText || ''} ${resolvedQuery}`, rerankedDocs[0].docName) >= 0.66)
   );
 
   const flatChunks = [];
@@ -211,4 +223,4 @@ async function retrieveCandidates(understanding, rawText, userId, options = {}) 
   };
 }
 
-module.exports = { retrieveCandidates };
+module.exports = { retrieveCandidates, titleMatchCoverage };
