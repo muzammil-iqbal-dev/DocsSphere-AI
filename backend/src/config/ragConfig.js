@@ -35,12 +35,13 @@ module.exports = {
     topKFinal: 5,
     rrfK: 60,
     // Minimum dense cosine similarity threshold to trigger answer generation (otherwise abstain)
-    confidenceGateThreshold: 0.45,
+    confidenceGateThreshold: Number(process.env.RAG_CONFIDENCE_GATE) || 0.45,
   },
 
   // Chunking parameters
   chunking: {
     chunkSizeChars: 450,
+    chunkSizeCharsLong: 800,
     chunkOverlapChars: 60,
     minChunkChars: 40,
   },

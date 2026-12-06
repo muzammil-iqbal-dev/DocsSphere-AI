@@ -1,8 +1,5 @@
 // Page-Aware & Structure-Aware Document Chunking Service (UC08)
-const natural = require('natural');
 const ragConfig = require('../config/ragConfig');
-
-const tokenizer = new natural.WordTokenizer();
 
 class ChunkingService {
   /**
@@ -88,10 +85,6 @@ class ChunkingService {
           const normalized = this.normalizeText(original);
           const lang = this.detectLanguage(original);
 
-          // Extract token keywords for BM25 hybrid matching
-          const tokens = tokenizer.tokenize(normalized.toLowerCase()) || [];
-          const keywords = Array.from(new Set(tokens.filter((t) => t.length > 2)));
-
           // Context Header (used for semantic injection, never returned as verbatim citation quote)
           const contextHeader = `[Document: "${doc.name}" | Type: ${doc.type || 'Document'} | Category: ${doc.category || 'General'} | Page: ${page.pageNo}]`;
 
@@ -113,7 +106,7 @@ class ChunkingService {
             contextHeader,
             language: lang,
             ocrConfidence: doc.ocrConfidence || 100,
-            keywords: keywords.slice(0, 25),
+            keywords: [],
             embeddingModel: ragConfig.embedding.model,
             embeddingDim: ragConfig.embedding.dimension,
             embedding: [], // Will be populated by embedding provider
@@ -132,8 +125,6 @@ class ChunkingService {
         const original = currentChunkText.trim();
         const normalized = this.normalizeText(original);
         const lang = this.detectLanguage(original);
-        const tokens = tokenizer.tokenize(normalized.toLowerCase()) || [];
-        const keywords = Array.from(new Set(tokens.filter((t) => t.length > 2)));
         const contextHeader = `[Document: "${doc.name}" | Type: ${doc.type || 'Document'} | Category: ${doc.category || 'General'} | Page: ${page.pageNo}]`;
 
         chunks.push({
@@ -154,7 +145,7 @@ class ChunkingService {
           contextHeader,
           language: lang,
           ocrConfidence: doc.ocrConfidence || 100,
-          keywords: keywords.slice(0, 25),
+          keywords: [],
           embeddingModel: ragConfig.embedding.model,
           embeddingDim: ragConfig.embedding.dimension,
           embedding: [],

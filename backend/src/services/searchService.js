@@ -92,7 +92,7 @@ class SearchService {
    */
   static extractKeywords(query) {
     if (!query) return [];
-    const tokens = query.toLowerCase().match(/[a-z0-9]+/g) || [];
+    const tokens = ChunkingService.normalizeText(query).toLowerCase().match(/[\p{L}\p{N}]+/gu) || [];
     return tokens.filter((t) => !STOP_WORDS.has(t) && t.length >= 2);
   }
 
