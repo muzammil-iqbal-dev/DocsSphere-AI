@@ -55,4 +55,21 @@ The final command reprocesses the eligible document set; review the script’s f
 
 ## Git state
 
-Commit history and `git diff --stat main...HEAD` are recorded in the final implementation report after the continuation commits.
+Current branch: `rag-contextual-fixes`; working tree was clean at the final audit.
+
+```text
+c0fba5d Complete contextual RAG enrichment and acceptance coverage
+5296c07 Complete contextual chunking and retrieval flow
+f050d05 req H-I-J: source links, indexing safety and status
+dad4840 req D-I: semantic metadata, Qdrant and retry foundation
+32e3eeb req D-F-G: Unicode search, config, retrieval foundation
+594d56c req B-C-A: provider, RRF, metadata foundation
+e983751 req A: add RRF and BM25 foundation
+831b33a Rewritng code for RAG
+```
+
+`git diff --stat main...HEAD`:
+
+```text
+43 files changed, 1267 insertions(+), 539 deletions(-)
+```
