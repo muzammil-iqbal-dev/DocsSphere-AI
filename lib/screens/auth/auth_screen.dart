@@ -6,9 +6,10 @@ import '../../workspace/workspace_controller.dart';
 
 /// Authentication / landing screen shown before sign-in.
 class AuthScreen extends StatelessWidget {
-  const AuthScreen({super.key, required this.controller});
+  const AuthScreen({super.key, required this.controller, this.adminOnly = false});
 
   final WorkspaceController controller;
+  final bool adminOnly;
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +30,7 @@ class AuthScreen extends StatelessWidget {
               builder: (context, box) {
                 final narrow = box.maxWidth < 720;
                 final intro = _IntroPanel();
-                final form = _AuthForm(controller: controller);
+                final form = _AuthForm(controller: controller, adminOnly: adminOnly);
 
                 return narrow
                     ? Column(
@@ -196,8 +197,9 @@ class _BrandLogo extends StatelessWidget {
 // UC01, UC02: Real Authentication with Express & MongoDB backend
 
 class _AuthForm extends StatefulWidget {
-  const _AuthForm({required this.controller});
+  const _AuthForm({required this.controller, this.adminOnly = false});
   final WorkspaceController controller;
+  final bool adminOnly;
 
   @override
   State<_AuthForm> createState() => _AuthFormState();
@@ -223,6 +225,7 @@ class _AuthFormState extends State<_AuthForm> {
   @override
   void initState() {
     super.initState();
+    registering = widget.adminOnly ? false : registering;
     final notice = widget.controller.consumeAuthNotice();
     if (notice != null) {
       error = notice.$1;
@@ -251,27 +254,52 @@ class _AuthFormState extends State<_AuthForm> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           // Tab switcher: UC01 (Register) / UC02 (Log In)
-          Row(
-            children: [
-              Expanded(
-                child: _tab('Sign In', !registering, () {
-                  setState(() {
-                    registering = false;
-                    _clearState();
-                  });
-                }),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _tab('Create Account', registering, () {
-                  setState(() {
-                    registering = true;
-                    _clearState();
-                  });
-                }),
-              ),
-            ],
-          ),
+          if (!widget.adminOnly)
+            Row(
+              children: [
+                Expanded(
+                  child: _tab('Sign In', !registering, () {
+                    setState(() {
+                      registering = false;
+                      _clearState();
+                    });
+                  }),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _tab('Create Account', registering, () {
+                    setState(() {
+                      registering = true;
+                      _clearState();
+                    });
+                  }),
+                ),
+              ],
+            ),
+          if (widget.adminOnly)
+            Row(
+              children: [
+                Expanded(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    decoration: BoxDecoration(
+                      color: AppColors.primaryPale,
+                      borderRadius: BorderRadius.circular(AppRadius.md),
+                    ),
+                    child: const Center(
+                      child: Text(
+                        'Administrator Login',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 14,
+                          color: AppColors.primary,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           const SizedBox(height: 20),
           Text(
             registering ? 'Create your account' : 'Welcome back',
@@ -433,34 +461,36 @@ class _AuthFormState extends State<_AuthForm> {
                   )
                 : Text(registering ? 'Create Account' : 'Sign In'),
           ),
-          const SizedBox(height: 20),
-          const Divider(),
-          const SizedBox(height: 16),
-          const Text(
-            'QUICK ACCESS DEMO',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-              color: AppColors.mutedLight,
-              letterSpacing: 0.6,
+          if (!widget.adminOnly) ...[
+            const SizedBox(height: 20),
+            const Divider(),
+            const SizedBox(height: 16),
+            const Text(
+              'QUICK ACCESS DEMO',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                color: AppColors.mutedLight,
+                letterSpacing: 0.6,
+              ),
             ),
-          ),
-          const SizedBox(height: 10),
-          SizedBox(
-            width: double.infinity,
-            child: OutlinedButton.icon(
-              onPressed: loading ? null : () => _loginDemo(asAdmin: false),
-              icon: const Icon(Icons.person, size: 16),
-              label: const Text('Open Owner demo'),
+            const SizedBox(height: 10),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: loading ? null : () => _loginDemo(asAdmin: false),
+                icon: const Icon(Icons.person, size: 16),
+                label: const Text('Open Owner demo'),
+              ),
             ),
-          ),
-          const SizedBox(height: 10),
-          const Text(
-            'Administrators sign in above with their provisioned Admin credentials. Public sign-up creates Document Owner workspaces only.',
-            textAlign: TextAlign.center,
-            style: TextStyle(color: AppColors.muted, fontSize: 11, height: 1.4),
-          ),
+            const SizedBox(height: 10),
+            const Text(
+              'Administrators sign in above with their provisioned Admin credentials. Public sign-up creates Document Owner workspaces only.',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: AppColors.muted, fontSize: 11, height: 1.4),
+            ),
+          ],
         ],
       );
 
@@ -493,6 +523,10 @@ class _AuthFormState extends State<_AuthForm> {
 
     // UC01: Register Account Flow
     if (registering) {
+      if (widget.adminOnly) {
+        setState(() => error = 'Account creation is unavailable on the Administrator login route.');
+        return;
+      }
       if (name.text.trim().length < 2) {
         setState(() => error = 'Please enter your full name.');
         return;
@@ -561,6 +595,15 @@ class _AuthFormState extends State<_AuthForm> {
     setState(() => loading = false);
 
     if (result.success && result.session != null) {
+      if (widget.adminOnly && !result.session!.isAdmin) {
+        await AuthService.logout();
+        setState(() {
+          error = 'Access denied. This URL accepts Administrator accounts only.';
+          accountSuspended = false;
+        });
+        return;
+      }
+
       widget.controller.toast('Signed in successfully.');
       widget.controller.applySession(result.session!);
     } else {

@@ -49,7 +49,7 @@ async function reindexEditedDocument(doc, userId) {
   await provider.deleteDocumentChunks(doc._id, userId);
   const chunks = ChunkingService.createChunks(doc, doc.pages.map((p) => ({ pageNo: p.index, text: p.text })));
   const embeddings = getEmbeddingProvider();
-  for (const chunk of chunks) chunk.embedding = await embeddings.embedQuery(chunk.textOriginal);
+  for (const chunk of chunks) chunk.embedding = await embeddings.embedQuery(ChunkingService.buildEmbeddingText(chunk));
   await provider.upsertChunks(chunks);
   await FactsService.syncDocumentFacts(doc, chunks, 'user_edit');
   invalidateUserCache(userId);
@@ -145,7 +145,7 @@ exports.uploadDocument = async (req, res) => {
     doc.name = analysis.suggestedName;
 
     // 5. Respond immediately after OCR+classification — embedding runs in background (UC08)
-    // Per spec: doc status = 'Pending Index' while indexing. Becomes 'Ready' once index committed.
+    // Per spec: doc status = 'Pending' while indexing. Becomes 'Ready' once index committed.
     // This prevents the Flutter client from timing out on large documents (many Gemini API calls).
     const legacyChunks = SearchService.prepareDocumentChunks(doc.text);
     doc.chunks = legacyChunks.chunks;
@@ -159,7 +159,7 @@ exports.uploadDocument = async (req, res) => {
       const vectorStoreProvider = getVectorStoreProvider();
       const createdChunks = ChunkingService.createChunks(doc, doc.pages.map((page) => ({ pageNo: page.index, text: page.text })));
       for (const ch of createdChunks) {
-        ch.embedding = await embeddingProvider.embedQuery(ch.textOriginal);
+        ch.embedding = await embeddingProvider.embedQuery(ChunkingService.buildEmbeddingText(ch));
       }
       await vectorStoreProvider.upsertChunks(createdChunks);
       await FactsService.syncDocumentFacts(doc, createdChunks, 'ocr');
@@ -183,7 +183,7 @@ exports.uploadDocument = async (req, res) => {
             const batch = createdChunks.slice(i, i + BATCH);
             await Promise.all(
               batch.map(async (ch) => {
-                ch.embedding = await embeddingProvider.embedQuery(ch.textOriginal);
+                ch.embedding = await embeddingProvider.embedQuery(ChunkingService.buildEmbeddingText(ch));
               })
             );
           }
@@ -410,7 +410,7 @@ exports.correctText = async (req, res) => {
 
       const createdChunks = ChunkingService.createChunks(doc);
       for (const ch of createdChunks) {
-        ch.embedding = await embeddingProvider.embedQuery(ch.textOriginal);
+        ch.embedding = await embeddingProvider.embedQuery(ChunkingService.buildEmbeddingText(ch));
       }
 
       await vectorStoreProvider.upsertChunks(createdChunks);
@@ -429,7 +429,7 @@ exports.correctText = async (req, res) => {
           for (let i = 0; i < createdChunks.length; i += BATCH) {
             const batch = createdChunks.slice(i, i + BATCH);
             await Promise.all(batch.map(async (ch) => {
-              ch.embedding = await embeddingProvider.embedQuery(ch.textOriginal);
+              ch.embedding = await embeddingProvider.embedQuery(ChunkingService.buildEmbeddingText(ch));
             }));
           }
 

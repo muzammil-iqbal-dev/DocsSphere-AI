@@ -108,12 +108,18 @@ exports.submitOwnerIssue = async (req, res) => {
   }
 
   try {
+    const reporter = await User.findById(req.user.id).select('fullName email').lean();
     const issue = await TechnicalIssue.create({
       service: cleanService || 'Workspace',
       type: cleanType,
       detail: cleanDetail,
       status: 'New',
       note: `Reported by Owner ID: ${req.user.id}`,
+      ...(reporter ? {
+        reporterId: req.user.id,
+        reporterName: reporter.fullName,
+        reporterEmail: reporter.email,
+      } : { reporterId: req.user.id }),
     });
     return res.status(201).json({ success: true, issue });
   } catch (_) {

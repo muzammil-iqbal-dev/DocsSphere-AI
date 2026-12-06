@@ -7,6 +7,7 @@ const Chunk = require('../src/models/Chunk');
 const ragConfig = require('../src/config/ragConfig');
 const { getEmbeddingProvider } = require('../src/providers/embeddingProvider');
 const { QdrantVectorStoreProvider } = require('../src/providers/qdrantVectorStore');
+const ChunkingService = require('../src/services/chunkingService');
 
 const BATCH_SIZE = 200;
 
@@ -47,7 +48,7 @@ async function migrate() {
         const slice = mismatched.slice(i, i + CONCURRENCY);
         await Promise.all(
           slice.map(async (ch) => {
-            ch.embedding = await embeddingProvider.embedQuery(ch.textOriginal);
+            ch.embedding = await embeddingProvider.embedQuery(ChunkingService.buildEmbeddingText(ch));
             ch.embeddingDim = ch.embedding.length;
             mongoOps.push({
               updateOne: {

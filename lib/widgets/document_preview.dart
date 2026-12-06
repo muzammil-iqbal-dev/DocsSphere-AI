@@ -419,38 +419,6 @@ class _DocumentPreviewState extends State<DocumentPreview> {
   @override
   Widget build(BuildContext context) {
     final count = widget.doc.pageCount.clamp(1, 100);
-    final editor =
-        Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Row(children: [
-        Expanded(
-            child: Text('Extracted text · page $page of $count',
-                style: const TextStyle(fontWeight: FontWeight.w700))),
-        Wrap(spacing: 4, children: [
-          TextButton.icon(
-              onPressed: saving ? null : _edit,
-              icon: const Icon(Icons.edit_outlined),
-              label: Text(saving ? 'Saving…' : 'Edit page text')),
-          TextButton.icon(
-              onPressed: saving ? null : _refreshExtractedText,
-              icon: const Icon(Icons.refresh),
-              label: const Text('Refresh extracted text'))
-        ])
-      ]),
-      if (widget.doc.previewStatus == 'failed')
-        const Align(
-            alignment: Alignment.centerLeft,
-            child: Text(
-                'Page image preview is unavailable. The extracted text below is still editable.',
-                style: TextStyle(fontSize: 12, color: Colors.deepOrange)))
-      else if (error != null)
-        Row(children: [Expanded(child: Text(error!, style: const TextStyle(color: Colors.red))), TextButton(onPressed: () { previewPollAttempts = 0; setState(() => error = null); _pollPreviewStatus(); }, child: const Text('Check preview'))]),
-      const SizedBox(height: 8),
-      Expanded(child: _structuredPage()),
-      const SizedBox(height: 8),
-      const Text(
-          'Text edits update search and assistant results. Edit the original file and replace it to change layout.',
-          style: TextStyle(fontSize: 12)),
-    ]);
     final original = Column(children: [
       Expanded(
           child: widget.doc.previewStatus == 'pending'
@@ -531,7 +499,7 @@ class _DocumentPreviewState extends State<DocumentPreview> {
           alignment: WrapAlignment.spaceBetween,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Text('Original page and extracted text',
+            Text('Document preview',
                 style: Theme.of(context).textTheme.titleMedium),
             Wrap(spacing: 6, children: [
               TextButton.icon(
@@ -553,18 +521,8 @@ class _DocumentPreviewState extends State<DocumentPreview> {
       const SizedBox(height: 10),
       SizedBox(
           height: 680,
-          child: LayoutBuilder(
-              builder: (context, constraints) => constraints.maxWidth < 760
-                  ? Column(children: [
-                      Expanded(flex: 3, child: original),
-                      const Divider(),
-                      Expanded(flex: 2, child: editor)
-                    ])
-                  : Row(children: [
-                      Expanded(flex: 3, child: original),
-                      const VerticalDivider(),
-                      Expanded(flex: 2, child: editor)
-                    ]))),
+          width: double.infinity,
+          child: original),
     ]);
   }
 }

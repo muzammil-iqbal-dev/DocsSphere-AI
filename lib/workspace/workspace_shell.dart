@@ -5,6 +5,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 
 import '../models/models.dart';
+import '../screens/account/report_issue_screen.dart';
 import '../screens/admin/accounts_screen.dart';
 import '../screens/admin/admin_overview_screen.dart';
 import '../screens/admin/health_screen.dart';
@@ -41,6 +42,13 @@ class _WorkspaceShellState extends State<WorkspaceShell> {
   late final WorkspaceController _controller;
   bool _checkingSession = true;
 
+  bool get _isAdminRoute {
+    final uri = Uri.base;
+    final path = uri.path.toLowerCase().replaceAll(r'\', '/');
+    final fragment = uri.fragment.toLowerCase();
+    return path == '/admin' || path.startsWith('/admin/') || fragment == '/admin' || fragment.startsWith('/admin/');
+  }
+
   @override
   void initState() {
     super.initState();
@@ -54,7 +62,21 @@ class _WorkspaceShellState extends State<WorkspaceShell> {
       final result = await AuthService.restore();
       if (!mounted) return;
       if (result.success && result.session != null) {
-        _controller.applySession(result.session!);
+        if (_isAdminRoute && !result.session!.isAdmin) {
+          await AuthService.logout();
+          _controller.logout();
+          if (mounted) {
+            setState(() {
+              _controller.pendingAuthMessage = 'This URL is restricted to Administrator accounts.';
+              _controller.pendingAuthSuspended = false;
+            });
+          }
+        } else if (!_isAdminRoute && result.session!.isAdmin) {
+          await AuthService.logout();
+          _controller.logout();
+        } else {
+          _controller.applySession(result.session!);
+        }
       } else if (result.errorMessage != null) {
         _controller.pendingAuthMessage = result.errorMessage;
         _controller.pendingAuthSuspended = result.isSuspended;
@@ -1051,6 +1073,8 @@ class _WorkspaceShellState extends State<WorkspaceShell> {
           onShowNotifications: _showNotifications,
           onResetDemo: _resetDemo,
         );
+      case 'Report Issue':
+        return ReportIssueScreen(controller: _controller);
       default:
         return HomeScreen(
           controller: _controller,
@@ -1100,7 +1124,7 @@ class _WorkspaceShellState extends State<WorkspaceShell> {
             ? const Center(child: CircularProgressIndicator())
             : _controller.signedIn
                 ? _workspaceLayout()
-                : AuthScreen(controller: _controller),
+                : AuthScreen(controller: _controller, adminOnly: _isAdminRoute),
       ),
     );
   }

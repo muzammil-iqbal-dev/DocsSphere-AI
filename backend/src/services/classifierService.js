@@ -15,11 +15,37 @@ class ClassifierService {
     let author = 'Unknown';
     let expiry = null;
 
-    // Presentation file format is stronger evidence than academic vocabulary in slide content.
+    // Context-aware academic detection. Scores multiple study signals instead of
+    // relying on a single keyword such as "database" or "task".
+    const academicSignals = [
+      ['lab', /\b(lab|laboratory|practical)\b/i],
+      ['assignment', /\b(assignment|coursework|homework|project work)\b/i],
+      ['academic', /\b(university|college|institute|student|semester|bscs|bsse|bachelor|course)\b/i],
+      ['subject', /\b(database systems|data structures|computer science|operating systems|algorithms|software engineering)\b/i],
+      ['task', /\b(task\s+[0-9]+|task|question|explain|working|submission)\b/i],
+    ];
+    const academicScore = academicSignals.reduce(
+      (score, [_label, pattern]) => score + (pattern.test(lower) ? 1 : 0),
+      0,
+    );
+
+    // Presentation format remains a stronger format signal than academic vocabulary.
     if (/\.(pptx?|odp)$/i.test(originalName)) {
       category = 'Presentations';
       type = 'Slide Deck';
       author = 'Presenter';
+    } else if (academicScore >= 2) {
+      category = 'Academic';
+      if (/\b(lab|laboratory|practical)\b/i.test(lower)) {
+        type = 'Academic Lab / Assignment';
+      } else if (/\b(assignment|coursework|homework)\b/i.test(lower)) {
+        type = 'Academic Assignment';
+      } else if (/\b(thesis|research|dissertation)\b/i.test(lower)) {
+        type = 'Academic Research';
+      } else {
+        type = 'Academic Document';
+      }
+      author = this._extractAuthority(text, ['university', 'college', 'institute', 'academy', 'department']) || 'Academic Institution';
     } else if (
       lower.includes('transcript') ||
       lower.includes('degree') ||

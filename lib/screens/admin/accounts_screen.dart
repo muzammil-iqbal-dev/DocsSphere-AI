@@ -62,6 +62,27 @@ class _AccountsScreenState extends State<AccountsScreen> {
                 _detailField('Email', a.email),
                 _detailField('Status', a.status),
                 _detailField('Uploaded Docs', '${a.docCount} document(s)'),
+                if (a.documents.isNotEmpty) ...[
+                  const SizedBox(height: 6),
+                  const Text('Documents', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5)),
+                  const SizedBox(height: 6),
+                  SizedBox(
+                    height: 120,
+                    child: ListView(
+                      shrinkWrap: true,
+                      children: a.documents.map((document) {
+                        final name = document['name']?.toString() ?? 'Unnamed document';
+                        final category = document['category']?.toString() ?? 'Other';
+                        return ListTile(
+                          dense: true,
+                          leading: const Icon(Icons.description_outlined, size: 18),
+                          title: Text(name, style: const TextStyle(fontSize: 12.5)),
+                          subtitle: Text(category, style: const TextStyle(fontSize: 11)),
+                        );
+                      }).toList(),
+                    ),
+                  ),
+                ],
                 _detailField(
                   'Created Date',
                   WorkspaceController.formatDate(a.created),

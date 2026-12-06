@@ -8,6 +8,7 @@ class DemoAccount {
     this.last, {
     this.id,
     this.docCount = 0,
+    this.documents = const [],
   });
 
   final String name;
@@ -17,4 +18,5 @@ class DemoAccount {
   final String last;
   final String? id;
   final int docCount;
+  final List<Map<String, dynamic>> documents;
 }

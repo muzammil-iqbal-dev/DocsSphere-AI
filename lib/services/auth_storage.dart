@@ -1,7 +1,7 @@
 // Windows-compatible secure storage abstraction for authentication tokens and sessions
 import 'dart:convert';
-import 'package:shared_preferences/shared_preferences.dart';
 import '../models/user_session.dart';
+import 'auth_storage_persistence.dart';
 
 class AuthStorage {
   static const String _tokenKey = 'docsphere_secure_token';
@@ -60,21 +60,17 @@ class AuthStorage {
 
   /// Persists session and token securely
   static Future<void> saveSession(UserSession session) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_tokenKey, _obfuscate(session.token));
-    await prefs.setString(_userKey, _obfuscate(jsonEncode(session.toJson())));
+    await authSetString(_tokenKey, _obfuscate(session.token));
+    await authSetString(_userKey, _obfuscate(jsonEncode(session.toJson())));
   }
 
   /// Retrieves saved session if present, returning null if missing or locally expired
   static Future<UserSession?> getSavedSession() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final rawToken = _deobfuscate(prefs.getString(_tokenKey));
-      final rawUser = _deobfuscate(prefs.getString(_userKey));
+      final rawToken = _deobfuscate(await authGetString(_tokenKey));
+      final rawUser = _deobfuscate(await authGetString(_userKey));
 
-      if (rawToken == null || rawUser == null) {
-        return null;
-      }
+      if (rawToken == null || rawUser == null) return null;
 
       // If token is expired based on JWT timestamp, automatically discard it
       if (isTokenExpired(rawToken)) {
@@ -99,12 +95,11 @@ class AuthStorage {
   /// Clears stored authentication credentials from the host device
   static Future<void> clear() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.remove(_tokenKey);
-      await prefs.remove(_userKey);
+      await authRemove(_tokenKey);
+      await authRemove(_userKey);
       // Also clean up any legacy plain-text keys if present
-      await prefs.remove('docsphere_auth_token');
-      await prefs.remove('docsphere_auth_user');
+      await authRemove('docsphere_auth_token');
+      await authRemove('docsphere_auth_user');
     } catch (_) {}
   }
 }

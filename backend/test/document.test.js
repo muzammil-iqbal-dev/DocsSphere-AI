@@ -150,6 +150,13 @@ describe('1. Classifier & Metadata Extraction Service (UC06)', () => {
     assert.strictEqual(result.category, 'Licence');
     assert.strictEqual(result.type, 'Driving Licence');
   });
+
+  test('contextually classifies database lab assignments as Academic', () => {
+    const text = 'DATABASE SYSTEMS — LAB 9\nMuzammil Iqbal\nBSCS 7B\nTask 1 — Classify the Failure\nTask 2 — Undo and Redo';
+    const result = ClassifierService.analyze(text, 'mUZAMMIL i.pdf');
+    assert.strictEqual(result.category, 'Academic');
+    assert.strictEqual(result.type, 'Academic Lab / Assignment');
+  });
 });
 
 describe('2. Document Authorization & Privacy Guards', () => {

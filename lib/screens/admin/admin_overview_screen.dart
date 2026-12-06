@@ -91,11 +91,6 @@ class AdminOverviewScreen extends StatelessWidget {
       description:
           'System-level health, account status, and operational metrics. Document privacy enforced.',
       content: [
-        const NoticeBanner(
-          message:
-              'Security boundary: Administrators have access to service health and account status only. Personal document files, OCR text, and private metadata are never exposed.',
-          isSuccess: true,
-        ),
         LayoutBuilder(
           builder: (context, box) {
             final count = box.maxWidth > 950

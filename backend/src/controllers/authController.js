@@ -240,14 +240,25 @@ exports.getMe = async (req, res) => {
 // @access  Private (Admin)
 exports.getUsers = async (req, res) => {
   try {
-    const [users, docCounts] = await Promise.all([
+    const [users, docRows] = await Promise.all([
       User.find({ role: 'Owner' }).select('-password').sort({ createdAt: -1 }),
-      Document.aggregate([
-        { $match: { deleted: false } },
-        { $group: { _id: '$userId', count: { $sum: 1 } } },
-      ]),
+      Document.find({ deleted: false })
+        .select('_id name category status createdAt userId')
+        .sort({ createdAt: -1 })
+        .lean(),
     ]);
-    const countMap = new Map(docCounts.map((c) => [String(c._id), c.count]));
+    const documentsByUser = new Map();
+    for (const document of docRows) {
+      const key = String(document.userId);
+      if (!documentsByUser.has(key)) documentsByUser.set(key, []);
+      documentsByUser.get(key).push({
+        id: document._id,
+        name: document.name,
+        category: document.category,
+        status: document.status,
+        createdAt: document.createdAt,
+      });
+    }
 
     return res.status(200).json({
       success: true,
@@ -258,7 +269,8 @@ exports.getUsers = async (req, res) => {
         email: u.email,
         role: u.role,
         isSuspended: u.isSuspended,
-        documentCount: countMap.get(String(u._id)) || 0,
+        documentCount: (documentsByUser.get(String(u._id)) || []).length,
+        documents: documentsByUser.get(String(u._id)) || [],
         createdAt: u.createdAt,
       })),
     });

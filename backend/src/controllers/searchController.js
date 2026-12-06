@@ -193,7 +193,7 @@ exports.reindexDocument = async (req, res) => {
     // 2. Create chunks
     const chunks = ChunkingService.createChunks(doc);
     for (const ch of chunks) {
-      ch.embedding = await embeddingProvider.embedQuery(ch.textOriginal);
+      ch.embedding = await embeddingProvider.embedQuery(ChunkingService.buildEmbeddingText(ch));
     }
 
     // 3. Upsert into Chunk collection

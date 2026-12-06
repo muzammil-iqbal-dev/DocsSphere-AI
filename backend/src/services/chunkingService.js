@@ -164,6 +164,20 @@ class ChunkingService {
 
     return chunks;
   }
+
+  /**
+   * Builds the text used only for embedding. The original text remains unchanged
+   * for citations and verification. Metadata and page context improve classification.
+   */
+  static buildEmbeddingText(chunk) {
+    const context = [
+      `Document: ${chunk.docName || 'Document'}`,
+      `Category: ${chunk.category || 'Other'}`,
+      `Type: ${chunk.docType || 'Document'}`,
+      `Page: ${chunk.pageNo || 1}`,
+    ].join(' | ');
+    return `${context}\n${chunk.textOriginal || ''}`;
+  }
 }
 
 module.exports = ChunkingService;

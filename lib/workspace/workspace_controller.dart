@@ -320,6 +320,9 @@ class WorkspaceController extends ChangeNotifier {
           'Recent',
           id: u['id']?.toString() ?? u['_id']?.toString(),
           docCount: (u['documentCount'] as num?)?.toInt() ?? 0,
+          documents: (u['documents'] as List<dynamic>? ?? const [])
+              .whereType<Map<String, dynamic>>()
+              .toList(),
         );
       }).toList();
       notifyListeners();
