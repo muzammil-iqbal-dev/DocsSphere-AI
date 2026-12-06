@@ -55,4 +55,4 @@ function invalidate(userId) {
   cache.delete(String(userId));
 }
 
-module.exports = { searchBM25, invalidate };
+module.exports = { searchBM25, invalidate, tokenize };

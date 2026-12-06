@@ -166,7 +166,10 @@ class ChunkingService {
       `Category: ${chunk.category || 'Other'}`,
       `Type: ${chunk.docType || 'Document'}`,
       `Page: ${chunk.pageNo || 1}`,
-    ].join(' | ');
+      chunk.subjectArea ? `Subject: ${chunk.subjectArea}` : '',
+      Array.isArray(chunk.topics) && chunk.topics.length ? `Topics: ${chunk.topics.join(', ')}` : '',
+      Array.isArray(chunk.concepts) && chunk.concepts.length ? `Concepts: ${chunk.concepts.join(', ')}` : '',
+    ].filter(Boolean).join(' | ');
     return `${context}\n${chunk.textOriginal || ''}`;
   }
 }

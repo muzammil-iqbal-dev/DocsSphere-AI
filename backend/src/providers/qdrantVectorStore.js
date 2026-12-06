@@ -63,32 +63,38 @@ class QdrantVectorStoreProvider extends VectorStoreProvider {
 
   _buildPoints(chunks) {
     const expectedDim = ragConfig.embedding.dimension;
-    return chunks
-      .filter(
-        (c) =>
-          Array.isArray(c.embedding) &&
-          c.embedding.length === expectedDim &&
-          c.embedding.every(Number.isFinite)
-      )
-      .map((c) => ({
-        id: pointId(c.docId, c.docVersion || 1, c.chunkIndex),
-        vector: c.embedding,
-        payload: {
-          mongoId: c._id ? String(c._id) : undefined,
-          userId: String(c.userId),
-          docId: String(c.docId),
-          docVersion: c.docVersion || 1,
-          chunkIndex: c.chunkIndex,
-          pageNo: c.pageNo || 1,
-          hidden: !!c.hidden,
-          deleted: !!c.deleted,
-          docName: c.docName,
-          category: c.category,
-          docType: c.docType,
-          textOriginal: c.textOriginal,
-          ocrConfidence: c.ocrConfidence,
-        },
-      }));
+    const invalid = (chunks || []).filter((c) =>
+      !Array.isArray(c.embedding) || c.embedding.length !== expectedDim || !c.embedding.every(Number.isFinite)
+    );
+    for (const c of invalid) {
+      console.error(`[Qdrant] Invalid embedding docId=${c.docId} chunkIndex=${c.chunkIndex} expected=${expectedDim} actual=${Array.isArray(c.embedding) ? c.embedding.length : 'missing'}`);
+    }
+    if (invalid.length > 0) {
+      throw new Error(`Refusing Qdrant upsert: ${invalid.length} chunk(s) have invalid embeddings`);
+    }
+    return chunks.map((c) => ({
+      id: pointId(c.docId, c.docVersion || 1, c.chunkIndex),
+      vector: c.embedding,
+      payload: {
+        mongoId: c._id ? String(c._id) : undefined,
+        userId: String(c.userId),
+        docId: String(c.docId),
+        docVersion: c.docVersion || 1,
+        chunkIndex: c.chunkIndex,
+        pageNo: c.pageNo || 1,
+        hidden: !!c.hidden,
+        deleted: !!c.deleted,
+        docName: c.docName,
+        category: c.category,
+        docType: c.docType,
+        textOriginal: c.textOriginal,
+        ocrConfidence: c.ocrConfidence,
+        embeddingModel: c.embeddingModel || ragConfig.embedding.model,
+        language: c.language || 'en',
+        subjectArea: c.subjectArea || '',
+        chunkKind: c.chunkKind || 'content',
+      },
+    }));
   }
 
   /**

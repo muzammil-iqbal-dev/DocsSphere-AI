@@ -49,7 +49,7 @@ async function reindexEditedDocument(doc, userId) {
   await provider.deleteDocumentChunks(doc._id, userId);
   const chunks = ChunkingService.createChunks(doc, doc.pages.map((p) => ({ pageNo: p.index, text: p.text })));
   const embeddings = getEmbeddingProvider();
-  for (const chunk of chunks) chunk.embedding = await embeddings.embedQuery(ChunkingService.buildEmbeddingText(chunk));
+  for (const chunk of chunks) chunk.embedding = await embeddings.embedDocument(ChunkingService.buildEmbeddingText(chunk));
   await provider.upsertChunks(chunks);
   await FactsService.syncDocumentFacts(doc, chunks, 'user_edit');
   invalidateUserCache(userId);
@@ -159,7 +159,7 @@ exports.uploadDocument = async (req, res) => {
       const vectorStoreProvider = getVectorStoreProvider();
       const createdChunks = ChunkingService.createChunks(doc, doc.pages.map((page) => ({ pageNo: page.index, text: page.text })));
       for (const ch of createdChunks) {
-        ch.embedding = await embeddingProvider.embedQuery(ChunkingService.buildEmbeddingText(ch));
+        ch.embedding = await embeddingProvider.embedDocument(ChunkingService.buildEmbeddingText(ch));
       }
       await vectorStoreProvider.upsertChunks(createdChunks);
       await FactsService.syncDocumentFacts(doc, createdChunks, 'ocr');
@@ -183,7 +183,7 @@ exports.uploadDocument = async (req, res) => {
             const batch = createdChunks.slice(i, i + BATCH);
             await Promise.all(
               batch.map(async (ch) => {
-                ch.embedding = await embeddingProvider.embedQuery(ChunkingService.buildEmbeddingText(ch));
+                ch.embedding = await embeddingProvider.embedDocument(ChunkingService.buildEmbeddingText(ch));
               })
             );
           }
@@ -410,7 +410,7 @@ exports.correctText = async (req, res) => {
 
       const createdChunks = ChunkingService.createChunks(doc);
       for (const ch of createdChunks) {
-        ch.embedding = await embeddingProvider.embedQuery(ChunkingService.buildEmbeddingText(ch));
+        ch.embedding = await embeddingProvider.embedDocument(ChunkingService.buildEmbeddingText(ch));
       }
 
       await vectorStoreProvider.upsertChunks(createdChunks);
@@ -429,7 +429,7 @@ exports.correctText = async (req, res) => {
           for (let i = 0; i < createdChunks.length; i += BATCH) {
             const batch = createdChunks.slice(i, i + BATCH);
             await Promise.all(batch.map(async (ch) => {
-              ch.embedding = await embeddingProvider.embedQuery(ChunkingService.buildEmbeddingText(ch));
+              ch.embedding = await embeddingProvider.embedDocument(ChunkingService.buildEmbeddingText(ch));
             }));
           }
 
