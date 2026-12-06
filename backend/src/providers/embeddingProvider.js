@@ -1,5 +1,5 @@
 // Embedding Provider Interface & Implementations
-const { GoogleGenerativeAI } = require('@google/generative-ai');
+const { GoogleGenerativeAI, TaskType } = require('@google/generative-ai');
 const ragConfig = require('../config/ragConfig');
 
 // LRU-style query embedding cache — avoids repeat Gemini API calls for same question
@@ -40,6 +40,10 @@ class EmbeddingProvider {
     throw new Error('embedQuery must be implemented by subclass');
   }
 
+  async embedDocument(text) {
+    throw new Error('embedDocument must be implemented by subclass');
+  }
+
   /**
    * @param {string[]} texts
    * @returns {Promise<number[][]>} Array of embedding vectors
@@ -58,61 +62,67 @@ class GeminiEmbeddingProvider extends EmbeddingProvider {
     super();
     this.apiKey = apiKey || ragConfig.embedding.apiKey;
     this.primaryModel = primaryModel || ragConfig.embedding.model;
+    // fallbackModel is retained for configuration compatibility but is intentionally unused.
     this.fallbackModel = fallbackModel || ragConfig.embedding.fallbackModel;
     this.dimension = dimension;
     this.activeModel = this.primaryModel;
 
-    if (this.apiKey) {
-      this.genAI = new GoogleGenerativeAI(this.apiKey);
-    }
+    if (this.apiKey) this.genAI = new GoogleGenerativeAI(this.apiKey);
   }
 
   getModelInfo() {
-    return {
-      provider: 'gemini',
-      model: this.activeModel,
-      dimension: this.dimension,
-    };
+    return { provider: 'gemini', model: this.primaryModel, dimension: this.dimension };
   }
 
-  async _embedWithFallback(content, isQuery = false) {
-    if (!this.genAI) {
-      throw new Error('Gemini API key is missing. Set GEMINI_API_KEY in backend/.env');
+  async _embed(text, isQuery) {
+    if (!this.genAI) throw new Error('Gemini API key is missing. Set GEMINI_API_KEY in backend/.env');
+
+    const payload = {
+      content: { parts: [{ text }] },
+      outputDimensionality: this.dimension || 768,
+    };
+
+    // Verify taskType support for gemini-embedding-2 in Google's docs.
+    if (/embedding-001/i.test(this.primaryModel)) {
+      payload.taskType = isQuery ? TaskType.RETRIEVAL_QUERY : TaskType.RETRIEVAL_DOCUMENT;
     }
 
-    const payload = typeof content === 'string'
-      ? { content: { parts: [{ text: content }] }, outputDimensionality: this.dimension || 768 }
-      : content;
-
-    try {
-      const model = this.genAI.getGenerativeModel({ model: this.activeModel });
-      const res = await model.embedContent(payload);
-      return res.embedding.values;
-    } catch (err) {
-      if (this.activeModel !== this.fallbackModel) {
-        console.warn(`[GeminiEmbeddingProvider] ${this.activeModel} failed (${err.message}). Retrying with ${this.fallbackModel}...`);
-        this.activeModel = this.fallbackModel;
-        const fallbackModelInstance = this.genAI.getGenerativeModel({ model: this.fallbackModel });
-        const res = await fallbackModelInstance.embedContent(payload);
-        return res.embedding.values;
+    let lastError;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        const model = this.genAI.getGenerativeModel({ model: this.primaryModel });
+        const res = await model.embedContent(payload);
+        const values = res?.embedding?.values;
+        if (!Array.isArray(values) || values.length !== this.dimension) {
+          throw new Error(`Embedding returned invalid dimension: ${values?.length}`);
+        }
+        return values;
+      } catch (error) {
+        lastError = error;
+        if (attempt < 2) await new Promise((resolve) => setTimeout(resolve, 500 * (2 ** attempt)));
       }
-      throw err;
     }
+    throw lastError;
   }
 
   async embedQuery(text) {
     const cached = getCachedEmbedding(text);
     if (cached) return cached;
-    const vector = await this._embedWithFallback(text, true);
+    const vector = await this._embed(text, true);
     setCachedEmbedding(text, vector);
     return vector;
   }
 
+  async embedDocument(text) {
+    return this._embed(text, false);
+  }
+
   async embedDocuments(texts) {
-    const results = [];
-    for (const text of texts) {
-      const vec = await this._embedWithFallback(text, false);
-      results.push(vec);
+    const results = new Array(texts.length);
+    for (let i = 0; i < texts.length; i += 5) {
+      const batch = texts.slice(i, i + 5);
+      const embedded = await Promise.all(batch.map((text) => this.embedDocument(text)));
+      embedded.forEach((vector, offset) => { results[i + offset] = vector; });
     }
     return results;
   }
@@ -203,6 +213,10 @@ class LocalFeatureEmbeddingProvider extends EmbeddingProvider {
     return this._computeVector(text);
   }
 
+  async embedDocument(text) {
+    return this._computeVector(text);
+  }
+
   async embedDocuments(texts) {
     return texts.map((t) => this._computeVector(t));
   }
@@ -211,6 +225,9 @@ class LocalFeatureEmbeddingProvider extends EmbeddingProvider {
 function getEmbeddingProvider() {
   if (ragConfig.embedding.apiKey) {
     return new GeminiEmbeddingProvider();
+  }
+  if (process.env.NODE_ENV !== 'test' && process.env.ALLOW_LOCAL_EMBEDDINGS !== '1') {
+    throw new Error('GEMINI_API_KEY is missing. Set GEMINI_API_KEY or explicitly set ALLOW_LOCAL_EMBEDDINGS=1 for non-production fallback indexing.');
   }
   return new LocalFeatureEmbeddingProvider();
 }

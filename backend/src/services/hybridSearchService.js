@@ -5,6 +5,7 @@ const ragConfig = require('../config/ragConfig');
 const { getEmbeddingProvider } = require('../providers/embeddingProvider');
 const { getVectorStoreProvider } = require('../providers/vectorStoreProvider');
 const ChunkingService = require('./chunkingService');
+const bm25Index = require('./bm25Index');
 
 class HybridSearchService {
   /**
@@ -20,7 +21,14 @@ class HybridSearchService {
     for (const list of rankedLists) {
       list.forEach((entry, rank) => {
         const id = entry.id.toString();
-        items.set(id, entry.item);
+        const prev = items.get(id);
+        if (!prev) {
+          items.set(id, entry.item);
+        } else if ((entry.item.denseScore || 0) > (prev.denseScore || 0)) {
+          items.set(id, { ...prev, ...entry.item });
+        } else {
+          items.set(id, { ...entry.item, ...prev });
+        }
         const currentScore = scores.get(id) || 0;
         scores.set(id, currentScore + 1 / (k + rank + 1));
       });
@@ -101,10 +109,32 @@ class HybridSearchService {
     };
 
     // 2. Execute Dense Vector Retrieval & BM25 in parallel
-    const [denseCandidates, bm25Candidates] = await Promise.all([
-      vectorStoreProvider.searchDense(queryVector, filter, ragConfig.retrieval.topKDense),
-      this.searchBM25(query, filter, ragConfig.retrieval.topKBM25).catch(() => []),
+    let denseCandidates = [];
+    let bm25Candidates = [];
+    let denseError = null;
+    let bm25Error = null;
+
+    [denseCandidates, bm25Candidates] = await Promise.all([
+      vectorStoreProvider.searchDense(queryVector, filter, ragConfig.retrieval.topKDense).catch((error) => {
+        denseError = error;
+        return [];
+      }),
+      bm25Index.searchBM25(query, filter.userId, ragConfig.retrieval.topKBM25).catch((error) => {
+        bm25Error = error;
+        return [];
+      }),
     ]);
+
+    if (denseError && bm25Error) {
+      throw new Error(`Dense and BM25 retrieval failed: ${denseError.message}; ${bm25Error.message}`);
+    }
+
+    if (denseError || bm25Error) {
+      console.error('[HybridSearch] retrieval partial/total failure', {
+        denseError: denseError?.message,
+        bm25Error: bm25Error?.message,
+      });
+    }
 
     const maxDenseScore = denseCandidates.length > 0 ? denseCandidates[0].score : 0;
     const confidenceThreshold = ragConfig.retrieval.confidenceGateThreshold;
