@@ -3,6 +3,7 @@
 const mongoose = require('mongoose');
 const Chunk = require('../models/Chunk');
 const ragConfig = require('../config/ragConfig');
+const bm25Index = require('../services/bm25Index');
 
 // In-memory chunk cache — primary search path for small-to-medium collections
 // Key: `${userId}:${hidden}:${deleted}:${docVersion}`, Value: { timestamp, chunks }
@@ -24,6 +25,7 @@ function makeCacheKey(filter = {}) {
 
 function invalidateUserCache(userId) {
   if (!userId) return;
+  bm25Index.invalidate(userId);
   const prefix = `${userId.toString()}:`;
   for (const key of _chunkCache.keys()) {
     if (key.startsWith(prefix)) {

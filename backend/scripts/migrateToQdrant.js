@@ -48,7 +48,7 @@ async function migrate() {
         const slice = mismatched.slice(i, i + CONCURRENCY);
         await Promise.all(
           slice.map(async (ch) => {
-            ch.embedding = await embeddingProvider.embedQuery(ChunkingService.buildEmbeddingText(ch));
+            ch.embedding = await embeddingProvider.embedDocument(ChunkingService.buildEmbeddingText(ch));
             ch.embeddingDim = ch.embedding.length;
             mongoOps.push({
               updateOne: {

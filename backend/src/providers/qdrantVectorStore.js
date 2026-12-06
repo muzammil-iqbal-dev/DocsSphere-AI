@@ -53,6 +53,18 @@ class QdrantVectorStoreProvider extends VectorStoreProvider {
             field_schema: 'bool',
           });
         }
+        for (const f of ['docVersion', 'embeddingModel', 'chunkKind']) {
+          try {
+            await this.client.createPayloadIndex(this.collection, {
+              field_name: f,
+              field_schema: f === 'docVersion' ? 'integer' : 'keyword',
+            });
+          } catch (error) {
+            if (!/already exists/i.test(error.message || '')) {
+              console.error(`[Qdrant] Payload index ${f} failed: ${error.message}`);
+            }
+          }
+        }
       }
     })().catch((e) => {
       this._ready = null;

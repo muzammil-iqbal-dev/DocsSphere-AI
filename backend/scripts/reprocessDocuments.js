@@ -41,7 +41,7 @@ async function run() {
     const provider = getVectorStoreProvider();
     await provider.deleteDocumentChunks(doc._id, doc.userId);
     const chunks = ChunkingService.createChunks(doc, doc.pages.map((p) => ({ pageNo: p.index, text: p.text })));
-    for (const chunk of chunks) chunk.embedding = await getEmbeddingProvider().embedQuery(ChunkingService.buildEmbeddingText(chunk));
+    for (const chunk of chunks) chunk.embedding = await getEmbeddingProvider().embedDocument(ChunkingService.buildEmbeddingText(chunk));
     await provider.upsertChunks(chunks); await doc.save();
     console.log(`${doc.previewStatus.toUpperCase()} ${doc.originalName}: pages=${doc.pageCount}`);
   }

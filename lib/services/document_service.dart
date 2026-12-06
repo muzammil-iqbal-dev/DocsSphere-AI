@@ -431,12 +431,14 @@ class AssistantV2Source {
   final String name;
   final int page;
   final String quote;
+  final String openUrl;
 
   const AssistantV2Source({
     required this.docId,
     required this.name,
     this.page = 1,
     this.quote = '',
+    this.openUrl = '',
   });
 
   factory AssistantV2Source.fromJson(Map<String, dynamic> json) {
@@ -445,6 +447,7 @@ class AssistantV2Source {
       name: (json['name'] ?? 'Document').toString(),
       page: (json['page'] as num?)?.toInt() ?? 1,
       quote: (json['quote'] ?? '').toString(),
+      openUrl: (json['openUrl'] ?? '').toString(),
     );
   }
 }

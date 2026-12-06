@@ -145,6 +145,7 @@ function buildSourcesFromClaims(claims, topChunks) {
       name: (ch && ch.docName) || 'Document',
       page: c.page || (ch && ch.pageNo) || 1,
       quote: trimQuote25Words(c.quote || ''),
+      openUrl: `/api/documents/${docId}/file`,
     });
   }
   return sources;

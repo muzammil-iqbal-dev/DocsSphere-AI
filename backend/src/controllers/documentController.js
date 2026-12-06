@@ -14,6 +14,7 @@ const { getEmbeddingProvider } = require('../providers/embeddingProvider');
 const { getVectorStoreProvider, invalidateUserCache } = require('../providers/vectorStoreProvider');
 const PreviewService = require('../services/previewService');
 const { reportTechnicalIssue } = require('../services/technicalIssueService');
+const { indexDocument } = require('../services/semanticIndexService');
 
 const MAX_EDITED_TEXT_LENGTH = 200000;
 const previewJobs = new Set();
@@ -45,13 +46,12 @@ function startPreviewGeneration(doc) {
 }
 
 async function reindexEditedDocument(doc, userId) {
-  const provider = getVectorStoreProvider();
-  await provider.deleteDocumentChunks(doc._id, userId);
-  const chunks = ChunkingService.createChunks(doc, doc.pages.map((p) => ({ pageNo: p.index, text: p.text })));
-  const embeddings = getEmbeddingProvider();
-  for (const chunk of chunks) chunk.embedding = await embeddings.embedDocument(ChunkingService.buildEmbeddingText(chunk));
-  await provider.upsertChunks(chunks);
-  await FactsService.syncDocumentFacts(doc, chunks, 'user_edit');
+  try {
+    await indexDocument(doc);
+  } catch (error) {
+    await Document.updateOne({ _id: doc._id, userId }, { $set: { status: 'Pending Index' } });
+    throw error;
+  }
   invalidateUserCache(userId);
 }
 
@@ -150,47 +150,16 @@ exports.uploadDocument = async (req, res) => {
     const legacyChunks = SearchService.prepareDocumentChunks(doc.text);
     doc.chunks = legacyChunks.chunks;
     doc.searchIndex = legacyChunks.searchIndex;
-    doc.status = 'Ready';
+    doc.status = 'Processing';
     await doc.save();
 
     if (process.env.NODE_ENV === 'test') {
-      // In tests, execute synchronously so test assertions succeed deterministically
-      const embeddingProvider = getEmbeddingProvider();
-      const vectorStoreProvider = getVectorStoreProvider();
-      const createdChunks = ChunkingService.createChunks(doc, doc.pages.map((page) => ({ pageNo: page.index, text: page.text })));
-      for (const ch of createdChunks) {
-        ch.embedding = await embeddingProvider.embedDocument(ChunkingService.buildEmbeddingText(ch));
-      }
-      await vectorStoreProvider.upsertChunks(createdChunks);
-      await FactsService.syncDocumentFacts(doc, createdChunks, 'ocr');
-      await AuxiliaryTask.insertMany([
-        { userId: doc.userId, docId: doc._id, taskType: 'duplicate_check_uc21', status: 'Pending' },
-        { userId: doc.userId, docId: doc._id, taskType: 'contradiction_check_uc22', status: 'Pending' },
-        { userId: doc.userId, docId: doc._id, taskType: 'life_canvas_links', status: 'Pending' },
-      ]);
+      await indexDocument(doc);
     } else {
       // In live production, execute background embedding via setImmediate so Flutter never times out
       setImmediate(async () => {
         try {
-          const embeddingProvider = getEmbeddingProvider();
-          const vectorStoreProvider = getVectorStoreProvider();
-
-          const createdChunks = ChunkingService.createChunks(doc, doc.pages.map((page) => ({ pageNo: page.index, text: page.text })));
-
-          // Embed in batches of 5 to avoid Gemini rate-limit bursts
-          const BATCH = 5;
-          for (let i = 0; i < createdChunks.length; i += BATCH) {
-            const batch = createdChunks.slice(i, i + BATCH);
-            await Promise.all(
-              batch.map(async (ch) => {
-                ch.embedding = await embeddingProvider.embedDocument(ChunkingService.buildEmbeddingText(ch));
-              })
-            );
-          }
-
-          await vectorStoreProvider.upsertChunks(createdChunks);
-          await FactsService.syncDocumentFacts(doc, createdChunks, 'ocr');
-
+          await indexDocument(doc);
           await AuxiliaryTask.insertMany([
             { userId: doc.userId, docId: doc._id, taskType: 'duplicate_check_uc21', status: 'Pending' },
             { userId: doc.userId, docId: doc._id, taskType: 'contradiction_check_uc22', status: 'Pending' },
@@ -198,6 +167,7 @@ exports.uploadDocument = async (req, res) => {
           ]);
         } catch (bgErr) {
           console.error(`[UC08] Background indexing failed for doc ${doc._id}:`, bgErr.message);
+          await Document.updateOne({ _id: doc._id }, { $set: { status: 'Pending Index' } });
           await reportTechnicalIssue('Search indexing', 'Document indexing failed', 'A document could not be added to semantic search.');
         }
       });
@@ -394,11 +364,7 @@ exports.correctText = async (req, res) => {
 
     // UC08: Update chunks & search index with verified text — run in background
     doc.docVersion = (doc.docVersion || 1) + 1;
-
-    const legacyChunks = SearchService.prepareDocumentChunks(doc.text);
-    doc.chunks = legacyChunks.chunks;
-    doc.searchIndex = legacyChunks.searchIndex;
-    doc.status = 'Ready';
+    doc.status = 'Processing';
 
     await doc.save();
 
