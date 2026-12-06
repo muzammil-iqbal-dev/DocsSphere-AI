@@ -21,6 +21,7 @@ const SCHEMA = {
     language: { type: 'STRING', enum: ['en', 'ur', 'roman_ur', 'mixed'] },
     resolved_query: { type: 'STRING' },
     search_variants: { type: 'ARRAY', items: { type: 'STRING' } },
+    topic_expansion: { type: 'ARRAY', items: { type: 'STRING' } },
     entities: {
       type: 'OBJECT',
       properties: {
@@ -364,10 +365,8 @@ async function understand(text, history = []) {
       intent: u.intent,
       language: u.language || detectLanguageStyle(text),
       resolved_query: u.resolved_query,
-      search_variants:
-        Array.isArray(u.search_variants) && u.search_variants.length > 0
-          ? u.search_variants
-          : [u.resolved_query],
+      search_variants: (() => { const v = (Array.isArray(u.search_variants) ? u.search_variants : []).map((x) => String(x || '').trim()).filter(Boolean).slice(0, 4); while (v.length < 4) v.push(v[v.length - 1] || u.resolved_query); return v; })(),
+      topic_expansion: Array.isArray(u.topic_expansion) ? u.topic_expansion.map((x) => String(x || '').trim()).filter(Boolean).slice(0, 20) : [],
       entities: u.entities || {},
       metadata_kind: u.metadata_kind || 'none',
       needed_items: Array.isArray(u.needed_items) ? u.needed_items : [],

@@ -71,5 +71,10 @@
 
   { "id": 62, "question": "mera blood group kya hai", "expected_intent": "not_found", "expected_docs": [], "expected_type": "not_found", "category": "not_in_library" },
   { "id": 63, "question": "What is my Tokyo flight ticket booking number?", "expected_intent": "not_found", "expected_docs": [], "expected_type": "not_found", "category": "not_in_library" },
-  { "id": 64, "question": "What is my hidden private note secret code?", "expected_intent": "not_found", "expected_docs": [], "expected_type": "not_found", "category": "not_in_library" }
+  { "id": 64, "question": "What is my hidden private note secret code?", "expected_intent": "not_found", "expected_docs": [], "expected_type": "not_found", "category": "not_in_library" },
+  { "id": 65, "question": "Which document explains formal language and automata theory?", "expected_intent": "find_documents", "expected_docs": ["Theory of Automata"], "expected_type": "answer_or_docs", "category": "conceptual" },
+  { "id": 66, "question": "Show my regular expressions notes", "expected_intent": "find_documents", "expected_docs": ["Regular Expressions"], "expected_type": "answer_or_docs", "category": "conceptual" },
+  { "id": 67, "question": "meri automata theory wali file dikhao", "expected_intent": "find_documents", "expected_docs": ["Theory of Automata"], "expected_type": "answer_or_docs", "category": "roman_urdu" },
+  { "id": 68, "question": "آٹومیٹا تھیوری کی فائل دکھاؤ", "expected_intent": "find_documents", "expected_docs": ["Theory of Automata"], "expected_type": "answer_or_docs", "category": "urdu_script" },
+  { "id": 69, "question": "Find my file about marine biology", "expected_intent": "not_found", "expected_docs": [], "expected_type": "not_found", "category": "negative_concept" }
 ]

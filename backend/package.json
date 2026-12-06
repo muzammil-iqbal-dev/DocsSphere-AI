@@ -10,7 +10,7 @@
     "verify:libreoffice": "node scripts/verifyLibreOffice.js",
     "verify:preview": "node scripts/verifyPreviewPipeline.js",
     "reprocess:documents": "node scripts/reprocessDocuments.js",
-    "test": "node --test --test-concurrency=1 test/auth.test.js test/document.test.js test/search.test.js test/qdrant.test.js test/assistant.test.js test/preview-unit.test.js"
+    "test": "node --test --test-concurrency=1 test/auth.test.js test/document.test.js test/search.test.js test/qdrant.test.js test/assistant.test.js test/preview-unit.test.js test/chunking.test.js"
   },
   "dependencies": {
     "@google/generative-ai": "^0.24.1",

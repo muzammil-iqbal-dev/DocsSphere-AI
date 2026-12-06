@@ -803,6 +803,7 @@ async function handleSearchAndCompose(understanding, rawText, userId) {
 
   // Fallback ladder Step 1: Strict retrieval
   const rawStrictRet = await retrieveCandidates(understanding, rawText, userId, { relaxed: false });
+  if (rawStrictRet.retrievalError) return { type: 'unavailable', retrievalError: true, message: lang === 'roman_ur' ? 'Search abhi temporary taur par dastiyab nahi. Kuch dair baad dobara koshish karein.' : 'Search is temporarily unavailable. Please try again shortly.', items: [], sources: [], confidence: 0, verified: true, fallbackLevel: 4 };
   const strictRet = filterByStrictDocTypes(rawStrictRet, understanding, rawText);
   if (strictRet.passedGate && strictRet.chunks.length > 0) {
     const composed = await composeGroundedRag(understanding, rawText, userId, strictRet);
@@ -813,6 +814,7 @@ async function handleSearchAndCompose(understanding, rawText, userId) {
 
   // Fallback ladder Step 2: Relaxed retry (drop adjectives, doc_types only, gate - 0.1)
   const rawRelaxedRet = await retrieveCandidates(understanding, rawText, userId, { relaxed: true });
+  if (rawRelaxedRet.retrievalError) return { type: 'unavailable', retrievalError: true, message: lang === 'roman_ur' ? 'Search abhi temporary taur par dastiyab nahi. Kuch dair baad dobara koshish karein.' : 'Search is temporarily unavailable. Please try again shortly.', items: [], sources: [], confidence: 0, verified: true, fallbackLevel: 4 };
   const relaxedRet = filterByStrictDocTypes(rawRelaxedRet, understanding, rawText);
   if (relaxedRet.passedGate && relaxedRet.chunks.length > 0) {
     const composed = await composeGroundedRag(understanding, rawText, userId, relaxedRet);

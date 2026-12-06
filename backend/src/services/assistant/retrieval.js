@@ -32,24 +32,19 @@ async function retrieveCandidates(understanding, rawText, userId, options = {}) 
     ];
   }
 
-  const variants = Array.from(
-    new Set(rawVariants.map((v) => String(v || '').trim()).filter(Boolean))
-  ).slice(0, 4);
+  const variants = Array.from(new Set(rawVariants.map((v) => String(v || '').trim()).filter(Boolean))).slice(0, 4);
 
   if (variants.length === 0) {
     return { docs: [], chunks: [], maxDenseScore: 0, confidence: 0, passedGate: false, variants: [] };
   }
 
   // Parallel hybrid retrieval across variants
-  const variantResponses = await Promise.all(
-    variants.map((v) =>
-      HybridSearchService.search(v, userId, { limit: limitPerVariant }).catch(() => ({
-        results: [],
-        maxDenseScore: 0,
-        confidencePassed: false,
-      }))
-    )
-  );
+  const settled = await Promise.allSettled(variants.map((v) => HybridSearchService.search(v, userId, { limit: limitPerVariant })));
+  const retrievalErrors = settled.filter((r) => r.status === 'rejected').map((r) => r.reason?.message || 'Retrieval failed');
+  const variantResponses = settled.filter((r) => r.status === 'fulfilled').map((r) => r.value);
+  if (!variantResponses.length && retrievalErrors.length) {
+    return { docs: [], chunks: [], maxDenseScore: 0, confidence: 0, passedGate: false, variants, retrievalError: true, retrievalErrors };
+  }
 
   let maxDenseScore = 0;
   const rankedLists = [];
@@ -112,7 +107,8 @@ async function retrieveCandidates(understanding, rawText, userId, options = {}) 
       });
     } else {
       const grp = docGroups.get(docId);
-      if (grp.chunks.length < 2) grp.chunks.push(ch);
+      if (ch.chunkKind === 'content' && !grp.chunks.some((existing) => existing.chunkKind === 'content')) grp.chunks.unshift(ch);
+      else if (grp.chunks.length < 2) grp.chunks.push(ch);
       if ((ch.denseScore || 0) > grp.maxDenseScore) grp.maxDenseScore = ch.denseScore || 0;
       if (boostedScore > grp.boostedScore) grp.boostedScore = boostedScore;
     }
@@ -153,7 +149,7 @@ async function retrieveCandidates(understanding, rawText, userId, options = {}) 
   // LLM rerank over top 12 docs
   const rerankedDocs = skipRerank
     ? top12Docs.map((d) => ({ ...d, rerankScore: 1 }))
-    : await rerank(resolvedQuery, top12Docs);
+    : await rerank(resolvedQuery, top12Docs, understanding.topic_expansion || []);
 
   const gate = relaxed
     ? Math.max(0.25, ragConfig.retrieval.confidenceGateThreshold - 0.1)
@@ -172,7 +168,7 @@ async function retrieveCandidates(understanding, rawText, userId, options = {}) 
   const flatChunks = [];
   for (const d of rerankedDocs.slice(0, 5)) {
     for (const ch of d.chunks) {
-      flatChunks.push(ch);
+      if ((ch.chunkKind || 'content') === 'content') flatChunks.push(ch);
     }
   }
 
@@ -183,6 +179,8 @@ async function retrieveCandidates(understanding, rawText, userId, options = {}) 
     confidence,
     passedGate,
     variants,
+    retrievalError: retrievalErrors.length > 0,
+    retrievalErrors,
   };
 }
 

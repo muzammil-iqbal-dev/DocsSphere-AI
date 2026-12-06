@@ -7,6 +7,7 @@ const { getVectorStoreProvider } = require('../providers/vectorStoreProvider');
 const bm25Index = require('./bm25Index');
 
 async function indexDocument(doc, options = {}) {
+  await Document.updateOne({ _id: doc._id }, { $set: { status: 'Processing' } });
   let metadata = null;
   try {
     metadata = await generateDocumentMetadata(doc);
