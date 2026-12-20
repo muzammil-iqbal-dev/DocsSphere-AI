@@ -12,6 +12,14 @@ const FactsService = require('../services/factsService');
 const { getVectorStoreProvider, invalidateUserCache } = require('../providers/vectorStoreProvider');
 const PreviewService = require('../services/previewService');
 const { reportTechnicalIssue } = require('../services/technicalIssueService');
+const {
+  enqueueDocumentJob,
+  cancelJobsForDocument,
+  drainDocumentJobs,
+  setOnDocumentExtractedHook,
+} = require('../services/processingQueueService');
+
+setOnDocumentExtractedHook((doc) => startPreviewGeneration(doc));
 const { indexDocument } = require('../services/semanticIndexService');
 
 const MAX_EDITED_TEXT_LENGTH = 200000;
@@ -50,6 +58,8 @@ async function reindexEditedDocument(doc, userId) {
     await Document.updateOne({ _id: doc._id, userId }, { $set: { status: 'Pending Index' } });
     throw error;
   }
+  doc.status = 'Ready';
+  await doc.save();
   invalidateUserCache(userId);
 }
 
@@ -78,7 +88,7 @@ exports.uploadDocument = async (req, res) => {
       else if (ext === '.txt') mimetype = 'text/plain';
     }
 
-    // 1. Create Document with initial "Processing" status (UC04)
+    // 1. Create Document with initial "Uploaded" status & enqueue persistent background job (UC04/UC08)
     const doc = await Document.create({
       userId: req.user.id,
       name: originalname.replace(/\.[^/.]+$/, '').trim(),
@@ -86,95 +96,29 @@ exports.uploadDocument = async (req, res) => {
       filePath,
       mimeType: mimetype,
       size,
-      status: 'Processing',
+      status: 'Uploaded',
+      processingStage: 'Queued',
       category: 'Uncategorized',
       type: 'Uploaded file',
-      summary: 'File received. Processing OCR text extraction...',
+      summary: 'File received. Queued for background text extraction and semantic indexing...',
     });
 
-    // 2. Perform OCR & text reading asynchronously / sequentially (UC05)
-    const ocrResult = await OcrService.extractText(filePath, mimetype);
+    await enqueueDocumentJob({
+      userId: req.user.id,
+      docId: doc._id,
+      docVersion: doc.docVersion || 1,
+      jobType: 'ingest_document',
+    });
 
-    if (ocrResult.status === 'Failed') {
-      await reportTechnicalIssue('Text extraction', 'OCR or parser failed', 'A file could not be read by the configured text extraction pipeline.');
-      doc.status = 'Failed';
-      doc.ocrConfidence = 0;
-      doc.summary = ocrResult.error || 'Failed to extract text from file.';
-      await doc.save();
-      return res.status(201).json({
-        success: true,
-        document: doc,
-        message: 'File uploaded, but text extraction failed.',
-      });
+    if (process.env.NODE_ENV === 'test' && req.query.async !== '1') {
+      await drainDocumentJobs(doc._id);
     }
 
-    doc.text = ocrResult.text;
-    doc.ocrConfidence = ocrResult.confidence;
-    doc.pages = pageRecords(ocrResult, ocrResult.text, ocrResult.pages || 1);
-    doc.pageCount = doc.pages.length;
-    startPreviewGeneration(doc);
-
-    // 3. If confidence is low or needs human review, mark "Needs Review" (UC05 4.b)
-    if (ocrResult.status === 'Needs Review') {
-      doc.status = 'Needs Review';
-      doc.summary = 'Scanned document requires text verification in the OCR workspace.';
-      // Run quick classification on whatever text is present
-      const analysis = ClassifierService.analyze(doc.text, originalname);
-      doc.category = analysis.category;
-      doc.type = analysis.type;
-      doc.author = analysis.author;
-      if (analysis.expiry) doc.expiry = analysis.expiry;
-      await doc.save();
-
-      return res.status(201).json({
-        success: true,
-        document: doc,
-        message: 'Document uploaded and marked for text review.',
-      });
-    }
-
-    // 4. Sort document and pick out key details (UC06)
-    const analysis = ClassifierService.analyze(doc.text, originalname);
-    doc.category = analysis.category;
-    doc.type = analysis.type;
-    doc.author = analysis.author;
-    if (analysis.expiry) doc.expiry = analysis.expiry;
-    doc.summary = analysis.summary;
-    doc.name = analysis.suggestedName;
-
-    // 5. Respond immediately after OCR+classification — embedding runs in background (UC08)
-    // Per spec: doc status = 'Pending' while indexing. Becomes 'Ready' once index committed.
-    // This prevents the Flutter client from timing out on large documents (many Gemini API calls).
-    const legacyChunks = SearchService.prepareDocumentChunks(doc.text);
-    doc.chunks = legacyChunks.chunks;
-    doc.searchIndex = legacyChunks.searchIndex;
-    doc.status = 'Processing';
-    await doc.save();
-
-    if (process.env.NODE_ENV === 'test') {
-      await indexDocument(doc);
-    } else {
-      // In live production, execute background embedding via setImmediate so Flutter never times out
-      setImmediate(async () => {
-        try {
-          await indexDocument(doc);
-          await AuxiliaryTask.insertMany([
-            { userId: doc.userId, docId: doc._id, taskType: 'duplicate_check_uc21', status: 'Pending' },
-            { userId: doc.userId, docId: doc._id, taskType: 'contradiction_check_uc22', status: 'Pending' },
-            { userId: doc.userId, docId: doc._id, taskType: 'life_canvas_links', status: 'Pending' },
-          ]);
-        } catch (bgErr) {
-          console.error(`[UC08] Background indexing failed for doc ${doc._id}:`, bgErr.message);
-          await Document.updateOne({ _id: doc._id }, { $set: { status: 'Pending Index' } });
-          await reportTechnicalIssue('Search indexing', 'Document indexing failed', 'A document could not be added to semantic search.');
-        }
-      });
-    }
-
+    const responseDocument = await Document.findById(doc._id);
     res.status(201).json({
       success: true,
-      document: doc,
-      message: 'Document uploaded and classified.',
+      document: responseDocument || doc,
+      message: 'Document uploaded and queued for background processing.',
     });
   } catch (error) {
     console.error('[Upload Error]', error);
@@ -242,6 +186,35 @@ exports.getDocumentById = async (req, res) => {
   }
 };
 
+// @desc    Get lightweight processing & preview status for a document
+// @route   GET /api/documents/:id/status
+// @access  Private (Owner)
+exports.getDocumentStatus = async (req, res) => {
+  try {
+    const doc = await Document.findOne({
+      _id: req.params.id,
+      userId: req.user.id,
+      deleted: false,
+    })
+      .select('status processingStage processingError semanticStatus previewStatus pageCount docVersion')
+      .lean();
+
+    if (!doc) {
+      return res.status(404).json({ success: false, message: 'Document not found.' });
+    }
+
+    return res.status(200).json({
+      success: true,
+      ...doc,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: error.message || 'Server error retrieving document status.',
+    });
+  }
+};
+
 exports.getPageImage = async (req, res) => {
   try {
   const doc = await Document.findOne({ _id: req.params.id, userId: req.user.id, hidden: false, deleted: false });
@@ -299,10 +272,20 @@ exports.reprocessDocument = async (req, res) => {
       await doc.save();
       return res.status(422).json({ success: false, message: result.error || 'Text extraction failed.', document: doc });
     }
+    if (!String(result.text || '').trim()) {
+      doc.status = 'Needs Review';
+      doc.ocrConfidence = result.confidence || 20;
+      await doc.save();
+      return res.status(422).json({ success: false, message: 'No searchable text was extracted. Please correct the text or upload a clearer file.', document: doc });
+    }
     doc.text = result.text; doc.pages = pageRecords(result, result.text, result.pages); doc.pageCount = doc.pages.length;
     const analysis = ClassifierService.analyze(doc.text, doc.originalName);
-    doc.category = analysis.category; doc.type = analysis.type; doc.author = analysis.author; doc.summary = analysis.summary;
-    if (analysis.expiry) doc.expiry = analysis.expiry;
+    if (!doc.manuallyClassified) {
+      doc.category = analysis.category;
+      doc.type = analysis.type;
+      doc.author = analysis.author;
+      doc.summary = analysis.summary;
+    }
     doc.previewStatus = 'pending'; doc.previewError = ''; doc.docVersion += 1;
     const indexed = SearchService.prepareDocumentChunks(doc.text); doc.chunks = indexed.chunks; doc.searchIndex = indexed.searchIndex;
     await doc.save(); PreviewService.deletePreviewAssets(doc._id); startPreviewGeneration(doc);
@@ -323,7 +306,8 @@ exports.replaceFile = async (req, res) => {
   const oldPath = doc.filePath;
   const result = await OcrService.extractText(req.file.path, req.file.mimetype);
   if (result.status === 'Failed') { fs.unlinkSync(req.file.path); return res.status(422).json({ success: false, message: result.error || 'Replacement could not be processed.' }); }
-  await getVectorStoreProvider().deleteDocumentChunks(doc._id, req.user.id); PreviewService.deletePreviewAssets(doc._id);
+  if (!String(result.text || '').trim()) { fs.unlinkSync(req.file.path); return res.status(422).json({ success: false, message: 'No searchable text was extracted from the replacement file.' }); }
+  PreviewService.deletePreviewAssets(doc._id);
   const analysis = ClassifierService.analyze(result.text, req.file.originalname);
   doc.filePath = req.file.path; doc.originalName = req.file.originalname; doc.mimeType = req.file.mimetype; doc.size = req.file.size;
   doc.text = result.text; doc.pages = pageRecords(result, result.text, result.pages); doc.pageCount = doc.pages.length; doc.docVersion += 1; doc.previewStatus = 'pending'; doc.previewError = ''; doc.edited = false;
@@ -368,6 +352,15 @@ exports.correctText = async (req, res) => {
 
     // UC07 Step 5: Update the stored text
     doc.text = text.trim();
+    doc.edited = true;
+    if (Array.isArray(doc.pages) && doc.pages.length > 0) {
+      doc.pages[0].text = text.trim();
+      doc.pages[0].edited = true;
+      doc.pages[0].blocks = text.trim().split(/\n+/).filter(Boolean).map((line) => ({ type: 'paragraph', text: line }));
+      for (let i = 1; i < doc.pages.length; i++) {
+        if (!doc.pages[i].edited) doc.pages[i].text = '';
+      }
+    }
 
     // UC07 Step 6: Re-sort the document and pick out key details (UC06)
     const analysis = ClassifierService.analyze(doc.text, doc.originalName);
@@ -492,6 +485,9 @@ exports.updateFlag = async (req, res) => {
 
     // Propagate hidden/deleted status to standalone Chunk collection & vector store for pre-filtering
     if (hidden !== undefined || deleted !== undefined) {
+      if (doc.deleted) {
+        await cancelJobsForDocument(doc._id);
+      }
       await Chunk.updateMany(
         { docId: doc._id },
         { $set: { hidden: doc.hidden, deleted: doc.deleted } }
@@ -532,7 +528,8 @@ exports.deletePermanently = async (req, res) => {
       });
     }
 
-    // Delete chunks, structured facts, and auxiliary tasks
+    // Cancel pending jobs, then delete chunks, structured facts, and auxiliary tasks
+    await cancelJobsForDocument(doc._id);
     const vectorStoreProvider = getVectorStoreProvider();
     await vectorStoreProvider.deleteDocumentChunks(doc._id, req.user.id);
     await DocumentFact.deleteMany({ docId: doc._id });
@@ -562,7 +559,7 @@ exports.deletePermanently = async (req, res) => {
     }
 
     await Document.deleteOne({ _id: doc._id });
-    PreviewService.deletePreviewAssets(doc._id);
+    // PreviewService.deletePreviewAssets(doc._id); // Commented out to prevent deletion before replacement index is ready
 
     return res.status(200).json({
       success: true,

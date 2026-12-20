@@ -22,6 +22,8 @@ class Doc {
     this.pages = const [],
     this.pageCount = 1,
     this.previewStatus = 'pending',
+    this.processingStage = '',
+    this.processingError = '',
   });
 
   String name;
@@ -45,6 +47,8 @@ class Doc {
   List<Map<String, dynamic>> pages;
   int pageCount;
   String previewStatus;
+  String processingStage;
+  String processingError;
 
   bool get isImage {
     if (mimeType.toLowerCase().startsWith('image/')) return true;
@@ -97,6 +101,8 @@ class Doc {
           .toList(),
       pageCount: (json['pageCount'] as num?)?.toInt() ?? 1,
       previewStatus: (json['previewStatus'] ?? 'pending').toString(),
+      processingStage: (json['processingStage'] ?? '').toString(),
+      processingError: (json['processingError'] ?? '').toString(),
     );
   }
 

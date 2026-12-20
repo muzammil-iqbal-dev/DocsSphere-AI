@@ -98,7 +98,9 @@ const startServer = async () => {
     console.log(`[DocSphereAI Server] Running on http://localhost:${PORT}`);
     setImmediate(() => {
       const { getVectorStoreProvider } = require('./providers/vectorStoreProvider');
+      const { startWorker } = require('./services/processingQueueService');
       getVectorStoreProvider().prewarmAllUsers();
+      startWorker({ concurrency: 2, pollMs: 2000 });
     });
   });
   return server;

@@ -35,11 +35,13 @@ async function run() {
         doc.pageCount = doc.pages.length;
         doc.ocrConfidence = extracted.confidence || doc.ocrConfidence;
         const analysis = ClassifierService.analyze(doc.text, doc.originalName);
-        doc.category = analysis.category || doc.category;
-        doc.type = analysis.type || doc.type;
-        doc.author = analysis.author || doc.author;
+        if (!doc.manuallyClassified) {
+          doc.category = analysis.category || doc.category;
+          doc.type = analysis.type || doc.type;
+          doc.author = analysis.author || doc.author;
+        }
         if (analysis.expiry) doc.expiry = analysis.expiry;
-        doc.name = analysis.suggestedName || doc.name;
+        if (!doc.manuallyClassified) doc.name = analysis.suggestedName || doc.name;
       }
 
       const legacy = SearchService.prepareDocumentChunks(doc.text);

@@ -361,22 +361,29 @@ class _AssistantScreenState extends State<AssistantScreen> {
                             border: Border.all(color: AppColors.line),
                             boxShadow: AppShadows.subtle,
                           ),
-                          child: const Row(
+                          child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              SizedBox(
+                              const SizedBox(
                                 width: 16,
                                 height: 16,
                                 child: CircularProgressIndicator(strokeWidth: 2),
                               ),
-                              SizedBox(width: 12),
-                              Text(
-                                'Synthesizing answer from your documents…',
-                                style: TextStyle(
-                                  color: AppColors.muted,
-                                  fontSize: 13,
-                                  fontStyle: FontStyle.italic,
+                              const SizedBox(width: 12),
+                              Flexible(
+                                child: Text(
+                                  c.assistantStage,
+                                  style: const TextStyle(
+                                    color: AppColors.muted,
+                                    fontSize: 13,
+                                    fontStyle: FontStyle.italic,
+                                  ),
                                 ),
+                              ),
+                              const SizedBox(width: 8),
+                              TextButton(
+                                onPressed: c.cancelAssistantRequest,
+                                child: const Text('Cancel', style: TextStyle(fontSize: 12)),
                               ),
                             ],
                           ),

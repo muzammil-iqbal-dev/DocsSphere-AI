@@ -119,11 +119,58 @@ class GeminiEmbeddingProvider extends EmbeddingProvider {
   }
 
   async embedDocuments(texts) {
+    if (!Array.isArray(texts) || texts.length === 0) return [];
+    if (!this.genAI) throw new Error('Gemini API key is missing. Set GEMINI_API_KEY in backend/.env');
+
     const results = new Array(texts.length);
-    for (let i = 0; i < texts.length; i += 5) {
-      const batch = texts.slice(i, i + 5);
-      const embedded = await Promise.all(batch.map((text) => this.embedDocument(text)));
-      embedded.forEach((vector, offset) => { results[i + offset] = vector; });
+    const BATCH_SIZE = 32;
+    const model = this.genAI.getGenerativeModel({ model: this.primaryModel });
+
+    for (let i = 0; i < texts.length; i += BATCH_SIZE) {
+      const batch = texts.slice(i, i + BATCH_SIZE);
+      let batchVectors = null;
+
+      if (typeof model.batchEmbedContents === 'function') {
+        for (let attempt = 0; attempt < 2; attempt++) {
+          try {
+            const requests = batch.map((text) => {
+              const req = {
+                content: { role: 'user', parts: [{ text }] },
+                outputDimensionality: this.dimension || 768,
+              };
+              if (/embedding-001/i.test(this.primaryModel)) {
+                req.taskType = TaskType.RETRIEVAL_DOCUMENT;
+              }
+              return req;
+            });
+            const res = await model.batchEmbedContents({ requests });
+            const vecs = (res && res.embeddings ? res.embeddings : []).map((e) => e && e.values);
+            if (
+              vecs.length === batch.length &&
+              vecs.every((v) => Array.isArray(v) && v.length === this.dimension && v.every(Number.isFinite))
+            ) {
+              batchVectors = vecs;
+              break;
+            }
+          } catch (_batchErr) {
+            if (attempt === 0) await new Promise((r) => setTimeout(r, 400));
+          }
+        }
+      }
+
+      if (!batchVectors) {
+        // Fallback to bounded parallel embedDocument calls
+        batchVectors = [];
+        for (let j = 0; j < batch.length; j += 5) {
+          const sub = batch.slice(j, j + 5);
+          const embedded = await Promise.all(sub.map((text) => this.embedDocument(text)));
+          batchVectors.push(...embedded);
+        }
+      }
+
+      batchVectors.forEach((vector, offset) => {
+        results[i + offset] = vector;
+      });
     }
     return results;
   }
@@ -200,9 +247,17 @@ class LocalFeatureEmbeddingProvider extends EmbeddingProvider {
   }
 }
 
+let _cachedGeminiProvider = null;
+let _cachedGeminiKey = '';
+
 function getEmbeddingProvider() {
   if (ragConfig.embedding.apiKey) {
-    return new GeminiEmbeddingProvider();
+    const cacheKey = `${ragConfig.embedding.apiKey}:${ragConfig.embedding.model}:${ragConfig.embedding.dimension}`;
+    if (!_cachedGeminiProvider || _cachedGeminiKey !== cacheKey) {
+      _cachedGeminiProvider = new GeminiEmbeddingProvider();
+      _cachedGeminiKey = cacheKey;
+    }
+    return _cachedGeminiProvider;
   }
   if (process.env.NODE_ENV !== 'test' && process.env.ALLOW_LOCAL_EMBEDDINGS !== '1') {
     throw new Error('GEMINI_API_KEY is missing. Set GEMINI_API_KEY or explicitly set ALLOW_LOCAL_EMBEDDINGS=1 for non-production fallback indexing.');

@@ -30,3 +30,42 @@ test('existing Qdrant collection receives missing payload indexes and dimension 
   };
   await assert.rejects(incompatible._ensureCollection(), /vector dimension/i);
 });
+
+test('Qdrant replacement stages vectors before Mongo and removes old vectors last', async () => {
+  const provider = new QdrantVectorStoreProvider({ url: 'http://127.0.0.1:6333' });
+  const calls = [];
+  provider._ensureCollection = async () => {};
+  provider.upsertPointsOnly = async () => { calls.push('vectors'); return 1; };
+  provider._atlas.upsertChunks = async () => { calls.push('mongo'); };
+  provider.cleanupObsoleteVersions = async () => { calls.push('cleanup'); };
+
+  const result = await provider.upsertChunks([{ userId: 'owner', docId: 'doc', docVersion: 2 }]);
+  assert.equal(result, 1);
+  assert.deepEqual(calls, ['vectors', 'mongo', 'cleanup']);
+});
+
+test('Qdrant vector failure does not replace Mongo chunks or clean old vectors', async () => {
+  const provider = new QdrantVectorStoreProvider({ url: 'http://127.0.0.1:6333' });
+  const calls = [];
+  provider._ensureCollection = async () => {};
+  provider.upsertPointsOnly = async () => { throw new Error('vector write failed'); };
+  provider._atlas.upsertChunks = async () => { calls.push('mongo'); };
+  provider.cleanupObsoleteVersions = async () => { calls.push('cleanup'); };
+
+  await assert.rejects(provider.upsertChunks([{ userId: 'owner', docId: 'doc', docVersion: 2 }]), /vector write failed/);
+  assert.deepEqual(calls, []);
+});
+
+test('obsolete Qdrant version cleanup scopes deletion by owner and document', async () => {
+  const provider = new QdrantVectorStoreProvider({ url: 'http://127.0.0.1:6333' });
+  let request;
+  provider._ensureCollection = async () => {};
+  provider.client.delete = async (_collection, value) => { request = value; };
+
+  await provider.cleanupObsoleteVersions([{ userId: 'owner-a', docId: 'doc-a', docVersion: 3 }]);
+  assert.deepEqual(request.filter.must, [
+    { key: 'userId', match: { value: 'owner-a' } },
+    { key: 'docId', match: { value: 'doc-a' } },
+  ]);
+  assert.deepEqual(request.filter.must_not, [{ key: 'docVersion', match: { value: 3 } }]);
+});

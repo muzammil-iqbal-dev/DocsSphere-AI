@@ -32,19 +32,6 @@ const documentSchema = new mongoose.Schema(
     },
     category: {
       type: String,
-      enum: [
-        'Academic',
-        'Research',
-        'Identity',
-        'Finance',
-        'Legal',
-        'Licence',
-        'Career',
-        'Presentations',
-        'Other',
-        'Uncategorized',
-      ],
-      default: 'Uncategorized',
     },
     type: {
       type: String,
@@ -53,6 +40,8 @@ const documentSchema = new mongoose.Schema(
     status: {
       type: String,
       enum: [
+        'Uploaded',
+        'Queued',
         'Processing',
         'Needs Review',
         'Pending Sorting',
@@ -62,6 +51,25 @@ const documentSchema = new mongoose.Schema(
       ],
       default: 'Processing',
       index: true,
+    },
+    processingStage: {
+      type: String,
+      enum: [
+        'Uploaded',
+        'Queued',
+        'Extracting text',
+        'Understanding document',
+        'Generating embeddings',
+        'Indexing',
+        'Ready',
+        'Failed',
+      ],
+      default: 'Uploaded',
+      index: true,
+    },
+    processingError: {
+      type: String,
+      default: '',
     },
     ocrConfidence: {
       type: Number,
@@ -133,6 +141,9 @@ const documentSchema = new mongoose.Schema(
       type: String,
       default: '',
     },
+    documentPurpose: { type: String, default: '' },
+    documentLanguage: { type: String, default: 'en' },
+    importantDates: { type: [String], default: [] },
     topics: { type: [String], default: [] },
     entities: { type: [String], default: [] },
     keyTerms: { type: [String], default: [] },
@@ -171,6 +182,12 @@ const documentSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    subcategory: { type: String, default: '' },
+    secondaryCategories: { type: [String], default: [] },
+    classificationConfidence: { type: Number, default: 0 },
+    classificationEvidence: { type: [String], default: [] },
+    manuallyClassified: { type: Boolean, default: false, index: true },
+    contentHash: { type: String, default: '', index: true },
   },
   {
     timestamps: true,

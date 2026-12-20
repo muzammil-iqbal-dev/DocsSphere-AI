@@ -152,10 +152,11 @@ function buildSourcesFromClaims(claims, topChunks) {
   return sources;
 }
 
-async function hydrateDocCards(docGroups) {
+async function hydrateDocCards(docGroups, userId) {
   if (!docGroups || docGroups.length === 0) return [];
+  if (!userId) return [];
   const docIds = docGroups.map((g) => g.docId);
-  const dbDocs = await Document.find({ _id: { $in: docIds }, hidden: false, deleted: false }).lean();
+  const dbDocs = await Document.find({ _id: { $in: docIds }, userId, hidden: false, deleted: false }).lean();
   const byId = new Map(dbDocs.map((d) => [String(d._id), d]));
 
   return docGroups
@@ -383,7 +384,7 @@ User Question: """${understanding.resolved_query || rawText}"""`;
     const sources = buildSourcesFromClaims(verifiedClaims, topChunks);
     const citedDocIds = new Set(sources.map((s) => s.docId));
     const citedGroups = (retrievalResult.docs || []).filter((g) => citedDocIds.has(g.docId));
-    const items = await hydrateDocCards(citedGroups.length ? citedGroups : retrievalResult.docs.slice(0, 3));
+    const items = await hydrateDocCards(citedGroups.length ? citedGroups : retrievalResult.docs.slice(0, 3), userId);
 
     return {
       type: 'answer',
@@ -399,7 +400,7 @@ User Question: """${understanding.resolved_query || rawText}"""`;
     // return 'documents' cards ONLY when retrieved docs meaningfully match the query;
     // otherwise abstain so out-of-library questions still return not_found.
     const meaningful = filterMeaningfulMatches((retrievalResult.docs || []).slice(0, 5), understanding, rawText);
-    const items = await hydrateDocCards(meaningful);
+    const items = await hydrateDocCards(meaningful, userId);
     if (items.length === 0) return { llmAbstained: true };
 
     const names = items.slice(0, 3).map((it) => it.document.name).join(', ');
@@ -659,15 +660,23 @@ async function handleCompareDocs(understanding, rawText, userId) {
 
 async function handlePrepareTask(understanding, rawText, userId) {
   const lang = understanding.language || 'en';
+  const defaultNeeded = [
+    { label: 'Valid passport', search_query: 'passport identity', category_hint: 'Identity' },
+    { label: 'National ID (CNIC)', search_query: 'cnic identity card', category_hint: 'Identity' },
+    { label: 'Degree / Transcript', search_query: 'degree transcript academic', category_hint: 'Academic' },
+    { label: 'CV / Resume', search_query: 'cv resume career', category_hint: 'Career' },
+  ];
   const needed =
     Array.isArray(understanding.needed_items) && understanding.needed_items.length > 0
-      ? understanding.needed_items
-      : [
-          { label: 'Valid passport', search_query: 'passport identity', category_hint: 'Identity' },
-          { label: 'National ID (CNIC)', search_query: 'cnic identity card', category_hint: 'Identity' },
-          { label: 'Degree / Transcript', search_query: 'degree transcript academic', category_hint: 'Academic' },
-          { label: 'CV / Resume', search_query: 'cv resume career', category_hint: 'Career' },
-        ];
+      ? [...understanding.needed_items]
+      : [...defaultNeeded];
+  if (needed.length < 4) {
+    for (const def of defaultNeeded) {
+      if (needed.length >= 4) break;
+      const exists = needed.some((n) => String(n.label || '').toLowerCase().includes(def.label.split(' ')[0].toLowerCase()));
+      if (!exists) needed.push(def);
+    }
+  }
 
   // Fetch all active docs once for fast, deterministic state lookup + 1-doc-per-item enforcement
   const activeDocs = await Document.find({ userId, hidden: false, deleted: false }).lean();
@@ -694,10 +703,11 @@ async function handlePrepareTask(understanding, rawText, userId) {
     const candidates = (resp.results || []).filter((chunk) => (chunk.chunkKind || 'content') === 'content');
 
     // Find best unused active document matching this item cleanly
-    const labelTokens = (spec.search_query || spec.label)
+    const strictItemTypes = extractStrictDocTypes(null, spec.label);
+    const labelTokens = (spec.label || spec.search_query)
       .toLowerCase()
       .split(/\s+/)
-      .filter((t) => t.length >= 2);
+      .filter((t) => t.length >= 3 && !['valid', 'document', 'documents', 'card', 'proof'].includes(t));
 
     let chosenDoc = null;
     let bestChunk = null;
@@ -708,11 +718,15 @@ async function handlePrepareTask(understanding, rawText, userId) {
       const dbDoc = docById.get(did);
       if (!dbDoc) continue;
 
-      const haystack = `${dbDoc.name} ${dbDoc.category} ${dbDoc.type} ${ch.textOriginal || ''}`.toLowerCase();
+      if (strictItemTypes.length > 0 && !docMatchesStrictTypes(dbDoc, strictItemTypes)) {
+        continue;
+      }
+
+      const haystack = `${dbDoc.name} ${dbDoc.type} ${ch.textOriginal || ''}`.toLowerCase();
       const keywordMatch = labelTokens.some((tok) => haystack.includes(tok));
       const score = ch.denseScore || 0;
 
-      if (keywordMatch || score >= 0.52) {
+      if (keywordMatch || score >= 0.65) {
         chosenDoc = dbDoc;
         bestChunk = ch;
         break;
@@ -783,6 +797,8 @@ async function handlePrepareTask(understanding, rawText, userId) {
 }
 
 function filterByStrictDocTypes(retrievalResult, understanding, rawText = '') {
+  // Enforce strict docType matching when explicit document types or multi-word qualifiers
+  // (e.g. "passport", "cnic", "car insurance", "health insurance") are present in the query.
   const strictTypes = extractStrictDocTypes(understanding, rawText);
   if (strictTypes.length === 0 || !retrievalResult || !retrievalResult.docs) return retrievalResult;
 
@@ -852,7 +868,7 @@ async function handleSearchAndCompose(understanding, rawText, userId) {
   const meaningfulClosest = filterMeaningfulMatches(topDocs, understanding, rawText);
 
   if (meaningfulClosest.length > 0 && understanding.intent === 'find_documents') {
-    const items = await hydrateDocCards(meaningfulClosest);
+    const items = await hydrateDocCards(meaningfulClosest, userId);
     if (items.length > 0) {
       const msg =
         lang === 'roman_ur'
@@ -877,6 +893,36 @@ async function handleSearchAndCompose(understanding, rawText, userId) {
     }
   }
 
+  // Check if the user has newly uploaded documents still processing before saying not_found
+  const pendingDocs = await Document.find({
+    userId,
+    hidden: false,
+    deleted: false,
+    status: { $in: ['Uploaded', 'Queued', 'Processing', 'Pending Index'] },
+  })
+    .select('name processingStage status')
+    .sort({ createdAt: -1 })
+    .limit(3)
+    .lean();
+
+  if (pendingDocs.length > 0) {
+    const names = pendingDocs.map((d) => `"${d.name}" (${d.processingStage || d.status})`).join(', ');
+    const msg =
+      lang === 'roman_ur'
+        ? `Aapka naya document abhi process ho raha hai: ${names}. Processing mukammal hone ke baad dobara poochein.`
+        : `Your recently uploaded document is still being processed (${names}). Please try again in a moment once indexing finishes.`;
+    return {
+      type: 'processing',
+      message: msg,
+      items: [],
+      sources: [],
+      followUps: buildFollowUps('find_documents', lang),
+      confidence: 0,
+      verified: false,
+      fallbackLevel: 4,
+    };
+  }
+
   // Fallback ladder Step 4: Honest not_found + uploadSuggestion
   return notFoundResponse(lang, understanding.resolved_query || rawText);
 }
@@ -886,6 +932,8 @@ module.exports = {
   handleSummarizeDoc,
   handleCompareDocs,
   handlePrepareTask,
+  composeGroundedRag,
+  filterByStrictDocTypes,
   buildFollowUps,
   buildSourcesFromClaims,
   notFoundResponse,

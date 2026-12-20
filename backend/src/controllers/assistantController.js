@@ -30,7 +30,63 @@ exports.ask = async (req, res) => {
       uploadSuggestion: { label: 'Upload Document' },
       followUps: ['How many documents do I have?', 'Show my uploaded documents'],
       confidence: 0,
-      verified: true,
+      verified: false,
     });
+  }
+};
+
+exports.askStream = async (req, res) => {
+  res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
+  res.setHeader('Cache-Control', 'no-cache, no-transform');
+  res.setHeader('Connection', 'keep-alive');
+  if (typeof res.flushHeaders === 'function') res.flushHeaders();
+
+  let closed = false;
+  req.on('close', () => {
+    closed = true;
+  });
+
+  const sendEvent = (event, data) => {
+    if (closed || res.writableEnded) return;
+    res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
+  };
+
+  try {
+    const rawText = req.body.text !== undefined ? req.body.text : req.body.question;
+    const conversationId = req.body.conversationId;
+
+    const result = await runAssistant({
+      text: rawText,
+      userId: req.user.id,
+      conversationId,
+      onStage: async (stage) => {
+        sendEvent('stage', { stage });
+      },
+    });
+
+    if (closed) return;
+
+    if (result.httpStatus && result.httpStatus >= 400) {
+      sendEvent('error', { status: result.httpStatus, message: result.message || 'Invalid request.' });
+      return res.end();
+    }
+
+    const { httpStatus, ...payload } = result;
+    // Stream provisional answer chunks before sending the final verified payload
+    const words = String(payload.message || '').split(/(\s+)/);
+    for (let i = 0; i < words.length; i += 6) {
+      if (closed) break;
+      const chunk = words.slice(i, i + 6).join('');
+      if (chunk) sendEvent('delta', { text: chunk, provisional: true });
+    }
+
+    sendEvent('final', payload);
+    if (!res.writableEnded) res.end();
+  } catch (err) {
+    sendEvent('error', {
+      status: 200,
+      message: err.message || 'Could not complete streaming request.',
+    });
+    if (!res.writableEnded) res.end();
   }
 };

@@ -1,4 +1,5 @@
 // Comprehensive Automated Test Suite for 02 Document Processing Module
+process.env.NODE_ENV = 'test';
 require('dotenv').config({ path: require('path').resolve(__dirname, '../.env') });
 const { test, describe, before, after } = require('node:test');
 const assert = require('node:assert');

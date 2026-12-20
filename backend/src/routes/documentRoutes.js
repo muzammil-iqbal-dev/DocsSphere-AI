@@ -7,6 +7,7 @@ const {
   uploadDocument,
   getDocuments,
   getDocumentById,
+  getDocumentStatus,
   getFile,
   getPageImage,
   editPage,
@@ -33,7 +34,8 @@ router.put('/:id/pages/:index/text', editPage);
 router.post('/:id/reprocess', reprocessDocument);
 router.put('/:id/replace', upload.single('file'), replaceFile);
 
-// Get single document
+// Get single document & lightweight processing status
+router.get('/:id/status', getDocumentStatus);
 router.get('/:id', getDocumentById);
 
 // Stream original file for preview
