@@ -226,8 +226,8 @@ class QdrantVectorStoreProvider extends VectorStoreProvider {
           must: [
             { key: 'userId', match: { value: userId } },
             { key: 'docId', match: { value: docId } },
+            { key: 'docVersion', range: { lt: docVersion } },
           ],
-          must_not: [{ key: 'docVersion', match: { value: docVersion } }],
         },
       });
     }

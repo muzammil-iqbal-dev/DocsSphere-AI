@@ -14,7 +14,7 @@ class FactsService {
   static async syncDocumentFacts(doc, chunks = null, source = 'ocr') {
     if (!doc) return [];
     if (!chunks || chunks.length === 0 || !chunks[0]._id) {
-      const dbChunks = await Chunk.find({ docId: doc._id, docVersion: doc.docVersion || 1 });
+      const dbChunks = await Chunk.find({ docId: doc._id, docVersion: doc.docVersion || 1, chunkKind: { $ne: 'document_summary' } }, '_id pageNo textOriginal');
       if (dbChunks && dbChunks.length > 0) {
         chunks = dbChunks;
       } else if (!chunks || chunks.length === 0) {
@@ -214,7 +214,7 @@ class FactsService {
     const chunkNormalized = ChunkingService.normalizeText(chunkText).toLowerCase();
 
     if (!quoteNormalized || !chunkNormalized.includes(quoteNormalized)) {
-      console.warn(`[FactsService] Fact quote '${fact.sourceQuote}' failed verification against chunk.`);
+      console.warn('[FactsService] Fact verification failed.');
       return null;
     }
 

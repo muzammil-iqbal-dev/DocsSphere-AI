@@ -17,14 +17,14 @@ class ExpiryBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = controller.expiryState(doc);
-    Color bg = AppColors.successBg;
-    Color fg = AppColors.success;
+    Color bg = context.palette.successBg;
+    Color fg = context.palette.success;
     if (state == 'Expired') {
-      bg = AppColors.dangerBg;
-      fg = AppColors.danger;
+      bg = context.palette.dangerBg;
+      fg = context.palette.danger;
     } else if (state == 'Expiring Soon') {
-      bg = AppColors.warningBg;
-      fg = AppColors.warning;
+      bg = context.palette.warningBg;
+      fg = context.palette.warning;
     }
 
     return Container(

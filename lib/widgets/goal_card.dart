@@ -40,11 +40,11 @@ class GoalCard extends StatelessWidget {
                 width: 36,
                 height: 36,
                 decoration: BoxDecoration(
-                  color: AppColors.primaryPale,
+                  color: context.palette.primaryPale,
                   borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
                 child:
-                    const Icon(Icons.flag_outlined, color: AppColors.primary),
+                    Icon(Icons.flag_outlined, color: context.palette.primary),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -53,16 +53,16 @@ class GoalCard extends StatelessWidget {
                   children: [
                     Text(
                       g.title,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontWeight: FontWeight.w700,
-                        fontSize: 15.5,
-                        color: AppColors.ink,
+                        fontSize: 17,
+                        color: context.palette.ink,
                       ),
                     ),
                     Text(
                       g.description,
-                      style: const TextStyle(
-                        color: AppColors.muted,
+                      style: TextStyle(
+                        color: context.palette.muted,
                         fontSize: 12,
                       ),
                     ),
@@ -73,13 +73,13 @@ class GoalCard extends StatelessWidget {
                 tooltip: 'Goal options',
                 onSelected: (v) =>
                     v == 'Edit' ? onEditGoal?.call(g) : onDeleteGoal?.call(g),
-                itemBuilder: (_) => const [
+                itemBuilder: (_) => [
                   PopupMenuItem(value: 'Edit', child: Text('Edit goal')),
                   PopupMenuItem(
                     value: 'Delete',
                     child: Text(
                       'Delete goal',
-                      style: TextStyle(color: AppColors.danger),
+                      style: TextStyle(color: context.palette.danger),
                     ),
                   ),
                 ],
@@ -96,9 +96,11 @@ class GoalCard extends StatelessWidget {
                   child: LinearProgressIndicator(
                     value: percent / 100,
                     minHeight: 8,
-                    backgroundColor: AppColors.surfaceSubtle,
+                    backgroundColor: context.palette.surfaceSubtle,
                     valueColor: AlwaysStoppedAnimation<Color>(
-                      percent == 100 ? AppColors.success : AppColors.primary,
+                      percent == 100
+                          ? context.palette.success
+                          : context.palette.primary,
                     ),
                   ),
                 ),
@@ -106,10 +108,10 @@ class GoalCard extends StatelessWidget {
               const SizedBox(width: 12),
               Text(
                 '$percent%',
-                style: const TextStyle(
+                style: TextStyle(
                   fontWeight: FontWeight.w800,
                   fontSize: 14,
-                  color: AppColors.ink,
+                  color: context.palette.ink,
                 ),
               ),
             ],
@@ -117,14 +119,14 @@ class GoalCard extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             '$readyCount of $totalCount required documents verified & ready',
-            style: const TextStyle(fontSize: 12, color: AppColors.muted),
+            style: TextStyle(fontSize: 12, color: context.palette.muted),
           ),
           const Divider(height: 24),
           // Checklist items
           if (g.items.isEmpty)
-            const Text(
+            Text(
               'Add checklist items to track requirement status.',
-              style: TextStyle(color: AppColors.muted),
+              style: TextStyle(color: context.palette.muted),
             )
           else
             ...g.items.map((item) {
@@ -146,10 +148,10 @@ class GoalCard extends StatelessWidget {
                               : Icons.warning_amber_rounded,
                       size: 18,
                       color: valid
-                          ? AppColors.success
+                          ? context.palette.success
                           : d == null
-                              ? AppColors.muted
-                              : AppColors.warning,
+                              ? context.palette.muted
+                              : context.palette.warning,
                     ),
                     const SizedBox(width: 10),
                     Expanded(
@@ -162,15 +164,15 @@ class GoalCard extends StatelessWidget {
                               fontSize: 13,
                               fontWeight:
                                   valid ? FontWeight.w600 : FontWeight.w500,
-                              color: AppColors.ink,
+                              color: context.palette.ink,
                             ),
                           ),
                           if (d != null)
                             Text(
                               'Matched: ${d.name} (${controller.effectiveStatus(d)})',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 11,
-                                color: AppColors.muted,
+                                color: context.palette.muted,
                               ),
                             ),
                         ],

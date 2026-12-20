@@ -1,0 +1,6 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const Document = require('../src/models/Document');
+const ChunkingService = require('../src/services/chunkingService');
+const metadata = require('../src/services/semanticMetadataService');
+test('metadata failure does not log raw errors', async () => { const previous = [Document.updateOne, ChunkingService.createChunks, metadata.generateDocumentMetadata, console.warn]; const servicePath = require.resolve('../src/services/semanticIndexService'); delete require.cache[servicePath]; const messages = []; try { Document.updateOne = async () => ({}); metadata.generateDocumentMetadata = async () => { throw new Error('simulated secret'); }; ChunkingService.createChunks = () => { throw new Error('stop after metadata'); }; console.warn = (...args) => messages.push(args.join(' ')); const { indexDocument } = require(servicePath); await assert.rejects(indexDocument({ _id: 'synthetic', userId: 'u', text: 'Synthetic text', docVersion: 1 }), /stop after metadata/); assert.ok(messages.some(m => m.includes('enrichment skipped'))); assert.doesNotMatch(messages.join(' '), /simulated secret/); } finally { [Document.updateOne, ChunkingService.createChunks, metadata.generateDocumentMetadata, console.warn] = previous; delete require.cache[servicePath]; } });

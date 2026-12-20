@@ -1,237 +1,249 @@
 import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
+import '../workspace/workspace_controller.dart';
+import 'visuals.dart';
 
-import '../../theme/app_theme.dart';
-import '../../workspace/workspace_controller.dart';
-
-/// Reusable brand logo widget used in auth screen and sidebar.
-class BrandLogo extends StatelessWidget {
-  const BrandLogo({super.key, this.large = false});
-  final bool large;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: large ? 44 : 36,
-          height: large ? 44 : 36,
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [AppColors.primary, AppColors.secondary],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            borderRadius: BorderRadius.circular(large ? 12 : 9),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.primary.withValues(alpha: 0.25),
-                blurRadius: 8,
-                offset: const Offset(0, 2),
-              ),
-            ],
-          ),
-          child: Icon(Icons.auto_stories, color: Colors.white, size: large ? 24 : 19),
-        ),
-        const SizedBox(width: 12),
-        Flexible(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                'DocSphereAI',
-                style: TextStyle(
-                  fontSize: large ? 20 : 16,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.3,
-                  color: AppColors.ink,
-                ),
-              ),
-              Text(
-                'YOUR SECOND BRAIN',
-                style: TextStyle(
-                  fontSize: large ? 10 : 8.5,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 1.0,
-                  color: AppColors.muted,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-/// Left sidebar navigation for the workspace.
 class NavSidebar extends StatelessWidget {
-  const NavSidebar({super.key, required this.controller});
+  const NavSidebar(
+      {super.key,
+      required this.controller,
+      this.collapsed = false,
+      this.onNavigate});
   final WorkspaceController controller;
-
+  final bool collapsed;
+  final VoidCallback? onNavigate;
   @override
   Widget build(BuildContext context) {
-    final nav = controller.admin ? controller.adminNav : controller.ownerNav;
-    final sections = nav.map((e) => e.$1).toSet().toList();
-
-    return Container(
-      width: 256,
-      decoration: const BoxDecoration(
-        color: AppColors.surface,
-        border: Border(right: BorderSide(color: AppColors.line)),
-      ),
-      child: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 20, 16, 18),
-              child: const BrandLogo(),
-            ),
-            const Divider(height: 1),
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                children: [
-                  for (final section in sections) ...[
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 16, 12, 6),
-                      child: Text(
-                        section.toUpperCase(),
-                        style: const TextStyle(
-                          color: AppColors.mutedLight,
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 1.2,
-                        ),
-                      ),
-                    ),
-                    for (final item in nav.where((x) => x.$1 == section))
-                      _NavItem(item: item, controller: controller),
-                  ],
-                ],
-              ),
-            ),
-            const Divider(height: 1),
-            _UserFooter(controller: controller),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _NavItem extends StatelessWidget {
-  const _NavItem({required this.item, required this.controller});
-  final (String, IconData, String) item;
-  final WorkspaceController controller;
-
-  @override
-  Widget build(BuildContext context) {
-    final label = item.$3;
-    final icon = item.$2;
-    final active = controller.page == label ||
-        (controller.page == 'Document Details' && label == 'Document Library');
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
-      child: Material(
-        color: active ? AppColors.primaryPale : Colors.transparent,
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(AppRadius.md),
-          onTap: () => controller.go(
-            label,
-            onError: () => controller.toast(
-              'Admin accounts cannot open private document workspaces.',
-              error: true,
-            ),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            child: Row(
-              children: [
-                Icon(icon, size: 19, color: active ? AppColors.primary : AppColors.muted),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: active ? AppColors.primary : AppColors.inkSubtle,
-                      fontSize: 13.5,
-                      fontWeight: active ? FontWeight.w700 : FontWeight.w500,
-                    ),
-                  ),
-                ),
-                if (active)
-                  Container(
-                    width: 4,
-                    height: 16,
-                    decoration: BoxDecoration(
-                      color: AppColors.primary,
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _UserFooter extends StatelessWidget {
-  const _UserFooter({required this.controller});
-  final WorkspaceController controller;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      child: Row(
-        children: [
-          CircleAvatar(
-            radius: 17,
-            backgroundColor: controller.admin ? AppColors.adminPurpleBg : AppColors.primaryPale,
-            child: Text(
-              WorkspaceController.initials(controller.userName),
-              style: TextStyle(
-                color: controller.admin ? AppColors.adminPurple : AppColors.primary,
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  controller.userName,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: AppColors.ink),
-                ),
-                Text(
-                  controller.admin ? 'Administrator' : 'Document Owner',
-                  style: const TextStyle(fontSize: 11, color: AppColors.muted),
-                ),
-              ],
-            ),
-          ),
-          IconButton(
-            tooltip: 'Log out',
-            icon: const Icon(Icons.logout, size: 18),
-            onPressed: () => controller.confirmLogout(context),
-          ),
+    final c = controller, p = context.palette;
+    final nav = c.admin ? c.adminNav : c.ownerNav;
+    final small = context.shortWindow;
+    final sections = <String, List<String>>{
+      if (c.admin)
+        'Management': [
+          for (final item in nav)
+            if (item.$1 == 'Management') item.$3
+        ]
+      else ...{
+        'Workspace': [
+          'Home',
+          'Document Library',
+          'Smart Search',
+          'AI Assistant',
+          'Life Canvas'
         ],
-      ),
-    );
+        'Collections': [
+          'Favourites',
+          'Pinned Documents',
+          'Hidden Documents',
+          'Deleted Documents'
+        ],
+        'Planning': ['Goal Dashboard', 'Calendar', 'Expiry Tracking'],
+      }
+    };
+    void go(String label) {
+      onNavigate?.call();
+      c.go(label,
+          onError: () => c.toast(
+              'Admin accounts cannot open private document workspaces.',
+              error: true));
+    }
+
+    final wide = MediaQuery.sizeOf(context).width >= 1320;
+    Widget entry(String label) {
+      final item = nav.firstWhere((e) => e.$3 == label);
+      final active = c.page == label ||
+          (c.page == 'Document Details' && label == 'Document Library');
+      final glyph = switch (label) {
+        'Home' => Icons.home_outlined,
+        'AI Assistant' => Icons.auto_awesome_outlined,
+        'Calendar' => Icons.calendar_month_outlined,
+        'Expiry Tracking' => Icons.schedule_outlined,
+        _ => item.$2
+      };
+      final count = label == 'Expiry Tracking'
+          ? c.expiryDocs.where((d) => c.expiryState(d) != 'Valid').length
+          : 0;
+      return Tooltip(
+          message: collapsed ? label : '',
+          child: Semantics(
+              selected: active,
+              label: collapsed ? label : null,
+              child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 1),
+                  child: Material(
+                      color: active ? p.primaryPale : Colors.transparent,
+                      animationDuration: context.reduceMotion
+                          ? Duration.zero
+                          : LayoutTokens.fast,
+                      borderRadius: BorderRadius.circular(8),
+                      child: InkWell(
+                          onTap: () => go(label),
+                          borderRadius: BorderRadius.circular(8),
+                          child: Container(
+                              constraints:
+                                  BoxConstraints(minHeight: small ? 34 : 39),
+                              padding: EdgeInsets.symmetric(
+                                  horizontal: collapsed ? 0 : 11, vertical: 5),
+                              child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(glyph,
+                                        size: 20,
+                                        color: active ? p.primary : p.muted),
+                                    if (!collapsed) ...[
+                                      const SizedBox(width: 12),
+                                      Expanded(
+                                          child: Text(label,
+                                              style: TextStyle(
+                                                  fontSize: wide ? 14 : 13.5,
+                                                  color: active
+                                                      ? p.primary
+                                                      : p.inkSubtle,
+                                                  fontWeight: active
+                                                      ? FontWeight.w600
+                                                      : FontWeight.w500))),
+                                      if (count > 0)
+                                        Container(
+                                            padding: const EdgeInsets.symmetric(
+                                                horizontal: 7, vertical: 2),
+                                            decoration: BoxDecoration(
+                                                color: p.dangerBg,
+                                                borderRadius:
+                                                    BorderRadius.circular(7)),
+                                            child: Text('$count',
+                                                style: TextStyle(
+                                                    color: p.danger,
+                                                    fontSize: 12,
+                                                    fontWeight:
+                                                        FontWeight.w600)))
+                                    ]
+                                  ])))))));
+    }
+
+    final avatar = CircleAvatar(
+        radius: 18,
+        backgroundColor: p.primaryPale,
+        child: Text(WorkspaceController.initials(c.userName),
+            style: TextStyle(
+                color: p.primary, fontSize: 13, fontWeight: FontWeight.w700)));
+    return AnimatedContainer(
+        duration: context.reduceMotion ? Duration.zero : LayoutTokens.motion,
+        curve: Curves.easeOutCubic,
+        width: collapsed
+            ? 76
+            : wide
+                ? 242
+                : 224,
+        clipBehavior: Clip.hardEdge,
+        decoration: BoxDecoration(
+            color: p.surface, border: Border(right: BorderSide(color: p.line))),
+        child: OverflowBox(
+            alignment: Alignment.centerLeft,
+            minWidth: collapsed
+                ? 76
+                : wide
+                    ? 242
+                    : 224,
+            maxWidth: collapsed
+                ? 76
+                : wide
+                    ? 242
+                    : 224,
+            child: SafeArea(
+                child: Column(children: [
+              SizedBox(
+                  height: small ? 60 : 68,
+                  child: Align(
+                      alignment:
+                          collapsed ? Alignment.center : Alignment.centerLeft,
+                      child: Padding(
+                          padding: EdgeInsets.symmetric(
+                              horizontal: collapsed ? 0 : 20),
+                          child: BrandLogo(compact: collapsed)))),
+              Expanded(
+                  child: ListView(
+                      padding: EdgeInsets.symmetric(horizontal: wide ? 15 : 11),
+                      children: [
+                    for (final group in sections.entries) ...[
+                      if (collapsed)
+                        const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 10),
+                            child: Divider())
+                      else
+                        Padding(
+                            padding: EdgeInsets.fromLTRB(
+                                12, small ? 12 : 18, 0, small ? 6 : 9),
+                            child: Text(group.key.toUpperCase(),
+                                style: TextStyle(
+                                    color: p.muted,
+                                    fontSize: 10.5,
+                                    letterSpacing: 1.25,
+                                    fontWeight: FontWeight.w600))),
+                      ...group.value.map(entry)
+                    ],
+                    if (MediaQuery.sizeOf(context).height < 600) ...[
+                      if (!c.admin) entry('Report Issue'),
+                      entry('Settings')
+                    ]
+                  ])),
+              const Divider(),
+              Padding(
+                  padding: EdgeInsets.symmetric(
+                      horizontal: 12, vertical: small ? 6 : 11),
+                  child: Column(children: [
+                    if (MediaQuery.sizeOf(context).height >= 600) ...[
+                      if (!c.admin) entry('Report Issue'),
+                      entry('Settings'),
+                      const Divider(height: 18)
+                    ],
+                    Row(children: [
+                      Expanded(
+                          child: Tooltip(
+                              message: 'Profile',
+                              child: InkWell(
+                                  onTap: () => go('Profile'),
+                                  borderRadius: BorderRadius.circular(8),
+                                  child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 5, vertical: 4),
+                                      child: Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
+                                          children: [
+                                            avatar,
+                                            if (!collapsed) ...[
+                                              const SizedBox(width: 10),
+                                              Expanded(
+                                                  child: Column(
+                                                      crossAxisAlignment:
+                                                          CrossAxisAlignment
+                                                              .start,
+                                                      children: [
+                                                    Text(c.userName,
+                                                        maxLines: 1,
+                                                        overflow: TextOverflow
+                                                            .ellipsis,
+                                                        style: const TextStyle(
+                                                            fontWeight:
+                                                                FontWeight
+                                                                    .w600)),
+                                                    Text(
+                                                        c.admin
+                                                            ? 'Administrator'
+                                                            : 'Document owner',
+                                                        style: Theme.of(context)
+                                                            .textTheme
+                                                            .bodySmall)
+                                                  ]))
+                                            ]
+                                          ]))))),
+                      if (!collapsed)
+                        IconButton(
+                            tooltip: 'Log out',
+                            onPressed: () => c.confirmLogout(context),
+                            icon: const Icon(Icons.logout, size: 19))
+                    ])
+                  ]))
+            ]))));
   }
 }

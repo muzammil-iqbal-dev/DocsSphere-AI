@@ -25,20 +25,20 @@ class _AccountsScreenState extends State<AccountsScreen> {
               width: 140,
               child: Text(
                 label,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.muted,
+                  color: context.palette.muted,
                 ),
               ),
             ),
             Expanded(
               child: Text(
                 value,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.ink,
+                  color: context.palette.ink,
                 ),
               ),
             ),
@@ -53,49 +53,56 @@ class _AccountsScreenState extends State<AccountsScreen> {
         title: const Text('Account Administration'),
         content: SizedBox(
           width: 520,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _detailField('User ID', a.id ?? 'N/A'),
-                _detailField('Full Name', a.name),
-                _detailField('Email', a.email),
-                _detailField('Status', a.status),
-                _detailField('Uploaded Docs', '${a.docCount} document(s)'),
-                if (a.documents.isNotEmpty) ...[
-                  const SizedBox(height: 6),
-                  const Text('Documents', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5)),
-                  const SizedBox(height: 6),
-                  SizedBox(
-                    height: 120,
-                    child: ListView(
-                      shrinkWrap: true,
-                      children: a.documents.map((document) {
-                        final name = document['name']?.toString() ?? 'Unnamed document';
-                        final category = document['category']?.toString() ?? 'Other';
-                        return ListTile(
-                          dense: true,
-                          leading: const Icon(Icons.description_outlined, size: 18),
-                          title: Text(name, style: const TextStyle(fontSize: 12.5)),
-                          subtitle: Text(category, style: const TextStyle(fontSize: 11)),
-                        );
-                      }).toList(),
-                    ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _detailField('User ID', a.id ?? 'N/A'),
+              _detailField('Full Name', a.name),
+              _detailField('Email', a.email),
+              _detailField('Status', a.status),
+              _detailField('Uploaded Docs', '${a.docCount} document(s)'),
+              if (a.documents.isNotEmpty) ...[
+                const SizedBox(height: 6),
+                const Text('Documents',
+                    style:
+                        TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5)),
+                const SizedBox(height: 6),
+                SizedBox(
+                  height: 120,
+                  child: ListView(
+                    shrinkWrap: true,
+                    children: a.documents.map((document) {
+                      final name =
+                          document['name']?.toString() ?? 'Unnamed document';
+                      final category =
+                          document['category']?.toString() ?? 'Other';
+                      return ListTile(
+                        dense: true,
+                        leading:
+                            const Icon(Icons.description_outlined, size: 18),
+                        title:
+                            Text(name, style: const TextStyle(fontSize: 12.5)),
+                        subtitle: Text(category,
+                            style: const TextStyle(fontSize: 11)),
+                      );
+                    }).toList(),
                   ),
-                ],
-                _detailField(
-                  'Created Date',
-                  WorkspaceController.formatDate(a.created),
-                ),
-                _detailField('Last Activity', a.last),
-                const SizedBox(height: 12),
-                const NoticeBanner(
-                  message:
-                      'Document privacy boundary: Only aggregate document counts are visible. Personal filenames, OCR texts, and files are hidden from Admin tools.',
-                  isSuccess: true,
                 ),
               ],
-            ),
+              _detailField(
+                'Created Date',
+                WorkspaceController.formatDate(a.created),
+              ),
+              _detailField('Last Activity', a.last),
+              const SizedBox(height: 12),
+              const NoticeBanner(
+                message:
+                    'Document privacy boundary: Only aggregate document counts are visible. Personal filenames, OCR texts, and files are hidden from Admin tools.',
+                isSuccess: true,
+              ),
+            ],
+          ),
         ),
         actions: [
           TextButton(
@@ -104,13 +111,15 @@ class _AccountsScreenState extends State<AccountsScreen> {
           ),
           if (a.status == 'Active')
             FilledButton(
-              style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
+              style: FilledButton.styleFrom(
+                  backgroundColor: context.palette.danger),
               onPressed: () => Navigator.pop(context, 'Suspend'),
               child: const Text('Suspend Account'),
             )
           else
             FilledButton(
-              style: FilledButton.styleFrom(backgroundColor: AppColors.success),
+              style: FilledButton.styleFrom(
+                  backgroundColor: context.palette.success),
               onPressed: () => Navigator.pop(context, 'Reactivate'),
               child: const Text('Reactivate Account'),
             ),
@@ -124,7 +133,9 @@ class _AccountsScreenState extends State<AccountsScreen> {
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: Text(isSuspend ? 'Confirm Suspend Account' : 'Confirm Reactivate Account'),
+          title: Text(isSuspend
+              ? 'Confirm Suspend Account'
+              : 'Confirm Reactivate Account'),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -139,16 +150,17 @@ class _AccountsScreenState extends State<AccountsScreen> {
                 width: double.infinity,
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: AppColors.surfaceSubtle,
+                  color: context.palette.surfaceSubtle,
                   borderRadius: BorderRadius.circular(AppRadius.sm),
-                  border: Border.all(color: AppColors.line),
+                  border: Border.all(color: context.palette.line),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     SelectableText(
                       'User ID: ${a.id ?? 'N/A'}',
-                      style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5),
+                      style: const TextStyle(
+                          fontWeight: FontWeight.w700, fontSize: 12.5),
                     ),
                     const SizedBox(height: 4),
                     Text('Name: ${a.name}'),
@@ -165,7 +177,9 @@ class _AccountsScreenState extends State<AccountsScreen> {
             ),
             FilledButton(
               style: FilledButton.styleFrom(
-                backgroundColor: isSuspend ? AppColors.danger : AppColors.success,
+                backgroundColor: isSuspend
+                    ? context.palette.danger
+                    : context.palette.success,
               ),
               onPressed: () => Navigator.pop(ctx, true),
               child: Text(isSuspend ? 'Confirm Suspend' : 'Confirm Reactivate'),
@@ -196,14 +210,14 @@ class _AccountsScreenState extends State<AccountsScreen> {
     return PageShell(
       title: 'Manage Accounts',
       description:
-          'Review account identities, verify operational status, and manage suspension policies.',
+          'Find an account to review its details or change its access.',
       content: [
         Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: AppColors.surface,
+            color: context.palette.surface,
             borderRadius: BorderRadius.circular(AppRadius.lg),
-            border: Border.all(color: AppColors.line),
+            border: Border.all(color: context.palette.line),
           ),
           child: Wrap(
             spacing: 12,
@@ -229,7 +243,7 @@ class _AccountsScreenState extends State<AccountsScreen> {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
                 decoration: BoxDecoration(
-                  border: Border.all(color: AppColors.line),
+                  border: Border.all(color: context.palette.line),
                   borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
                 child: DropdownButtonHideUnderline(
@@ -258,46 +272,60 @@ class _AccountsScreenState extends State<AccountsScreen> {
           child: Column(
             children: [
               if (list.isEmpty)
-                const Padding(
+                Padding(
                   padding: EdgeInsets.all(32),
                   child: Text(
                     'No accounts match the criteria.',
-                    style: TextStyle(color: AppColors.muted),
+                    style: TextStyle(color: context.palette.muted),
                   ),
                 )
               else
                 ...list.map(
-                  (a) => ListTile(
-                    leading: CircleAvatar(
-                      backgroundColor: AppColors.primaryPale,
-                      child: Text(
-                        WorkspaceController.initials(a.name),
-                        style: const TextStyle(
-                          color: AppColors.primary,
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                    title: Text(
-                      a.name,
-                      style: const TextStyle(fontWeight: FontWeight.w700),
-                    ),
-                    subtitle: Text(
-                      '${a.email} · ${a.docCount} docs · ID: ${a.id ?? 'N/A'} · Registered ${WorkspaceController.formatDate(a.created)}',
-                    ),
-                    trailing: Wrap(
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      spacing: 8,
-                      children: [
-                        StatusBadge(label: a.status),
-                        OutlinedButton(
-                          onPressed: () => _accountDetails(a),
-                          child: const Text('Manage'),
-                        ),
-                      ],
-                    ),
-                  ),
+                  (a) => LayoutBuilder(builder: (context, box) {
+                    final actions = Wrap(
+                        spacing: 12,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          StatusBadge(label: a.status, compact: true),
+                          OutlinedButton(
+                              onPressed: () => _accountDetails(a),
+                              child: const Text('Manage'))
+                        ]);
+                    return Container(
+                        padding: const EdgeInsets.symmetric(
+                            vertical: 14, horizontal: 6),
+                        decoration: BoxDecoration(
+                            border: Border(
+                                bottom:
+                                    BorderSide(color: context.palette.line))),
+                        child: Row(children: [
+                          CircleAvatar(
+                              backgroundColor: context.palette.primaryPale,
+                              child: Text(WorkspaceController.initials(a.name),
+                                  style: TextStyle(
+                                      color: context.palette.primary,
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w600))),
+                          const SizedBox(width: 14),
+                          Expanded(
+                              child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                Text(a.name,
+                                    style:
+                                        Theme.of(context).textTheme.titleSmall),
+                                Text(
+                                    "${a.email} · ${a.docCount} docs · ID: ${a.id ?? 'N/A'} · Registered ${WorkspaceController.formatDate(a.created)}",
+                                    style:
+                                        Theme.of(context).textTheme.bodySmall),
+                                if (box.maxWidth < 620) ...[
+                                  const SizedBox(height: 8),
+                                  actions
+                                ]
+                              ])),
+                          if (box.maxWidth >= 620) actions
+                        ]));
+                  }),
                 ),
             ],
           ),

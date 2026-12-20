@@ -1,8 +1,8 @@
 // OCR & Text Extraction Service using pdf-parse, tesseract.js & mammoth
 const fs = require('fs');
 const path = require('path');
-const pdfParse = require('pdf-parse');
-const { createWorker } = require('tesseract.js');
+const { Worker, parentPort, workerData } = require('worker_threads');
+const { extractPages } = require('./scannedPages');
 let mammoth = null;
 try {
   mammoth = require('mammoth');
@@ -38,7 +38,46 @@ class OcrService {
    * @param {string} mimeType File MIME type
    * @returns {Promise<{text: string, confidence: number, status: string}>}
    */
-  static async extractText(filePath, mimeType) {
+  static async extractText(filePath, mimeType, { onProgress = () => {}, signal } = {}) {
+    const worker = new Worker(__filename, {
+      workerData: { filePath, mimeType }, stdout: true, stderr: true,
+    });
+    worker.stdout.resume();
+    worker.stderr.resume();
+    let timer, deadline;
+    try {
+      return await new Promise((resolve, reject) => {
+        const fail = () => reject(new Error('Extraction failed'));
+        const timeout = () => resolve({ status: 'Failed', error: 'Text extraction timed out.', confidence: 0, text: '' });
+        const reset = () => {
+          clearTimeout(timer);
+          timer = setTimeout(timeout, 30000);
+        };
+        reset();
+        deadline = setTimeout(timeout, 240000);
+        if (signal?.aborted) return fail();
+        signal?.addEventListener('abort', fail, { once: true });
+        worker.on('error', fail);
+        worker.once('exit', fail);
+        worker.on('message', ({ progress, result }) => {
+          if (progress) {
+            reset();
+            onProgress(progress);
+          } else {
+            resolve(result);
+          }
+        });
+      });
+    } catch {
+      return { status: 'Failed', error: 'Could not extract text from the original.', text: '', confidence: 0 };
+    } finally {
+      clearTimeout(timer);
+      clearTimeout(deadline);
+      await worker.terminate();
+    }
+  }
+
+  static async _read(filePath, mimeType = '') {
     try {
       if (!fs.existsSync(filePath)) {
         return {
@@ -51,10 +90,9 @@ class OcrService {
 
       const ext = path.extname(filePath).toLowerCase();
 
-      if (mimeType === 'application/pdf' || ext === '.pdf') {
-        return await this._extractPdf(filePath);
-      } else if (mimeType.startsWith('image/') || ['.png', '.jpg', '.jpeg', '.webp', '.tiff'].includes(ext)) {
-        return await this._extractImage(filePath);
+      const pdf = mimeType === 'application/pdf' || ext === '.pdf';
+      if (pdf || mimeType.startsWith('image/') || ['.png', '.jpg', '.jpeg', '.webp', '.tiff'].includes(ext)) {
+        return await extractPages(filePath, pdf, progress => parentPort.postMessage({ progress }), cleanExtractedSymbols, structuredPage);
       } else if (ext === '.docx' && mammoth) {
         return await this._extractDocx(filePath);
       } else if (ext === '.pptx' && JSZip) {
@@ -80,13 +118,12 @@ class OcrService {
         } catch (_) {
           return {
             text: '',
-            confidence: 50,
-            status: 'Ready',
+            confidence: 0,
+            status: 'Failed',
           };
         }
       }
     } catch (err) {
-      console.error('[OcrService Error]', err.message);
       return {
         text: '',
         confidence: 0,
@@ -178,162 +215,6 @@ class OcrService {
     }
   }
 
-  static async _extractPdf(filePath) {
-    try {
-      const dataBuffer = fs.readFileSync(filePath);
-      let rawText = '';
-      let numPages = 1;
-      let pageTexts = [];
-
-      if (typeof pdfParse === 'function') {
-        const pdfData = await pdfParse(dataBuffer);
-        rawText = (pdfData.text || '').trim();
-        numPages = pdfData.numpages || 1;
-      } else if (pdfParse && pdfParse.PDFParse) {
-        const parser = new pdfParse.PDFParse({ data: dataBuffer });
-        const res = await parser.getText();
-        // V2 getText() embeds page markers like "-- 1 of 3 --"; strip them
-        rawText = (res.text || '')
-          .replace(/\n*--\s*\d+\s+of\s+\d+\s*--\n*/g, '\n')
-          .trim();
-        numPages = (res.pages && res.pages.length) || 1;
-        pageTexts = (res.pages || []).map((page) => cleanExtractedSymbols(page.text || ''));
-        await parser.destroy().catch(() => {});
-      }
-
-      if (rawText.length === 0) {
-        return await this._ocrScannedPdf(filePath, numPages);
-      }
-
-      // Compute an estimate of text readability
-      rawText = cleanExtractedSymbols(rawText);
-      const words = rawText.split(/\s+/).filter(Boolean);
-      const confidence = words.length > 10 ? 95 : 65;
-
-      return {
-        text: rawText,
-        confidence,
-        status: confidence >= 70 ? 'Ready' : 'Needs Review',
-        pages: numPages,
-        structuredPages: pageTexts.length
-          ? pageTexts.map((part, i) => structuredPage(i + 1, `Page ${i + 1}`, part))
-          : rawText.split(/\f/).filter((s) => s.trim()).map((part, i) => structuredPage(i + 1, `Page ${i + 1}`, part)),
-      };
-    } catch (err) {
-      return {
-        text: '',
-        confidence: 0,
-        status: 'Failed',
-        error: err.message,
-      };
-    }
-  }
-
-  static async _ocrScannedPdf(filePath, numPages) {
-    let worker;
-    const fs = require('fs');
-    const os = require('os');
-    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'docsphere-pdf-ocr-'));
-    try {
-      const mupdf = await import('mupdf');
-      const pdfDoc = mupdf.Document.openDocument(fs.readFileSync(filePath), 'application/pdf');
-      const pageCount = Math.min(
-        numPages,
-        Math.max(1, Math.ceil((await pdfDoc.getPage(1)).getText().then((text) => text.length / 1500)))
-      );
-      const imageFiles = [];
-      for (let i = 0; i < pageCount; i++) {
-        const img = await mupdf.getPageImage(pdfDoc, i + 1, 300);
-        const imgPath = path.join(tmpDir, `page-${i + 1}.png`);
-        fs.writeFileSync(imgPath, img);
-        imageFiles.push(imgPath);
-      }
-      await pdfDoc.close();
-      worker = createWorker({
-        logger: (m) => console.log('[Tesseract]', m),
-        errorHandler: (err) => console.error('[Tesseract Error]', err),
-      });
-      await worker.load();
-      await worker.loadLanguage('eng');
-      await worker.initialize('eng');
-      await worker.setParameters({
-        tessedit_pageseg_mode: 1,
-        classify_bln_numeric_mode: 1,
-        tessedit_char_whitelist: '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ.,-;:!?"\'()[]{}<>/\\|`~@#$%^&*+=_ ',
-      });
-
-      const results = [];
-      for (const imgPath of imageFiles) {
-        const { data: { text, confidence } } = await worker.recognize(imgPath);
-        results.push({ text, confidence });
-      }
-      await worker.terminate();
-
-      const combinedText = results.map((r) => r.text).join('\n');
-      const structured = combinedText.split(/\f/).filter((s) => s.trim()).map((part, i) => structuredPage(i + 1, `Page ${i + 1}`, part));
-
-      return {
-        text: cleanExtractedSymbols(combinedText),
-        confidence: 85,
-        status: 'Ready',
-        pages: numPages,
-        structuredPages: structured,
-      };
-    } catch (e) {
-      return {
-        text: '',
-        confidence: 0,
-        status: 'Failed',
-        error: e.message,
-      };
-    } finally {
-      try { fs.rmSync(tmpDir, { recursive: true, force: true }); } catch (_) {}
-    }
-  }
-
-  static async _extractImage(filePath) {
-    const ext = path.extname(filePath).toLowerCase();
-    let mime = '';
-    if (ext === '.png') mime = 'image/png';
-    else if (ext === '.webp') mime = 'image/webp';
-    else if (ext === '.tiff' || ext === '.tif') mime = 'image/tiff';
-    else mime = 'image/jpeg';
-
-    let worker;
-    try {
-      worker = createWorker({
-        logger: (m) => console.log('[Tesseract]', m),
-        errorHandler: (err) => console.error('[Tesseract Error]', err),
-      });
-      await worker.load();
-      await worker.loadLanguage('eng');
-      await worker.initialize('eng');
-      await worker.setParameters({
-        tessedit_pageseg_mode: 1,
-        classify_bln_numeric_mode: 1,
-        tessedit_char_whitelist: '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ.,-;:!?"\'()[]{}<>/\\|`~@#$%^&*+=_ ',
-      });
-
-      const { data: { text, confidence } } = await worker.recognize(filePath);
-      return {
-        text: cleanExtractedSymbols(text),
-        confidence,
-        status: 'Ready',
-      };
-    } catch (e) {
-      return {
-        text: '',
-        confidence: 0,
-        status: 'Failed',
-        error: e.message,
-      };
-    } finally {
-      if (worker) {
-        await worker.terminate();
-      }
-    }
-  }
-
   static async _extractXlsx(filePath) {
     try {
       const buf = fs.readFileSync(filePath);
@@ -388,3 +269,10 @@ class OcrService {
 
 module.exports = OcrService;
 
+
+if (parentPort && workerData?.filePath) {
+  OcrService._read(workerData.filePath, workerData.mimeType).then(result => {
+    if (result.status === 'Failed') result.error = 'Could not extract text from the original.';
+    parentPort.postMessage({ result });
+  });
+}

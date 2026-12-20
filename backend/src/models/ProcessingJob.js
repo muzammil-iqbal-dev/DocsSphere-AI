@@ -46,6 +46,7 @@ const processingJobSchema = new mongoose.Schema(
         'Generating embeddings',
         'Indexing',
         'Ready',
+        'Needs Review',
         'Failed',
       ],
       default: 'Queued',

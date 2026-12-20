@@ -10,19 +10,21 @@ class HealthScreen extends StatelessWidget {
 
   const HealthScreen({super.key, required this.controller});
 
-  Widget _title(String text, {Widget? trailing, IconData? icon}) => Row(
+  Widget _title(BuildContext context, String text,
+          {Widget? trailing, IconData? icon}) =>
+      Row(
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 18, color: AppColors.primary),
+            Icon(icon, size: 18, color: context.palette.primary),
             const SizedBox(width: 8),
           ],
           Expanded(
             child: Text(
               text,
-              style: const TextStyle(
-                fontSize: 15.5,
+              style: TextStyle(
+                fontSize: 17,
                 fontWeight: FontWeight.w700,
-                color: AppColors.ink,
+                color: context.palette.ink,
               ),
             ),
           ),
@@ -41,11 +43,16 @@ class HealthScreen extends StatelessWidget {
     return PageShell(
       title: 'Usage & Service Health',
       description:
-          'Telemetry signals, latency, and uptime across microservices.',
+          'Review service status, response times and processing failures.',
       content: [
+        if (c.adminDataLoading) const LinearProgressIndicator(minHeight: 2),
         LayoutBuilder(
           builder: (context, box) {
-            final count = box.maxWidth > 950 ? 4 : 2;
+            final count = box.maxWidth > 950
+                ? 4
+                : box.maxWidth > 540
+                    ? 2
+                    : 1;
 
             return GridView.count(
               shrinkWrap: true,
@@ -53,7 +60,8 @@ class HealthScreen extends StatelessWidget {
               crossAxisCount: count,
               mainAxisSpacing: 14,
               crossAxisSpacing: 14,
-              childAspectRatio: 2.3,
+              childAspectRatio:
+                  (box.maxWidth - (count - 1) * 14) / (count * 132),
               children: [
                 StatCard(
                   label: 'Active accounts',
@@ -72,14 +80,16 @@ class HealthScreen extends StatelessWidget {
                   value: '${usage['failedProcessing'] ?? 0}',
                   icon: Icons.error_outline,
                   detail: 'Documents with failed processing',
-                  accentColor: AppColors.secondary,
+                  accentColor: context.palette.secondary,
                 ),
                 StatCard(
                   label: 'Services available',
-                  value: '${services.where((s) => s['status'] == 'Ready' || s['status'] == 'Configured').length}/${services.length}',
+                  value:
+                      '${services.where((s) => s['status'] == 'Ready' || s['status'] == 'Configured').length}/${services.length}',
                   icon: Icons.speed_outlined,
-                  detail: 'Live checks at ${c.adminOverview['checkedAt'] ?? 'unknown time'}',
-                  accentColor: AppColors.primary,
+                  detail:
+                      'Checked ${c.adminOverview['checkedAt'] ?? 'unknown time'}',
+                  accentColor: context.palette.primary,
                 ),
               ],
             );
@@ -92,11 +102,21 @@ class HealthScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _title(
-                'Operational backend telemetry',
+                context,
+                'Service status',
                 icon: Icons.health_and_safety_outlined,
               ),
               const SizedBox(height: 12),
-              ...(services.isEmpty ? [<String, dynamic>{'name': 'Service telemetry', 'status': 'Unavailable', 'detail': 'Could not load service checks.'}] : services).map(
+              ...(services.isEmpty
+                      ? [
+                          <String, dynamic>{
+                            'name': 'Service telemetry',
+                            'status': 'Unavailable',
+                            'detail': 'Could not load service checks.'
+                          }
+                        ]
+                      : services)
+                  .map(
                 (s) => ListTile(
                   contentPadding: EdgeInsets.zero,
                   title: Text(
@@ -106,9 +126,11 @@ class HealthScreen extends StatelessWidget {
                   subtitle: Text([
                     s['detail']?.toString() ?? '',
                     if (s['responseTimeMs'] is num) '${s['responseTimeMs']} ms',
-                    if (s['lastKnownAt'] != null) 'Last available ${s['lastKnownAt']}',
+                    if (s['lastKnownAt'] != null)
+                      'Last available ${s['lastKnownAt']}',
                   ].where((part) => part.isNotEmpty).join(' · ')),
-                  trailing: StatusBadge(label: s['status']?.toString() ?? 'Unknown'),
+                  trailing:
+                      StatusBadge(label: s['status']?.toString() ?? 'Unknown'),
                 ),
               ),
             ],

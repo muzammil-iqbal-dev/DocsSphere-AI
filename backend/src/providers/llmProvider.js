@@ -75,7 +75,7 @@ class GeminiLlmProvider extends LlmProvider {
       },
     });
 
-    const result = await model.generateContent(prompt);
+    const result = await model.generateContent(prompt, { timeout: 7000 });
     const text = result.response.text();
     return JSON.parse(text);
   }

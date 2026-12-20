@@ -4,7 +4,7 @@ class LocalPick {
     this.name,
     this.size,
     this.extension, {
-    this.status = 'Processing',
+    this.status = 'Pending upload',
     this.path,
     this.bytes,
   });

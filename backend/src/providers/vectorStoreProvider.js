@@ -126,7 +126,7 @@ class AtlasVectorStoreProvider extends VectorStoreProvider {
       });
     }
     for (const { userId, docId, docVersion } of docVersions.values()) {
-      await Chunk.deleteMany({ userId, docId, docVersion: { $ne: docVersion } });
+      await Chunk.deleteMany({ userId, docId, docVersion: { $lt: docVersion } });
     }
 
     return result;
@@ -286,7 +286,7 @@ class AtlasVectorStoreProvider extends VectorStoreProvider {
         console.log(`[VectorStore] Pre-warmed vector cache for ${userIds.length} user(s)`);
       }
     } catch (err) {
-      console.warn('[VectorStore] Background cache pre-warm skipped:', err.message);
+      console.warn('[VectorStore] Background cache pre-warm skipped.');
     }
   }
 }
@@ -299,7 +299,7 @@ let _warnedQdrantFallback = false;
 function _logQdrantWarningOnce(err) {
   if (!_warnedQdrantFallback) {
     _warnedQdrantFallback = true;
-    console.warn(`[VectorStore] Qdrant unavailable (${err.message}); falling back to AtlasVectorStoreProvider.`);
+    console.warn(`[VectorStore] Qdrant unavailable; falling back to AtlasVectorStoreProvider.`);
   }
 }
 

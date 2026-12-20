@@ -2,199 +2,94 @@ import 'package:flutter/material.dart';
 
 import '../../services/auth_service.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/visuals.dart';
 import '../../workspace/workspace_controller.dart';
 
 /// Authentication / landing screen shown before sign-in.
 class AuthScreen extends StatelessWidget {
-  const AuthScreen({super.key, required this.controller, this.adminOnly = false});
+  const AuthScreen(
+      {super.key, required this.controller, this.adminOnly = false});
 
   final WorkspaceController controller;
   final bool adminOnly;
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1040),
-          child: Container(
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(AppRadius.xl),
-              border: Border.all(color: AppColors.line),
-              boxShadow: AppShadows.card,
-            ),
-            padding: const EdgeInsets.all(40),
-            child: LayoutBuilder(
-              builder: (context, box) {
-                final narrow = box.maxWidth < 720;
-                final intro = _IntroPanel();
-                final form = _AuthForm(controller: controller, adminOnly: adminOnly);
-
-                return narrow
-                    ? Column(
-                        children: [
-                          intro,
-                          const Padding(
-                            padding: EdgeInsets.symmetric(vertical: 28),
-                            child: Divider(),
-                          ),
-                          form,
-                        ],
-                      )
-                    : Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          Expanded(child: intro),
-                          const SizedBox(width: 60),
-                          SizedBox(width: 380, child: form),
-                        ],
-                      );
-              },
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-// ─── Intro / branding panel ─────────────────────────────────────────────────
-
-class _IntroPanel extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        _BrandLogo(large: true),
-        const SizedBox(height: 32),
-        const Text(
-          'Your personal documents,\nconnected and ready.',
-          style: TextStyle(
-            fontSize: 32,
-            fontWeight: FontWeight.w800,
-            height: 1.2,
-            letterSpacing: -0.5,
-            color: AppColors.ink,
-          ),
-        ),
-        const SizedBox(height: 16),
-        const Text(
-          'A private second brain for documents, goals, and important dates. Built with OCR, semantic search, and graph insights.',
-          style: TextStyle(
-            fontSize: 15,
-            color: AppColors.muted,
-            height: 1.6,
-          ),
-        ),
-        const SizedBox(height: 24),
-        _checkItem('Find answers with natural language search'),
-        _checkItem('Keep track of document expirations & goals'),
-        _checkItem('Visualize connections on the Life Canvas map'),
-        _checkItem('Separate Admin security preserving Document Privacy'),
-      ],
-    );
-  }
-
-  Widget _checkItem(String s) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: Row(
-          children: [
-            Container(
-              width: 22,
-              height: 22,
-              decoration: BoxDecoration(
-                color: AppColors.secondaryPale,
-                borderRadius: BorderRadius.circular(AppRadius.sm),
-              ),
-              child: const Icon(Icons.check, size: 15, color: AppColors.secondary),
-            ),
-            const SizedBox(width: 12),
+    final p = context.palette;
+    return ColoredBox(
+        color: p.surface,
+        child: LayoutBuilder(builder: (context, box) {
+          final wide = box.maxWidth >= 850;
+          return Row(children: [
+            if (wide)
+              Expanded(
+                  flex: 48,
+                  child: Landscape(
+                      portrait: true,
+                      child: Padding(
+                          padding: EdgeInsets.symmetric(
+                              horizontal: box.maxWidth * .045,
+                              vertical: box.maxHeight * .06),
+                          child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const BrandLogo(),
+                                SizedBox(height: box.maxHeight * .10),
+                                Expanded(
+                                    flex: 2,
+                                    child: Align(
+                                        alignment: Alignment.topLeft,
+                                        child: FittedBox(
+                                            fit: BoxFit.scaleDown,
+                                            alignment: Alignment.topLeft,
+                                            child: Text(
+                                                'Your documents,\nall connected.',
+                                                style: TextStyle(
+                                                    fontSize:
+                                                        (box.maxWidth * .036)
+                                                            .clamp(36, 68),
+                                                    height: 1.08,
+                                                    letterSpacing: -1.7,
+                                                    color: p.heroInk,
+                                                    fontWeight:
+                                                        FontWeight.w700))))),
+                                if (box.maxHeight > 580)
+                                  Text(
+                                      'Find answers in your files, track important dates and keep your goals in sight.',
+                                      style: TextStyle(
+                                          color: p.heroSub,
+                                          fontSize: 17,
+                                          height: 1.5)),
+                                const Spacer(flex: 7)
+                              ])))),
             Expanded(
-              child: Text(
-                s,
-                style: const TextStyle(
-                  color: AppColors.inkSubtle,
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ),
-          ],
-        ),
-      );
-}
-
-// ─── Brand logo widget ───────────────────────────────────────────────────────
-
-class _BrandLogo extends StatelessWidget {
-  const _BrandLogo({this.large = false});
-  final bool large;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: large ? 44 : 36,
-          height: large ? 44 : 36,
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [AppColors.primary, AppColors.secondary],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            borderRadius: BorderRadius.circular(large ? 12 : 9),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.primary.withValues(alpha: 0.25),
-                blurRadius: 8,
-                offset: const Offset(0, 2),
-              ),
-            ],
-          ),
-          child: Icon(
-            Icons.auto_stories,
-            color: Colors.white,
-            size: large ? 24 : 19,
-          ),
-        ),
-        const SizedBox(width: 12),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              'DocSphereAI',
-              style: TextStyle(
-                fontSize: large ? 20 : 16,
-                fontWeight: FontWeight.w800,
-                letterSpacing: -0.3,
-                color: AppColors.ink,
-              ),
-            ),
-            Text(
-              'YOUR SECOND BRAIN',
-              style: TextStyle(
-                fontSize: large ? 10 : 8.5,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 1.1,
-                color: AppColors.muted,
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
+                flex: 52,
+                child: Stack(children: [
+                  Center(
+                      child: SingleChildScrollView(
+                          padding: const EdgeInsets.symmetric(
+                              vertical: 55, horizontal: 24),
+                          child: ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 400),
+                              child: Reveal(
+                                  child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.stretch,
+                                      children: [
+                                    if (!wide) ...[
+                                      const BrandLogo(),
+                                      const SizedBox(height: 32)
+                                    ],
+                                    _AuthForm(
+                                        controller: controller,
+                                        adminOnly: adminOnly)
+                                  ]))))),
+                  const Positioned(right: 16, top: 10, child: ThemeButton())
+                ]))
+          ]);
+        }));
   }
 }
-
-// ─── Auth form (sign-in / register) ─────────────────────────────────────────
-// UC01, UC02: Real Authentication with Express & MongoDB backend
 
 class _AuthForm extends StatefulWidget {
   const _AuthForm({required this.controller, this.adminOnly = false});
@@ -283,16 +178,16 @@ class _AuthFormState extends State<_AuthForm> {
                   child: Container(
                     padding: const EdgeInsets.symmetric(vertical: 10),
                     decoration: BoxDecoration(
-                      color: AppColors.primaryPale,
+                      color: context.palette.primaryPale,
                       borderRadius: BorderRadius.circular(AppRadius.md),
                     ),
-                    child: const Center(
+                    child: Center(
                       child: Text(
                         'Administrator Login',
                         style: TextStyle(
                           fontWeight: FontWeight.w700,
                           fontSize: 14,
-                          color: AppColors.primary,
+                          color: context.palette.primary,
                         ),
                       ),
                     ),
@@ -303,19 +198,19 @@ class _AuthFormState extends State<_AuthForm> {
           const SizedBox(height: 20),
           Text(
             registering ? 'Create your account' : 'Welcome back',
-            style: const TextStyle(
-              fontSize: 22,
+            style: TextStyle(
+              fontSize: 34,
               fontWeight: FontWeight.w800,
-              color: AppColors.ink,
-              letterSpacing: -0.3,
+              color: context.palette.ink,
+              letterSpacing: -1,
             ),
           ),
           const SizedBox(height: 4),
           Text(
             registering
-                ? 'Set up your private Document Owner workspace.'
-                : 'Sign in to access your DocSphereAI second brain.',
-            style: const TextStyle(color: AppColors.muted, fontSize: 13),
+                ? 'Set up your private document workspace.'
+                : 'Sign in to your DocSphereAI workspace.',
+            style: TextStyle(color: context.palette.muted, fontSize: 13),
           ),
           const SizedBox(height: 18),
           if (registering) ...[
@@ -364,6 +259,9 @@ class _AuthFormState extends State<_AuthForm> {
             onSubmitted: registering ? null : (_) => _submit(),
           ),
           if (registering) ...[
+            const SizedBox(height: 6),
+            Text('Use at least 8 characters with a letter and a number.',
+                style: Theme.of(context).textTheme.bodySmall),
             const SizedBox(height: 12),
             TextField(
               controller: confirm,
@@ -381,10 +279,10 @@ class _AuthFormState extends State<_AuthForm> {
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: AppColors.danger.withValues(alpha: 0.08),
+                color: context.palette.danger.withValues(alpha: 0.08),
                 borderRadius: BorderRadius.circular(AppRadius.sm),
                 border: Border.all(
-                    color: AppColors.danger.withValues(alpha: 0.2)),
+                    color: context.palette.danger.withValues(alpha: 0.2)),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -394,14 +292,14 @@ class _AuthFormState extends State<_AuthForm> {
                       Icon(
                         accountSuspended ? Icons.block : Icons.error_outline,
                         size: 16,
-                        color: AppColors.danger,
+                        color: context.palette.danger,
                       ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           error!,
-                          style: const TextStyle(
-                            color: AppColors.danger,
+                          style: TextStyle(
+                            color: context.palette.danger,
                             fontSize: 12.5,
                             fontWeight: FontWeight.w600,
                           ),
@@ -462,20 +360,7 @@ class _AuthFormState extends State<_AuthForm> {
                 : Text(registering ? 'Create Account' : 'Sign In'),
           ),
           if (!widget.adminOnly) ...[
-            const SizedBox(height: 20),
-            const Divider(),
-            const SizedBox(height: 16),
-            const Text(
-              'QUICK ACCESS DEMO',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-                color: AppColors.mutedLight,
-                letterSpacing: 0.6,
-              ),
-            ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 12),
             SizedBox(
               width: double.infinity,
               child: OutlinedButton.icon(
@@ -485,10 +370,11 @@ class _AuthFormState extends State<_AuthForm> {
               ),
             ),
             const SizedBox(height: 10),
-            const Text(
+            Text(
               'Administrators sign in above with their provisioned Admin credentials. Public sign-up creates Document Owner workspaces only.',
               textAlign: TextAlign.center,
-              style: TextStyle(color: AppColors.muted, fontSize: 11, height: 1.4),
+              style: TextStyle(
+                  color: context.palette.muted, fontSize: 11, height: 1.4),
             ),
           ],
         ],
@@ -497,10 +383,11 @@ class _AuthFormState extends State<_AuthForm> {
   Widget _tab(String label, bool active, VoidCallback onTap) => InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(AppRadius.md),
-        child: Container(
+        child: AnimatedContainer(
+          duration: context.reduceMotion ? Duration.zero : LayoutTokens.fast,
           padding: const EdgeInsets.symmetric(vertical: 10),
           decoration: BoxDecoration(
-            color: active ? AppColors.primaryPale : Colors.transparent,
+            color: active ? context.palette.primaryPale : Colors.transparent,
             borderRadius: BorderRadius.circular(AppRadius.md),
           ),
           child: Center(
@@ -509,7 +396,7 @@ class _AuthFormState extends State<_AuthForm> {
               style: TextStyle(
                 fontWeight: FontWeight.w700,
                 fontSize: 14,
-                color: active ? AppColors.primary : AppColors.muted,
+                color: active ? context.palette.primary : context.palette.muted,
               ),
             ),
           ),
@@ -524,14 +411,16 @@ class _AuthFormState extends State<_AuthForm> {
     // UC01: Register Account Flow
     if (registering) {
       if (widget.adminOnly) {
-        setState(() => error = 'Account creation is unavailable on the Administrator login route.');
+        setState(() => error =
+            'Account creation is unavailable on the Administrator login route.');
         return;
       }
       if (name.text.trim().length < 2) {
         setState(() => error = 'Please enter your full name.');
         return;
       }
-      if (!RegExp(r'^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$').hasMatch(mail)) {
+      if (!RegExp(r'^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$')
+          .hasMatch(mail)) {
         setState(() => error = 'Please enter a valid email address.');
         return;
       }
@@ -598,7 +487,8 @@ class _AuthFormState extends State<_AuthForm> {
       if (widget.adminOnly && !result.session!.isAdmin) {
         await AuthService.logout();
         setState(() {
-          error = 'Access denied. This URL accepts Administrator accounts only.';
+          error =
+              'Access denied. This URL accepts Administrator accounts only.';
           accountSuspended = false;
         });
         return;
@@ -608,7 +498,8 @@ class _AuthFormState extends State<_AuthForm> {
       widget.controller.applySession(result.session!);
     } else {
       setState(() {
-        error = result.errorMessage ?? 'Login failed. Please check your credentials.';
+        error = result.errorMessage ??
+            'Login failed. Please check your credentials.';
         showSignUpOption = result.isNoAccount;
         accountSuspended = result.isSuspended;
       });
@@ -641,19 +532,11 @@ class _AuthFormState extends State<_AuthForm> {
       widget.controller.applySession(result.session!);
     } else {
       setState(() {
-        error = result.errorMessage ?? 'Authentication failed. Please verify the backend is running.';
+        error = result.errorMessage ??
+            'Authentication failed. Please verify the backend is running.';
         showSignUpOption = result.isNoAccount;
         accountSuspended = result.isSuspended;
       });
     }
   }
-}
-
-/// Public brand logo widget for use in sidebar and auth screen.
-class BrandLogo extends StatelessWidget {
-  const BrandLogo({super.key, this.large = false});
-  final bool large;
-
-  @override
-  Widget build(BuildContext context) => _BrandLogo(large: large);
 }

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../data/demo_data.dart';
@@ -10,7 +11,19 @@ import '../theme/app_theme.dart';
 /// Central workspace controller holding all application state and business logic.
 /// Screens receive a reference to this controller and call its methods.
 class WorkspaceController extends ChangeNotifier {
-  // ─── Document categories ────────────────────────────────────────────────────
+  Timer? _processingPoll;
+  bool _processingPollBusy = false;
+  bool _controllerDisposed = false;
+  @visibleForTesting
+  Future<Doc> Function(String, String) processingStatusFetcher = DocumentService.fetchDocument;
+  @visibleForTesting
+  Duration processingPollInterval = const Duration(seconds: 5);
+  bool _isProcessing(Doc d) => d.id.isNotEmpty && (d.status == 'Processing' || d.status == 'Queued' || d.status == 'Uploaded');
+  void _applyProcessingUpdate(Doc target, Doc fresh, String oldText, String oldSummary) { target.status = fresh.status; target.processingStage = fresh.processingStage; target.processingError = fresh.processingError; target.ocrConfidence = fresh.ocrConfidence; if (oldText.isEmpty && target.text == oldText && fresh.text.isNotEmpty) target.text = fresh.text; if ((oldSummary.isEmpty || oldSummary == 'File received. Queued for background text extraction and semantic indexing...') && target.summary == oldSummary && fresh.summary.isNotEmpty) target.summary = fresh.summary; }
+  @visibleForTesting void startProcessingPoll() { if (_controllerDisposed || _processingPoll != null || !docs.any(_isProcessing)) return; _processingPoll = Timer.periodic(processingPollInterval, (_) => _refreshProcessing()); }
+  Future<void> _refreshProcessing() async { if (_controllerDisposed || _processingPollBusy) return; final token = currentSession?.token; if (token == null || token.isEmpty || !docs.any(_isProcessing)) { _processingPoll?.cancel(); _processingPoll = null; return; } _processingPollBusy = true; try { for (final doc in docs.where(_isProcessing).toList()) { final oldText = doc.text; final oldSummary = doc.summary; final selection = selectedDoc; final selectedText = selection?.text; final selectedSummary = selection?.summary; try { final fresh = await processingStatusFetcher(doc.id, token).timeout(const Duration(seconds: 15)); if (_controllerDisposed || currentSession?.token != token) return; if (fresh.id != doc.id || !docs.contains(doc) || !_isProcessing(doc)) continue; _applyProcessingUpdate(doc, fresh, oldText, oldSummary); if (selection != null && identical(selection, selectedDoc) && selection.id == doc.id && !identical(selection, doc)) _applyProcessingUpdate(selection, fresh, selectedText!, selectedSummary!); notifyListeners(); } catch (_) {} } } finally { _processingPollBusy = false; if (_controllerDisposed || !docs.any(_isProcessing) || currentSession?.token == null) { _processingPoll?.cancel(); _processingPoll = null; } } }
+  // Document categories
+
   static const List<String> categories = [
     'Academic',
     'Research',
@@ -443,6 +456,7 @@ class WorkspaceController extends ChangeNotifier {
     try {
       final backendDocs = await DocumentService.fetchDocuments(token);
       docs = backendDocs;
+      startProcessingPoll();
       if (goals.isEmpty && docs.isNotEmpty) {
         goals = DemoData.buildGoals(docs);
       }
@@ -471,7 +485,8 @@ class WorkspaceController extends ChangeNotifier {
       );
       docs.removeWhere((d) => d.id == newDoc.id);
       docs.insert(0, newDoc);
-      toast('Document "${newDoc.name}" uploaded & processed (${newDoc.status}).');
+      startProcessingPoll();
+      toast('Document "${newDoc.name}" uploaded (${newDoc.status}).');
       notifyListeners();
       return newDoc;
     } catch (e) {
@@ -494,7 +509,8 @@ class WorkspaceController extends ChangeNotifier {
       );
       docs.removeWhere((d) => d.id == newDoc.id);
       docs.insert(0, newDoc);
-      toast('Document "${newDoc.name}" uploaded & processed (${newDoc.status}).');
+      startProcessingPoll();
+      toast('Document "${newDoc.name}" uploaded (${newDoc.status}).');
       notifyListeners();
       return newDoc;
     } catch (e) {
@@ -1054,6 +1070,7 @@ class WorkspaceController extends ChangeNotifier {
 
   @override
   void dispose() {
+    _controllerDisposed = true; _processingPoll?.cancel();
     searchTopBarController.dispose();
     mapTransform.dispose();
     super.dispose();

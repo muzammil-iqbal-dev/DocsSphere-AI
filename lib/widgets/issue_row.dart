@@ -17,16 +17,17 @@ class IssueRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
       leading: Container(
         width: 36,
         height: 36,
         decoration: BoxDecoration(
-          color: AppColors.warningBg,
+          color: context.palette.warningBg,
           borderRadius: BorderRadius.circular(AppRadius.md),
         ),
-        child: const Icon(
+        child: Icon(
           Icons.flag_outlined,
-          color: AppColors.warning,
+          color: context.palette.warning,
           size: 18,
         ),
       ),
@@ -35,14 +36,16 @@ class IssueRow extends StatelessWidget {
         style: const TextStyle(fontWeight: FontWeight.w700),
       ),
       subtitle: Text('${issue.type} · ${issue.service} · ${issue.time}'),
-      trailing: Wrap(
-        crossAxisAlignment: WrapCrossAlignment.center,
-        spacing: 8,
-        children: [
-          StatusBadge(label: issue.status),
-          const Icon(Icons.chevron_right),
-        ],
-      ),
+      trailing: MediaQuery.sizeOf(context).width < 600
+          ? StatusBadge(label: issue.status, compact: true)
+          : Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
+              children: [
+                StatusBadge(label: issue.status),
+                const Icon(Icons.chevron_right),
+              ],
+            ),
       onTap: () => onTap(issue),
     );
   }

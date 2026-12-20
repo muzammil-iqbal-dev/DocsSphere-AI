@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
+import 'visuals.dart';
 
 /// Reusable, accessible card with consistent styling and optional header.
 class AppCard extends StatelessWidget {
@@ -42,7 +43,8 @@ class AppCard extends StatelessWidget {
         children: [
           Padding(
             padding: headerPadding ??
-                EdgeInsets.fromLTRB(padding.left, padding.top, padding.right, 14),
+                EdgeInsets.fromLTRB(
+                    padding.left, padding.top, padding.right, 14),
             child: Row(
               children: [
                 if (icon != null) ...[
@@ -50,10 +52,10 @@ class AppCard extends StatelessWidget {
                     width: 32,
                     height: 32,
                     decoration: BoxDecoration(
-                      color: AppColors.primaryPale,
+                      color: context.palette.primaryPale,
                       borderRadius: BorderRadius.circular(AppRadius.sm),
                     ),
-                    child: Icon(icon, color: AppColors.primary, size: 17),
+                    child: Icon(icon, color: context.palette.primary, size: 17),
                   ),
                   const SizedBox(width: 10),
                 ],
@@ -65,18 +67,18 @@ class AppCard extends StatelessWidget {
                       if (title != null)
                         Text(
                           title!,
-                          style: const TextStyle(
-                            fontSize: 15,
+                          style: TextStyle(
+                            fontSize: 17,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.ink,
+                            color: context.palette.ink,
                           ),
                         ),
                       if (subtitle != null)
                         Text(
                           subtitle!,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
-                            color: AppColors.muted,
+                            color: context.palette.muted,
                           ),
                         ),
                     ],
@@ -102,9 +104,9 @@ class AppCard extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.palette.surface,
         borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: AppColors.line),
+        border: Border.all(color: context.palette.line),
         boxShadow: AppShadows.subtle,
       ),
       child: Material(
@@ -145,51 +147,51 @@ class StatusBadge extends StatelessWidget {
       case 'Valid':
       case 'Active':
       case 'Resolved':
-        bg = AppColors.successBg;
-        fg = AppColors.success;
-        border = AppColors.successBorder;
+        bg = context.palette.successBg;
+        fg = context.palette.success;
+        border = context.palette.successBorder;
         icon = Icons.check_circle_outline;
         break;
       case 'Needs Review':
       case 'Expiring Soon':
       case 'New':
-        bg = AppColors.warningBg;
-        fg = AppColors.warning;
-        border = AppColors.warningBorder;
+        bg = context.palette.warningBg;
+        fg = context.palette.warning;
+        border = context.palette.warningBorder;
         icon = Icons.info_outline;
         break;
       case 'Failed':
       case 'Expired':
       case 'Suspended':
-        bg = AppColors.dangerBg;
-        fg = AppColors.danger;
-        border = AppColors.dangerBorder;
+        bg = context.palette.dangerBg;
+        fg = context.palette.danger;
+        border = context.palette.dangerBorder;
         icon = Icons.error_outline;
         break;
       case 'Processing':
       case 'Pending Sorting':
       case 'Pending Index':
-        bg = AppColors.infoBg;
-        fg = AppColors.info;
-        border = AppColors.infoBorder;
+        bg = context.palette.infoBg;
+        fg = context.palette.info;
+        border = context.palette.infoBorder;
         icon = Icons.sync;
         break;
       case 'Hidden':
-        bg = AppColors.adminPurpleBg;
-        fg = AppColors.adminPurple;
-        border = AppColors.adminPurpleBorder;
+        bg = context.palette.adminPurpleBg;
+        fg = context.palette.adminPurple;
+        border = context.palette.adminPurpleBorder;
         icon = Icons.visibility_off_outlined;
         break;
       case 'Deleted':
-        bg = AppColors.surfaceSubtle;
-        fg = AppColors.muted;
-        border = AppColors.line;
+        bg = context.palette.surfaceSubtle;
+        fg = context.palette.muted;
+        border = context.palette.line;
         icon = Icons.delete_outline;
         break;
       default:
-        bg = AppColors.primaryPale;
-        fg = AppColors.primary;
-        border = AppColors.primaryBorder;
+        bg = context.palette.primaryPale;
+        fg = context.palette.primary;
+        border = context.palette.primaryBorder;
         icon = Icons.circle;
     }
 
@@ -201,17 +203,18 @@ class StatusBadge extends StatelessWidget {
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(AppRadius.pill),
-        border: Border.all(color: border, width: 1),
+        border: Border.all(color: compact ? bg : border, width: 1),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: compact ? 12 : 13, color: fg),
+          Icon(compact ? Icons.circle : icon,
+              size: compact ? 6 : 14, color: fg),
           const SizedBox(width: 5),
           Text(
             label,
             style: TextStyle(
-              fontSize: compact ? 11 : 11.5,
+              fontSize: compact ? 11.5 : 12,
               fontWeight: FontWeight.w700,
               color: fg,
               letterSpacing: 0.2,
@@ -244,29 +247,29 @@ class NoticeBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Color bg = AppColors.primaryPale;
-    Color border = AppColors.primaryBorder;
-    Color fg = AppColors.primary;
-    Color textCol = const Color(0xFF284882);
+    Color bg = context.palette.primaryPale;
+    Color border = context.palette.primaryBorder;
+    Color fg = context.palette.primary;
+    Color textCol = context.palette.inkSubtle;
     IconData icon = Icons.info_outline;
 
     if (isDanger) {
-      bg = AppColors.dangerBg;
-      border = AppColors.dangerBorder;
-      fg = AppColors.danger;
-      textCol = const Color(0xFF8A1E1E);
+      bg = context.palette.dangerBg;
+      border = context.palette.dangerBorder;
+      fg = context.palette.danger;
+      textCol = context.palette.inkSubtle;
       icon = Icons.error_outline;
     } else if (isWarning) {
-      bg = AppColors.warningBg;
-      border = AppColors.warningBorder;
-      fg = AppColors.warning;
-      textCol = const Color(0xFF7A4A00);
+      bg = context.palette.warningBg;
+      border = context.palette.warningBorder;
+      fg = context.palette.warning;
+      textCol = context.palette.inkSubtle;
       icon = Icons.warning_amber_rounded;
     } else if (isSuccess) {
-      bg = AppColors.successBg;
-      border = AppColors.successBorder;
-      fg = AppColors.success;
-      textCol = const Color(0xFF145D3B);
+      bg = context.palette.successBg;
+      border = context.palette.successBorder;
+      fg = context.palette.success;
+      textCol = context.palette.inkSubtle;
       icon = Icons.check_circle_outline;
     }
 
@@ -303,7 +306,8 @@ class NoticeBanner extends StatelessWidget {
               onPressed: onAction,
               style: TextButton.styleFrom(
                 foregroundColor: fg,
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 minimumSize: Size.zero,
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
@@ -327,7 +331,7 @@ class StatCard extends StatelessWidget {
     required this.value,
     required this.icon,
     required this.detail,
-    this.accentColor = AppColors.primary,
+    this.accentColor,
     this.onTap,
   });
 
@@ -335,16 +339,16 @@ class StatCard extends StatelessWidget {
   final String value;
   final IconData icon;
   final String detail;
-  final Color accentColor;
+  final Color? accentColor;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.palette.surface,
         borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: AppColors.line),
+        border: Border.all(color: context.palette.line),
         boxShadow: AppShadows.subtle,
       ),
       child: Material(
@@ -367,10 +371,13 @@ class StatCard extends StatelessWidget {
                       width: 42,
                       height: 42,
                       decoration: BoxDecoration(
-                        color: accentColor.withValues(alpha: 0.12),
+                        color: (accentColor ?? context.palette.primary)
+                            .withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(AppRadius.md),
                       ),
-                      child: Icon(icon, color: accentColor, size: 21),
+                      child: Icon(icon,
+                          color: accentColor ?? context.palette.primary,
+                          size: 21),
                     ),
                     const SizedBox(width: 14),
                     Expanded(
@@ -379,10 +386,10 @@ class StatCard extends StatelessWidget {
                         children: [
                           Text(
                             value,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 24,
                               fontWeight: FontWeight.w800,
-                              color: AppColors.ink,
+                              color: context.palette.ink,
                               letterSpacing: -0.5,
                               height: 1.1,
                             ),
@@ -390,10 +397,10 @@ class StatCard extends StatelessWidget {
                           const SizedBox(height: 2),
                           Text(
                             label,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12.5,
                               fontWeight: FontWeight.w600,
-                              color: AppColors.muted,
+                              color: context.palette.muted,
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -410,7 +417,7 @@ class StatCard extends StatelessWidget {
                       width: 5,
                       height: 5,
                       decoration: BoxDecoration(
-                        color: accentColor,
+                        color: accentColor ?? context.palette.primary,
                         shape: BoxShape.circle,
                       ),
                     ),
@@ -418,8 +425,8 @@ class StatCard extends StatelessWidget {
                     Expanded(
                       child: Text(
                         detail,
-                        style: const TextStyle(
-                          color: AppColors.muted,
+                        style: TextStyle(
+                          color: context.palette.muted,
                           fontSize: 11.5,
                           fontWeight: FontWeight.w500,
                         ),
@@ -457,13 +464,14 @@ class EmptyStateView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return Reveal(
+        child: Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(vertical: 48, horizontal: 24),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.palette.surface,
         borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: AppColors.line),
+        border: Border.all(color: context.palette.line),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -472,20 +480,20 @@ class EmptyStateView extends StatelessWidget {
             width: 56,
             height: 56,
             decoration: BoxDecoration(
-              color: AppColors.surfaceSubtle,
+              color: context.palette.surfaceSubtle,
               shape: BoxShape.circle,
-              border: Border.all(color: AppColors.line),
+              border: Border.all(color: context.palette.line),
             ),
-            child: Icon(icon, size: 28, color: AppColors.muted),
+            child: Icon(icon, size: 28, color: context.palette.muted),
           ),
           const SizedBox(height: 16),
           Text(
             title,
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w700,
-              color: AppColors.ink,
+              color: context.palette.ink,
             ),
           ),
           const SizedBox(height: 6),
@@ -494,9 +502,9 @@ class EmptyStateView extends StatelessWidget {
             child: Text(
               description,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
-                color: AppColors.muted,
+                color: context.palette.muted,
                 height: 1.5,
               ),
             ),
@@ -511,6 +519,6 @@ class EmptyStateView extends StatelessWidget {
           ],
         ],
       ),
-    );
+    ));
   }
 }

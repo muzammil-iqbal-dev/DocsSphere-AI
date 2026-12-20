@@ -42,8 +42,6 @@ class DocumentDetailScreen extends StatelessWidget {
     return AppCard(
       padding: const EdgeInsets.all(22),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        _title('Document preview', icon: Icons.visibility_outlined),
-        const SizedBox(height: 12),
         DocumentPreview(
             doc: d,
             token: c.currentSession?.token,
@@ -61,19 +59,21 @@ class DocumentDetailScreen extends StatelessWidget {
     );
   }
 
-  Widget _title(String text, {Widget? trailing, IconData? icon}) => Row(
+  Widget _title(BuildContext context, String text,
+          {Widget? trailing, IconData? icon}) =>
+      Row(
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 18, color: AppColors.primary),
+            Icon(icon, size: 18, color: context.palette.primary),
             const SizedBox(width: 8),
           ],
           Expanded(
             child: Text(
               text,
-              style: const TextStyle(
-                fontSize: 15.5,
+              style: TextStyle(
+                fontSize: 17,
                 fontWeight: FontWeight.w700,
-                color: AppColors.ink,
+                color: context.palette.ink,
               ),
             ),
           ),
@@ -81,7 +81,8 @@ class DocumentDetailScreen extends StatelessWidget {
         ],
       );
 
-  Widget _detailField(String label, String value) => Padding(
+  Widget _detailField(BuildContext context, String label, String value) =>
+      Padding(
         padding: const EdgeInsets.symmetric(vertical: 6),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -90,20 +91,20 @@ class DocumentDetailScreen extends StatelessWidget {
               width: 140,
               child: Text(
                 label,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.muted,
+                  color: context.palette.muted,
                 ),
               ),
             ),
             Expanded(
               child: Text(
                 value,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.ink,
+                  color: context.palette.ink,
                 ),
               ),
             ),
@@ -138,8 +139,8 @@ class DocumentDetailScreen extends StatelessWidget {
             icon: const Icon(Icons.delete_forever_outlined, size: 16),
             label: const Text('Delete permanently'),
             style: OutlinedButton.styleFrom(
-              foregroundColor: AppColors.danger,
-              side: const BorderSide(color: AppColors.dangerBorder),
+              foregroundColor: context.palette.danger,
+              side: BorderSide(color: context.palette.dangerBorder),
             ),
           ),
         ],
@@ -158,13 +159,14 @@ class DocumentDetailScreen extends StatelessWidget {
 
     final expiry = d.expiry == null ? null : c.expiryState(d);
 
-    // Left Column: Extracted OCR Text (full preview card sits full-width above!)
+    // Keep the original alongside its metadata when the window allows.
     final left = AppCard(
       padding: const EdgeInsets.all(22),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _title(
+            context,
             'Extracted OCR text',
             icon: Icons.text_snippet_outlined,
             trailing: TextButton.icon(
@@ -181,23 +183,23 @@ class DocumentDetailScreen extends StatelessWidget {
           if (d.text.isEmpty)
             const NoticeBanner(
               message:
-                  'No extracted text is available. The file is preserved while background OCR processing waits for a connected service.',
+                  'No extracted text is available. Check the processing status for details.',
             )
           else
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: AppColors.surfaceSubtle,
+                color: context.palette.surfaceSubtle,
                 borderRadius: BorderRadius.circular(AppRadius.md),
-                border: Border.all(color: AppColors.line),
+                border: Border.all(color: context.palette.line),
               ),
               child: SelectableText(
                 _cleanDisplayText(d.text),
-                style: const TextStyle(
+                style: TextStyle(
                   height: 1.65,
-                  color: AppColors.inkSubtle,
+                  color: context.palette.inkSubtle,
                   fontSize: 13.5,
-                  fontFamily: 'Consolas, monospace',
+                  fontFamily: 'Segoe UI',
                 ),
               ),
             ),
@@ -215,6 +217,7 @@ class DocumentDetailScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _title(
+                context,
                 'Document metadata',
                 icon: Icons.info_outline,
                 trailing: IconButton(
@@ -224,17 +227,20 @@ class DocumentDetailScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 14),
-              _detailField('Document type', d.type),
-              _detailField('Category', d.category),
+              _detailField(context, 'Document type', d.type),
+              _detailField(context, 'Category', d.category),
               _detailField(
+                context,
                 'Issuing authority',
                 d.author.isEmpty ? 'Not identified' : d.author,
               ),
               _detailField(
+                context,
                 'Date added',
                 WorkspaceController.formatDate(d.added),
               ),
               _detailField(
+                context,
                 'Expiry date',
                 WorkspaceController.formatDate(d.expiry),
               ),
@@ -242,12 +248,12 @@ class DocumentDetailScreen extends StatelessWidget {
                 const SizedBox(height: 8),
                 Row(
                   children: [
-                    const Text(
+                    Text(
                       'Expiry Status:',
                       style: TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w600,
-                        color: AppColors.muted,
+                        color: context.palette.muted,
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -256,20 +262,20 @@ class DocumentDetailScreen extends StatelessWidget {
                 ),
               ],
               const SizedBox(height: 14),
-              const Text(
+              Text(
                 'SUMMARY',
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.mutedLight,
+                  color: context.palette.mutedLight,
                   letterSpacing: 0.5,
                 ),
               ),
               const SizedBox(height: 4),
               Text(
                 d.summary,
-                style: const TextStyle(
-                  color: AppColors.inkSubtle,
+                style: TextStyle(
+                  color: context.palette.inkSubtle,
                   height: 1.5,
                   fontSize: 13,
                 ),
@@ -283,7 +289,7 @@ class DocumentDetailScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _title('Document actions', icon: Icons.tune_outlined),
+              _title(context, 'Document actions', icon: Icons.tune_outlined),
               const SizedBox(height: 12),
               OutlinedButton.icon(
                 onPressed: () => c.toggleFavorite(d),
@@ -300,7 +306,7 @@ class DocumentDetailScreen extends StatelessWidget {
                 onPressed: () => c.togglePin(d),
                 icon: Icon(
                   d.pinned ? Icons.push_pin : Icons.push_pin_outlined,
-                  color: d.pinned ? AppColors.primary : null,
+                  color: d.pinned ? context.palette.primary : null,
                 ),
                 label: Text(d.pinned ? 'Unpin Document' : 'Pin to Top'),
               ),
@@ -313,13 +319,13 @@ class DocumentDetailScreen extends StatelessWidget {
               const SizedBox(height: 8),
               OutlinedButton.icon(
                 onPressed: () => c.delete(d),
-                icon: const Icon(
+                icon: Icon(
                   Icons.delete_outline,
-                  color: AppColors.danger,
+                  color: context.palette.danger,
                 ),
-                label: const Text(
+                label: Text(
                   'Move to Deleted',
-                  style: TextStyle(color: AppColors.danger),
+                  style: TextStyle(color: context.palette.danger),
                 ),
               ),
             ],
@@ -333,6 +339,7 @@ class DocumentDetailScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _title(
+                  context,
                   'Connected documents',
                   icon: Icons.hub_outlined,
                   trailing: TextButton(
@@ -346,7 +353,7 @@ class DocumentDetailScreen extends StatelessWidget {
                     contentPadding: EdgeInsets.zero,
                     leading: Icon(
                       WorkspaceController.docIcon(rel.category),
-                      color: AppColors.primary,
+                      color: context.palette.primary,
                     ),
                     title: Text(
                       rel.name,
@@ -372,22 +379,33 @@ class DocumentDetailScreen extends StatelessWidget {
 
     return PageShell(
       title: d.name,
-      description:
-          'Document inspection workspace with verified original and extracted text.',
+      description: 'Review the original file, extracted text and details.',
       content: [
-        _buildPreviewCard(context, c, d),
-        const SizedBox(height: 16),
         LayoutBuilder(
           builder: (context, box) => box.maxWidth > 950
               ? Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(flex: 3, child: left),
+                    Expanded(
+                        flex: 3,
+                        child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              _buildPreviewCard(context, c, d),
+                              const SizedBox(height: 16),
+                              left
+                            ])),
                     const SizedBox(width: 16),
                     Expanded(flex: 2, child: right),
                   ],
                 )
-              : Column(children: [left, const SizedBox(height: 16), right]),
+              : Column(children: [
+                  _buildPreviewCard(context, c, d),
+                  const SizedBox(height: 16),
+                  left,
+                  const SizedBox(height: 16),
+                  right
+                ]),
         ),
       ],
       actions: [

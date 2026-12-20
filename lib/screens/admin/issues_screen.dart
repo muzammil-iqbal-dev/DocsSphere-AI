@@ -25,6 +25,7 @@ class _IssuesScreenState extends State<IssuesScreen> {
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, refresh) => AlertDialog(
+          scrollable: true,
           title: Text(issue.title),
           content: SizedBox(
             width: 560,
@@ -34,7 +35,7 @@ class _IssuesScreenState extends State<IssuesScreen> {
               children: [
                 Text(
                   '${issue.type} · ${issue.time} · ${issue.service}',
-                  style: const TextStyle(color: AppColors.muted, fontSize: 13),
+                  style: TextStyle(color: context.palette.muted, fontSize: 13),
                 ),
                 const SizedBox(height: 14),
                 Text(
@@ -96,31 +97,21 @@ class _IssuesScreenState extends State<IssuesScreen> {
     return PageShell(
       title: 'Reported Issues',
       description:
-          'Investigate system telemetry, processing errors, and service availability logs.',
+          'Review reports, update their status and add incident notes.',
       content: [
-        Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(AppRadius.lg),
-            border: Border.all(color: AppColors.line),
-          ),
-          child: DropdownButtonHideUnderline(
-            child: DropdownButton<String>(
-              value: c.issueFilter,
-              items: ['All', 'New', 'In Progress', 'Resolved']
-                  .map((s) => DropdownMenuItem(value: s, child: Text(s)))
-                  .toList(),
-              onChanged: (v) {
-                setState(() {
-                  c.issueFilter = v ?? 'All';
-                  c.notify();
-                });
-              },
-            ),
-          ),
-        ),
-        const SizedBox(height: 16),
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          for (final status in ['All', 'New', 'In Progress', 'Resolved'])
+            ChoiceChip(
+                label: Text(status),
+                selected: c.issueFilter == status,
+                onSelected: (_) {
+                  setState(() {
+                    c.issueFilter = status;
+                    c.notify();
+                  });
+                })
+        ]),
+        if (c.adminDataLoading) const LinearProgressIndicator(minHeight: 2),
         if (list.isEmpty)
           const AppCard(
             child: Padding(
@@ -128,19 +119,20 @@ class _IssuesScreenState extends State<IssuesScreen> {
               child: Center(child: Text('No issues have been reported.')),
             ),
           )
-        else AppCard(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            children: [
-              ...list.map(
-                (i) => IssueRow(
-                  issue: i,
-                  onTap: _issueDetails,
+        else
+          AppCard(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              children: [
+                ...list.map(
+                  (i) => IssueRow(
+                    issue: i,
+                    onTap: _issueDetails,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
       ],
     );
   }

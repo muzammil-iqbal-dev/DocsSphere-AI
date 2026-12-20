@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 
@@ -21,88 +20,73 @@ class PageShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, box) => SingleChildScrollView(
+    final inset = context.pageInset;
+    return SingleChildScrollView(
         key: ValueKey('page-shell-$title'),
-        padding: const EdgeInsets.fromLTRB(32, 38, 32, 40),
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 1360),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // Header Area
-                Wrap(
-                  alignment: WrapAlignment.spaceBetween,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  runSpacing: 14,
-                  children: [
-                    SizedBox(
-                      width: math.min(box.maxWidth - 64, 720),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          if (categoryBadge != null) ...[
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 9,
-                                vertical: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppColors.primaryPale,
-                                borderRadius:
-                                    BorderRadius.circular(AppRadius.sm),
-                              ),
-                              child: Text(
-                                categoryBadge!.toUpperCase(),
-                                style: const TextStyle(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w700,
-                                  color: AppColors.primary,
-                                  letterSpacing: 0.5,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 6),
-                          ],
-                          Text(
-                            title,
-                            style: const TextStyle(
-                              fontSize: 28,
-                              fontWeight: FontWeight.w800,
-                              color: AppColors.ink,
-                              letterSpacing: -0.4,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            description,
-                            style: const TextStyle(
-                              color: AppColors.muted,
-                              fontSize: 13.5,
-                              height: 1.5,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    if (actions.isNotEmpty)
-                      Wrap(
-                        spacing: 10,
-                        runSpacing: 8,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: actions,
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 24),
-                ...content
-                    .expand((widget) => [widget, const SizedBox(height: 16)]),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
+        padding: EdgeInsets.fromLTRB(
+            inset, context.shortWindow ? 18 : 28, inset, 32),
+        child: Align(
+            alignment: Alignment.topCenter,
+            child: ConstrainedBox(
+                constraints:
+                    const BoxConstraints(maxWidth: LayoutTokens.maxBody),
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (title.isNotEmpty) ...[
+                        LayoutBuilder(builder: (context, box) {
+                          final heading = Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                if (categoryBadge != null)
+                                  Padding(
+                                      padding: const EdgeInsets.only(bottom: 6),
+                                      child: Text(categoryBadge!.toUpperCase(),
+                                          style: TextStyle(
+                                              color: context.palette.primary,
+                                              fontWeight: FontWeight.w600,
+                                              letterSpacing: 1))),
+                                Text(title,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .displaySmall),
+                                if (description.isNotEmpty) ...[
+                                  const SizedBox(height: 5),
+                                  Text(description,
+                                      style: TextStyle(
+                                          color: context.palette.muted,
+                                          height: 1.5))
+                                ]
+                              ]);
+                          final buttons = Wrap(
+                              spacing: 10, runSpacing: 8, children: actions);
+                          if (actions.isEmpty) return heading;
+                          return box.maxWidth < 820
+                              ? Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                      heading,
+                                      const SizedBox(height: 12),
+                                      buttons
+                                    ])
+                              : Row(children: [
+                                  Expanded(child: heading),
+                                  const SizedBox(width: 20),
+                                  ConstrainedBox(
+                                      constraints: BoxConstraints(
+                                          maxWidth: box.maxWidth * .48),
+                                      child: buttons)
+                                ]);
+                        }),
+                        SizedBox(height: context.sectionGap)
+                      ],
+                      for (final (i, widget) in content.indexed) ...[
+                        if (i > 0 &&
+                            widget is! SizedBox &&
+                            content[i - 1] is! SizedBox)
+                          SizedBox(height: context.sectionGap),
+                        widget
+                      ]
+                    ]))));
   }
 }

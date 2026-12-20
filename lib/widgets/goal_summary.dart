@@ -18,7 +18,7 @@ class GoalSummary extends StatelessWidget {
   Widget build(BuildContext context) {
     final result = controller.goalProgress(goal);
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
+      padding: const EdgeInsets.symmetric(vertical: 9),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -42,15 +42,23 @@ class GoalSummary extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 8),
           ClipRRect(
             borderRadius: BorderRadius.circular(AppRadius.pill),
-            child: LinearProgressIndicator(
-              value: result.$1 / 100,
-              minHeight: 6,
-              backgroundColor: AppColors.surfaceSubtle,
-              valueColor:
-                  const AlwaysStoppedAnimation<Color>(AppColors.primary),
+            child: TweenAnimationBuilder<double>(
+              duration: context.reduceMotion
+                  ? Duration.zero
+                  : const Duration(milliseconds: 550),
+              tween: Tween(begin: 0, end: result.$1 / 100),
+              curve: Curves.easeOutCubic,
+              builder: (_, v, child) => LinearProgressIndicator(
+                  value: v,
+                  minHeight: 6,
+                  backgroundColor: context.palette.surfaceSubtle,
+                  valueColor: AlwaysStoppedAnimation<Color>(
+                      controller.goals.indexOf(goal).isOdd
+                          ? context.palette.info
+                          : context.palette.primary)),
             ),
           ),
         ],

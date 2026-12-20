@@ -31,6 +31,10 @@ function setCachedEmbedding(text, vector, modelKey) {
   _embedCache.set(key, { timestamp: Date.now(), vector });
 }
 
+function isQuotaError(error) {
+  return error?.status === 429 || /\b429\b|quota exceeded|resource_exhausted/i.test(error?.message || '');
+}
+
 class EmbeddingProvider {
   /**
    * @param {string} text
@@ -91,13 +95,14 @@ class GeminiEmbeddingProvider extends EmbeddingProvider {
     for (let attempt = 0; attempt < 3; attempt++) {
       try {
         const model = this.genAI.getGenerativeModel({ model: this.primaryModel });
-        const res = await model.embedContent(payload);
+        const res = await model.embedContent(payload, { timeout: 15000 });
         const values = res?.embedding?.values;
         if (!Array.isArray(values) || values.length !== this.dimension || !values.every(Number.isFinite)) {
           throw new Error(`Embedding returned invalid dimension: ${values?.length}`);
         }
         return values;
       } catch (error) {
+        if (isQuotaError(error)) throw error;
         lastError = error;
         if (attempt < 2) await new Promise((resolve) => setTimeout(resolve, 500 * (2 ** attempt)));
       }
@@ -118,7 +123,7 @@ class GeminiEmbeddingProvider extends EmbeddingProvider {
     return this._embed(text, false);
   }
 
-  async embedDocuments(texts) {
+  async embedDocuments(texts, signal) {
     if (!Array.isArray(texts) || texts.length === 0) return [];
     if (!this.genAI) throw new Error('Gemini API key is missing. Set GEMINI_API_KEY in backend/.env');
 
@@ -127,6 +132,7 @@ class GeminiEmbeddingProvider extends EmbeddingProvider {
     const model = this.genAI.getGenerativeModel({ model: this.primaryModel });
 
     for (let i = 0; i < texts.length; i += BATCH_SIZE) {
+      signal?.throwIfAborted();
       const batch = texts.slice(i, i + BATCH_SIZE);
       let batchVectors = null;
 
@@ -143,7 +149,7 @@ class GeminiEmbeddingProvider extends EmbeddingProvider {
               }
               return req;
             });
-            const res = await model.batchEmbedContents({ requests });
+            const res = await model.batchEmbedContents({ requests }, { timeout: 15000, signal });
             const vecs = (res && res.embeddings ? res.embeddings : []).map((e) => e && e.values);
             if (
               vecs.length === batch.length &&
@@ -153,6 +159,8 @@ class GeminiEmbeddingProvider extends EmbeddingProvider {
               break;
             }
           } catch (_batchErr) {
+            signal?.throwIfAborted();
+            if (isQuotaError(_batchErr) || attempt === 1) throw _batchErr;
             if (attempt === 0) await new Promise((r) => setTimeout(r, 400));
           }
         }
@@ -162,6 +170,7 @@ class GeminiEmbeddingProvider extends EmbeddingProvider {
         // Fallback to bounded parallel embedDocument calls
         batchVectors = [];
         for (let j = 0; j < batch.length; j += 5) {
+          signal?.throwIfAborted();
           const sub = batch.slice(j, j + 5);
           const embedded = await Promise.all(sub.map((text) => this.embedDocument(text)));
           batchVectors.push(...embedded);
@@ -266,6 +275,7 @@ function getEmbeddingProvider() {
 }
 
 module.exports = {
+  isQuotaError,
   EmbeddingProvider,
   GeminiEmbeddingProvider,
   LocalFeatureEmbeddingProvider,

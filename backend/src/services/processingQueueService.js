@@ -51,11 +51,11 @@ async function enqueueDocumentJob({ userId, docId, docVersion = 1, jobType = 'in
   await Document.updateOne(
     { _id: docId, userId },
     { $set: { processingStage: 'Queued', processingError: '' } }
-  ).catch(() => {});
+  ).catch(() => { });
 
   if (autoTick) {
     setImmediate(() => {
-      tickWorker().catch(() => {});
+      tickWorker().catch(() => { });
     });
   }
 
@@ -67,7 +67,7 @@ async function cancelJobsForDocument(docId) {
   await ProcessingJob.updateMany(
     { docId, status: { $in: ['Queued', 'Running'] } },
     { $set: { status: 'Cancelled', lockedAt: null, lockedBy: '' } }
-  ).catch(() => {});
+  ).catch(() => { });
 }
 
 async function recoverStaleJobs() {
@@ -103,8 +103,8 @@ async function claimNextJob() {
 
 async function updateJobStage(jobId, docId, stage) {
   await Promise.all([
-    ProcessingJob.updateOne({ _id: jobId }, { $set: { stage } }).catch(() => {}),
-    Document.updateOne({ _id: docId }, { $set: { processingStage: stage } }).catch(() => {}),
+    ProcessingJob.updateOne({ _id: jobId }, { $set: { stage } }).catch(() => { }),
+    Document.updateOne({ _id: docId }, { $set: { processingStage: stage } }).catch(() => { }),
   ]);
 }
 
@@ -128,6 +128,7 @@ async function processClaimedJob(job) {
   }
 
   try {
+    await Document.updateOne({ _id: doc._id, deleted: { $ne: true }, docVersion: (job.docVersion || 1) === 1 ? { $in: [0, 1, null] } : job.docVersion, status: { $in: ['Uploaded', 'Queued', 'Processing', 'Pending Sorting', 'Pending Index'] } }, { $set: { status: 'Processing', processingError: '' } }).catch(() => { });
     // Stage 1: Extract text + metadata if not yet extracted (or ingest_document with empty text)
     if (job.jobType === 'ingest_document' && (!doc.text || doc.status === 'Uploaded')) {
       await updateJobStage(job._id, doc._id, 'Extracting text');
@@ -141,6 +142,7 @@ async function processClaimedJob(job) {
       }
 
       if (ocrResult.status === 'Failed') {
+        const extractionError = /timeout|timed out/i.test(String(ocrResult.error || '')) ? 'Text extraction timed out.' : 'Failed to extract text from file.';
         await reportTechnicalIssue('Text extraction', 'OCR or parser failed', 'A file could not be read by the configured text extraction pipeline.');
         await Document.updateOne(
           { _id: doc._id },
@@ -148,15 +150,15 @@ async function processClaimedJob(job) {
             $set: {
               status: 'Failed',
               processingStage: 'Failed',
-              processingError: ocrResult.error || 'Failed to extract text from file.',
+              processingError: extractionError,
               ocrConfidence: 0,
-              summary: ocrResult.error || 'Failed to extract text from file.',
+              summary: extractionError,
             },
           }
         );
         await ProcessingJob.updateOne(
           { _id: job._id },
-          { $set: { status: 'Failed', stage: 'Failed', lastError: ocrResult.error || 'OCR failed', lockedAt: null, lockedBy: '' } }
+          { $set: { status: 'Failed', stage: 'Failed', lastError: extractionError, lockedAt: null, lockedBy: '' } }
         );
         return;
       }
@@ -165,17 +167,17 @@ async function processClaimedJob(job) {
       doc.ocrConfidence = ocrResult.confidence;
       const pages = Array.isArray(ocrResult.structuredPages) && ocrResult.structuredPages.length
         ? ocrResult.structuredPages.slice(0, 100).map((p, i) => ({
-            index: i + 1,
-            title: p.title || `Page ${i + 1}`,
-            text: p.text || '',
-            blocks: p.blocks || [],
-          }))
+          index: i + 1,
+          title: p.title || `Page ${i + 1}`,
+          text: p.text || '',
+          blocks: p.blocks || [],
+        }))
         : [{
-            index: 1,
-            title: 'Page 1',
-            text: ocrResult.text || '',
-            blocks: ocrResult.text ? [{ type: 'paragraph', text: ocrResult.text }] : [],
-          }];
+          index: 1,
+          title: 'Page 1',
+          text: ocrResult.text || '',
+          blocks: ocrResult.text ? [{ type: 'paragraph', text: ocrResult.text }] : [],
+        }];
       doc.pages = pages;
       doc.pageCount = pages.length;
 
@@ -219,7 +221,7 @@ async function processClaimedJob(job) {
       { userId: doc.userId, docId: doc._id, taskType: 'duplicate_check_uc21', status: 'Pending' },
       { userId: doc.userId, docId: doc._id, taskType: 'contradiction_check_uc22', status: 'Pending' },
       { userId: doc.userId, docId: doc._id, taskType: 'life_canvas_links', status: 'Pending' },
-    ]).catch(() => {});
+    ]).catch(() => { });
 
     await Document.updateOne(
       { _id: doc._id },
@@ -230,9 +232,11 @@ async function processClaimedJob(job) {
       { $set: { status: 'Completed', stage: 'Ready', completedAt: new Date(), lockedAt: null, lockedBy: '' } }
     );
   } catch (err) {
+    const safeError = /429|rate.?limit/i.test(String(err?.message || '')) ? 'Processing was rate-limited (HTTP 429). Retry later.' : /timeout|timed out/i.test(String(err?.message || '')) ? 'Processing timed out. Retry later.' : 'Document processing failed. Retry later.';
     const canRetry = (job.attempts || 1) < (job.maxAttempts || 3);
     if (canRetry) {
       const backoffMs = 2000 * (2 ** Math.min(4, job.attempts || 1));
+      await Document.updateOne({ _id: doc._id, deleted: { $ne: true }, docVersion: (job.docVersion || 1) === 1 ? { $in: [0, 1, null] } : job.docVersion, status: { $in: ['Uploaded', 'Queued', 'Processing', 'Pending Sorting', 'Pending Index'] } }, { $set: { status: 'Queued', processingStage: 'Queued', processingError: safeError } }).catch(() => { });
       await ProcessingJob.updateOne(
         { _id: job._id },
         {
@@ -240,7 +244,7 @@ async function processClaimedJob(job) {
             status: 'Queued',
             stage: 'Queued',
             nextRunAt: new Date(Date.now() + backoffMs),
-            lastError: err.message,
+            lastError: safeError,
             lockedAt: null,
             lockedBy: '',
           },
@@ -249,21 +253,21 @@ async function processClaimedJob(job) {
     } else {
       await Document.updateOne(
         { _id: doc._id },
-        { $set: { status: 'Failed', processingStage: 'Failed', processingError: err.message } }
-      ).catch(() => {});
+        { $set: { status: 'Failed', processingStage: 'Failed', processingError: safeError } }
+      ).catch(() => { });
       await ProcessingJob.updateOne(
         { _id: job._id },
         {
           $set: {
             status: 'Failed',
             stage: 'Failed',
-            lastError: err.message,
+            lastError: safeError,
             lockedAt: null,
             lockedBy: '',
           },
         }
       );
-      await reportTechnicalIssue('Search indexing', 'Document indexing failed', err.message).catch(() => {});
+      await reportTechnicalIssue('Search indexing', 'Document indexing failed', safeError).catch(() => { });
     }
   }
 }
@@ -275,11 +279,11 @@ async function tickWorker() {
     if (!job) break;
     _activeCount++;
     processClaimedJob(job)
-      .catch((err) => console.error('[ProcessingQueue] Job error:', err.message))
+      .catch((err) => console.error('[ProcessingQueue] Job error:', 'Processing job failed unexpectedly'))
       .finally(() => {
         _activeCount--;
         if (_isRunning) {
-          setImmediate(() => tickWorker().catch(() => {}));
+          setImmediate(() => tickWorker().catch(() => { }));
         }
       });
   }
@@ -305,9 +309,9 @@ function startWorker({ concurrency = 2, pollMs = 2000 } = {}) {
   _isRunning = true;
   recoverStaleJobs()
     .then(() => tickWorker())
-    .catch(() => {});
+    .catch(() => { });
   _pollTimer = setInterval(() => {
-    tickWorker().catch(() => {});
+    tickWorker().catch(() => { });
   }, pollMs);
   if (_pollTimer.unref) _pollTimer.unref();
 }

@@ -24,16 +24,16 @@ class _CanvasScreenState extends State<CanvasScreen> {
   Widget _title(String text, {Widget? trailing, IconData? icon}) => Row(
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 18, color: AppColors.primary),
+            Icon(icon, size: 18, color: context.palette.primary),
             const SizedBox(width: 8),
           ],
           Expanded(
             child: Text(
               text,
-              style: const TextStyle(
-                fontSize: 15.5,
+              style: TextStyle(
+                fontSize: 17,
                 fontWeight: FontWeight.w700,
-                color: AppColors.ink,
+                color: context.palette.ink,
               ),
             ),
           ),
@@ -50,20 +50,20 @@ class _CanvasScreenState extends State<CanvasScreen> {
               width: 140,
               child: Text(
                 label,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.muted,
+                  color: context.palette.muted,
                 ),
               ),
             ),
             Expanded(
               child: Text(
                 value,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.ink,
+                  color: context.palette.ink,
                 ),
               ),
             ),
@@ -101,7 +101,7 @@ class _CanvasScreenState extends State<CanvasScreen> {
       content: [
         LayoutBuilder(
           builder: (context, box) {
-            final compact = box.maxWidth < 880;
+            final compact = box.maxWidth < 1050;
 
             final graph = AppCard(
               padding: EdgeInsets.zero,
@@ -109,9 +109,9 @@ class _CanvasScreenState extends State<CanvasScreen> {
                 children: [
                   Container(
                     height: 480,
-                    decoration: const BoxDecoration(
-                      color: Color(0xFFF9FAFC),
-                      borderRadius: BorderRadius.vertical(
+                    decoration: BoxDecoration(
+                      color: context.palette.surfaceSubtle,
+                      borderRadius: const BorderRadius.vertical(
                         top: Radius.circular(AppRadius.lg),
                       ),
                     ),
@@ -127,7 +127,8 @@ class _CanvasScreenState extends State<CanvasScreen> {
                           children: [
                             CustomPaint(
                               size: const Size(780, 480),
-                              painter: GraphPainter(nodes.length),
+                              painter: GraphPainter(
+                                  nodes.length, context.palette.primaryBorder),
                             ),
                             ...List.generate(nodes.length, (i) {
                               final positions = [
@@ -162,12 +163,12 @@ class _CanvasScreenState extends State<CanvasScreen> {
                                         padding: const EdgeInsets.all(12),
                                         decoration: BoxDecoration(
                                           color: isSelected
-                                              ? AppColors.primaryPale
-                                              : Colors.white,
+                                              ? context.palette.primaryPale
+                                              : context.palette.surface,
                                           border: Border.all(
                                             color: isSelected
-                                                ? AppColors.primary
-                                                : AppColors.line,
+                                                ? context.palette.primary
+                                                : context.palette.line,
                                             width: isSelected ? 2 : 1,
                                           ),
                                           borderRadius: BorderRadius.circular(
@@ -185,8 +186,9 @@ class _CanvasScreenState extends State<CanvasScreen> {
                                               height: 32,
                                               decoration: BoxDecoration(
                                                 color: isSelected
-                                                    ? AppColors.primary
-                                                    : AppColors.primaryPale,
+                                                    ? context.palette.primary
+                                                    : context
+                                                        .palette.primaryPale,
                                                 borderRadius:
                                                     BorderRadius.circular(
                                                   AppRadius.sm,
@@ -197,8 +199,8 @@ class _CanvasScreenState extends State<CanvasScreen> {
                                                     d.category),
                                                 size: 16,
                                                 color: isSelected
-                                                    ? Colors.white
-                                                    : AppColors.primary,
+                                                    ? context.palette.surface
+                                                    : context.palette.primary,
                                               ),
                                             ),
                                             const SizedBox(height: 8),
@@ -211,15 +213,15 @@ class _CanvasScreenState extends State<CanvasScreen> {
                                                 fontWeight: FontWeight.w700,
                                                 fontSize: 12,
                                                 color: isSelected
-                                                    ? AppColors.primary
-                                                    : AppColors.ink,
+                                                    ? context.palette.primary
+                                                    : context.palette.ink,
                                               ),
                                             ),
                                             const SizedBox(height: 2),
                                             Text(
                                               d.category,
-                                              style: const TextStyle(
-                                                color: AppColors.muted,
+                                              style: TextStyle(
+                                                color: context.palette.muted,
                                                 fontSize: 10.5,
                                               ),
                                             ),
@@ -244,17 +246,17 @@ class _CanvasScreenState extends State<CanvasScreen> {
                     ),
                     child: Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.mouse_outlined,
                           size: 16,
-                          color: AppColors.muted,
+                          color: context.palette.muted,
                         ),
                         const SizedBox(width: 8),
-                        const Expanded(
+                        Expanded(
                           child: Text(
                             'Click and drag to pan · Scroll to zoom',
                             style: TextStyle(
-                              color: AppColors.muted,
+                              color: context.palette.muted,
                               fontSize: 12,
                             ),
                           ),
@@ -303,20 +305,20 @@ class _CanvasScreenState extends State<CanvasScreen> {
                           : c.selectedMapDoc!.author,
                     ),
                     const SizedBox(height: 8),
-                    const Text(
+                    Text(
                       'SUMMARY',
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.mutedLight,
+                        color: context.palette.mutedLight,
                         letterSpacing: 0.5,
                       ),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       c.selectedMapDoc!.summary,
-                      style: const TextStyle(
-                        color: AppColors.inkSubtle,
+                      style: TextStyle(
+                        color: context.palette.inkSubtle,
                         height: 1.5,
                         fontSize: 13,
                       ),
@@ -328,9 +330,10 @@ class _CanvasScreenState extends State<CanvasScreen> {
                       label: const Text('Open Document'),
                     ),
                   ] else ...[
-                    const Text(
+                    Text(
                       'Select any node in the graph map to inspect connected metadata and relationships.',
-                      style: TextStyle(color: AppColors.muted, fontSize: 13),
+                      style:
+                          TextStyle(color: context.palette.muted, fontSize: 13),
                     ),
                   ],
                   const SizedBox(height: 16),
@@ -347,9 +350,9 @@ class _CanvasScreenState extends State<CanvasScreen> {
                 : Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Expanded(flex: 3, child: graph),
+                      Expanded(flex: 7, child: graph),
                       const SizedBox(width: 16),
-                      Expanded(flex: 2, child: detail),
+                      Expanded(flex: 3, child: detail),
                     ],
                   );
           },
@@ -362,12 +365,13 @@ class _CanvasScreenState extends State<CanvasScreen> {
 /// Custom painter for curved relationship links between document nodes.
 class GraphPainter extends CustomPainter {
   final int count;
-  GraphPainter(this.count);
+  final Color line;
+  GraphPainter(this.count, this.line);
 
   @override
   void paint(Canvas canvas, Size size) {
     final linePaint = Paint()
-      ..color = const Color(0xFFC7D7FA)
+      ..color = line
       ..strokeWidth = 2.0
       ..style = PaintingStyle.stroke;
 
@@ -399,5 +403,5 @@ class GraphPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant GraphPainter oldDelegate) =>
-      oldDelegate.count != count;
+      oldDelegate.count != count || oldDelegate.line != line;
 }

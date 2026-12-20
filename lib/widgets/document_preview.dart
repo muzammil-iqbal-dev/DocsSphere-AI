@@ -1,3 +1,4 @@
+import '../theme/app_theme.dart';
 import 'dart:convert';
 import 'dart:async';
 import 'package:flutter/material.dart';
@@ -71,7 +72,8 @@ class _DocumentPreviewState extends State<DocumentPreview> {
           if (previewPollAttempts >= 45 && mounted) {
             previewPoll?.cancel();
             previewPoll = null;
-            setState(() => error = 'Preview is taking longer than expected. Tap Refresh extracted text to retry.');
+            setState(() => error =
+                'Preview is taking longer than expected. Tap Refresh extracted text to retry.');
           }
         }
       } catch (_) {
@@ -377,7 +379,7 @@ class _DocumentPreviewState extends State<DocumentPreview> {
                   const Divider(height: 1),
                   Expanded(
                     child: Container(
-                      color: const Color(0xFFF1F5F9),
+                      color: context.palette.surfaceSubtle,
                       padding: const EdgeInsets.all(16),
                       child: InteractiveViewer(
                         minScale: 0.5,
@@ -422,24 +424,53 @@ class _DocumentPreviewState extends State<DocumentPreview> {
     final original = Column(children: [
       Expanded(
           child: widget.doc.previewStatus == 'pending'
-              ? Center(
-                  child: Column(mainAxisSize: MainAxisSize.min, children: [
-                    if (error == null)
-                      const CircularProgressIndicator()
-                    else
-                      const Icon(Icons.hourglass_top, size: 32),
-                    const SizedBox(height: 10),
-                    Text(error ?? 'Preparing preview…'),
-                    if (error != null)
-                      TextButton(
-                        onPressed: () {
-                          previewPollAttempts = 0;
-                          setState(() => error = null);
-                          _pollPreviewStatus();
-                        },
-                        child: const Text('Check preview'),
-                      ),
-                  ]))
+              ? ColoredBox(
+                  color: context.palette.surfaceSubtle,
+                  child: Padding(
+                      padding: const EdgeInsets.all(18),
+                      child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            if (error == null)
+                              const LinearProgressIndicator(minHeight: 3)
+                            else
+                              const Icon(Icons.hourglass_top, size: 32),
+                            const SizedBox(height: 10),
+                            Text(error ?? 'Preparing preview…'),
+                            if (widget.doc.text.isNotEmpty) ...[
+                              const SizedBox(height: 12),
+                              Expanded(
+                                  child: ColoredBox(
+                                      color: context.palette.surface,
+                                      child: Padding(
+                                          padding: const EdgeInsets.all(18),
+                                          child: ListView(children: [
+                                            Text('Extracted text',
+                                                style: Theme.of(context)
+                                                    .textTheme
+                                                    .bodySmall),
+                                            const Divider(height: 24),
+                                            Text(widget.doc.name,
+                                                style: Theme.of(context)
+                                                    .textTheme
+                                                    .titleLarge),
+                                            const SizedBox(height: 14),
+                                            SelectableText(widget.doc.text,
+                                                style: Theme.of(context)
+                                                    .textTheme
+                                                    .bodyMedium)
+                                          ]))))
+                            ],
+                            if (error != null)
+                              TextButton(
+                                onPressed: () {
+                                  previewPollAttempts = 0;
+                                  setState(() => error = null);
+                                  _pollPreviewStatus();
+                                },
+                                child: const Text('Check preview'),
+                              ),
+                          ])))
               : InteractiveViewer(
                   minScale: .7,
                   maxScale: 4,
@@ -449,9 +480,11 @@ class _DocumentPreviewState extends State<DocumentPreview> {
                               ? {}
                               : {'Authorization': 'Bearer ${widget.token}'},
                           fit: BoxFit.contain,
-                          loadingBuilder: (context, child, progress) => progress == null
-                              ? child
-                              : const Center(child: CircularProgressIndicator()),
+                          loadingBuilder: (context, child, progress) =>
+                              progress == null
+                                  ? child
+                                  : const Center(
+                                      child: CircularProgressIndicator()),
                           errorBuilder: (_, __, ___) => _structuredPage())))),
       SizedBox(
           height: 76,
@@ -469,7 +502,7 @@ class _DocumentPreviewState extends State<DocumentPreview> {
                               border: Border.all(
                                   color: page == i + 1
                                       ? Theme.of(context).colorScheme.primary
-                                      : Colors.grey),
+                                      : context.palette.line),
                               borderRadius: BorderRadius.circular(6)),
                           child: Stack(fit: StackFit.expand, children: [
                             Image.network(
@@ -520,7 +553,7 @@ class _DocumentPreviewState extends State<DocumentPreview> {
           ]),
       const SizedBox(height: 10),
       SizedBox(
-          height: 680,
+          height: (MediaQuery.sizeOf(context).height * .58).clamp(330, 760),
           width: double.infinity,
           child: original),
     ]);

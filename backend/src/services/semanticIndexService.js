@@ -16,7 +16,7 @@ async function indexDocumentUnsafe(doc, options = {}) {
 
   await Document.updateOne({ _id: doc._id }, { $set: { status: 'Processing', semanticStatus: 'Processing' } });
   const contentHash = crypto.createHash('sha256').update(ChunkingService.normalizeText(text)).digest('hex');
-  const onStage = typeof options.onStage === 'function' ? options.onStage : async () => {};
+  const onStage = typeof options.onStage === 'function' ? options.onStage : async () => { };
   let metadata = null;
 
   if (doc.contentHash === contentHash && doc.semanticStatus === 'Ready' && doc.summary) {
@@ -74,7 +74,7 @@ async function indexDocumentUnsafe(doc, options = {}) {
       await Document.updateOne({ _id: doc._id }, { $set: metadataUpdate });
       Object.assign(doc, metadataUpdate);
     } catch (error) {
-      console.warn(`[SemanticMetadata] enrichment skipped for doc ${doc._id}: ${error.message}`);
+      console.warn('[SemanticMetadata] enrichment skipped.');
       await Document.updateOne({ _id: doc._id }, { $set: { semanticStatus: 'Failed', contentHash } });
     }
   }
@@ -165,7 +165,7 @@ async function indexDocument(doc, options = {}) {
   try {
     return await indexDocumentUnsafe(doc, options);
   } catch (error) {
-    await Document.updateOne({ _id: doc._id }, { $set: { status: 'Pending Index' } }).catch(() => {});
+    await Document.updateOne({ _id: doc._id }, { $set: { status: 'Pending Index' } }).catch(() => { });
     throw error;
   }
 }

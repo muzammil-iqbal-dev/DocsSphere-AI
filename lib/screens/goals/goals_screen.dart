@@ -28,8 +28,7 @@ class GoalsScreen extends StatelessWidget {
 
     return PageShell(
       title: 'Goal Dashboard',
-      description:
-          'Map complex life objectives into automated document checklists with readiness tracking.',
+      description: 'See which documents are ready and what you still need.',
       content: [
         if (c.goals.isEmpty)
           EmptyStateView(

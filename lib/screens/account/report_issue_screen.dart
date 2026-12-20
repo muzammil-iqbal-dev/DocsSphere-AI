@@ -40,11 +40,13 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
     final title = _titleCtrl.text.trim();
     final detail = _detailCtrl.text.trim();
     if (title.isEmpty || detail.isEmpty) {
-      widget.controller.toast('Please fill in both title and description.', error: true);
+      widget.controller
+          .toast('Please fill in both title and description.', error: true);
       return;
     }
     setState(() => _submitting = true);
-    final ok = await widget.controller.submitIssueReport(_service, title, detail);
+    final ok =
+        await widget.controller.submitIssueReport(_service, title, detail);
     if (!mounted) return;
     setState(() {
       _submitting = false;
@@ -61,17 +63,18 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
     return PageShell(
       title: 'Report an Issue',
       description:
-          'Submit a bug, extraction problem, or account issue directly to the Administrator dashboard.',
+          'Tell the administrator what went wrong and which feature was affected.',
       content: [
         const NoticeBanner(
           message:
               'Privacy notice: Do not paste private document text or passwords. Only the issue details below are visible to Administrators.',
-          isSuccess: true,
+          isSuccess: false,
         ),
         if (_submitted) ...[
           const SizedBox(height: 12),
           const NoticeBanner(
-            message: 'Your report has been submitted and is now visible in Admin Reported Issues.',
+            message:
+                'Your report has been submitted and is now visible in Admin Reported Issues.',
             isSuccess: true,
           ),
         ],
@@ -82,6 +85,7 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               DropdownButtonFormField<String>(
+                isExpanded: true,
                 initialValue: _service,
                 decoration: const InputDecoration(
                   labelText: 'Affected Feature / Service',
@@ -90,7 +94,8 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
                 items: _services
                     .map((s) => DropdownMenuItem(value: s, child: Text(s)))
                     .toList(),
-                onChanged: (v) => setState(() => _service = v ?? _services.first),
+                onChanged: (v) =>
+                    setState(() => _service = v ?? _services.first),
               ),
               const SizedBox(height: 16),
               TextField(
@@ -123,7 +128,8 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
                       ? const SizedBox(
                           width: 16,
                           height: 16,
-                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                          child: CircularProgressIndicator(
+                              strokeWidth: 2, color: Colors.white),
                         )
                       : const Icon(Icons.send_outlined, size: 18),
                   label: Text(_submitting ? 'Submitting...' : 'Submit Report'),

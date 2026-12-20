@@ -25,23 +25,33 @@ class CalendarScreen extends StatefulWidget {
 
 class _CalendarScreenState extends State<CalendarScreen> {
   static const _months = [
-    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
   ];
 
   Widget _title(String text, {Widget? trailing, IconData? icon}) => Row(
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 18, color: AppColors.primary),
+            Icon(icon, size: 18, color: context.palette.primary),
             const SizedBox(width: 8),
           ],
           Expanded(
             child: Text(
               text,
-              style: const TextStyle(
-                fontSize: 15.5,
+              style: TextStyle(
+                fontSize: 17,
                 fontWeight: FontWeight.w700,
-                color: AppColors.ink,
+                color: context.palette.ink,
               ),
             ),
           ),
@@ -74,12 +84,13 @@ class _CalendarScreenState extends State<CalendarScreen> {
         margin: const EdgeInsets.all(3),
         decoration: BoxDecoration(
           color: isSelected
-              ? AppColors.primaryPale
+              ? context.palette.primaryPale
               : count > 0
-                  ? AppColors.surfaceSubtle
+                  ? context.palette.surfaceSubtle
                   : Colors.transparent,
           borderRadius: BorderRadius.circular(AppRadius.sm),
-          border: isSelected ? Border.all(color: AppColors.primary) : null,
+          border:
+              isSelected ? Border.all(color: context.palette.primary) : null,
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -89,8 +100,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
               style: TextStyle(
                 fontWeight: isSelected ? FontWeight.w800 : FontWeight.w500,
                 color: inMonth
-                    ? (isSelected ? AppColors.primary : AppColors.ink)
-                    : AppColors.mutedLight,
+                    ? (isSelected
+                        ? context.palette.primary
+                        : context.palette.ink)
+                    : context.palette.mutedLight,
                 fontSize: 13,
               ),
             ),
@@ -99,8 +112,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 margin: const EdgeInsets.only(top: 2),
                 width: 5,
                 height: 5,
-                decoration: const BoxDecoration(
-                  color: AppColors.secondary,
+                decoration: BoxDecoration(
+                  color: context.palette.secondary,
                   shape: BoxShape.circle,
                 ),
               ),
@@ -156,10 +169,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 child: Text(
                   '${_months[c.calendarMonth.month - 1]} ${c.calendarMonth.year}',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontWeight: FontWeight.w800,
                     fontSize: 17,
-                    color: AppColors.ink,
+                    color: context.palette.ink,
                   ),
                 ),
               ),
@@ -183,18 +196,25 @@ class _CalendarScreenState extends State<CalendarScreen> {
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             crossAxisCount: 7,
-            childAspectRatio: 1.25,
+            childAspectRatio:
+                MediaQuery.sizeOf(context).width < 600 ? 0.82 : 1.25,
             children: [
               for (final day in [
-                'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat',
+                'Sun',
+                'Mon',
+                'Tue',
+                'Wed',
+                'Thu',
+                'Fri',
+                'Sat',
               ])
                 Center(
                   child: Text(
                     day,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontWeight: FontWeight.w700,
                       fontSize: 12,
-                      color: AppColors.muted,
+                      color: context.palette.muted,
                     ),
                   ),
                 ),
@@ -223,12 +243,12 @@ class _CalendarScreenState extends State<CalendarScreen> {
           ),
           const SizedBox(height: 12),
           if (selectedEvents.isEmpty)
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(vertical: 24),
               child: Center(
                 child: Text(
                   'No document deadlines on this day.',
-                  style: TextStyle(color: AppColors.muted, fontSize: 13),
+                  style: TextStyle(color: context.palette.muted, fontSize: 13),
                 ),
               ),
             )
@@ -247,8 +267,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
     return PageShell(
       title: 'Calendar',
-      description:
-          'Monthly overview of document expiration milestones and renewal dates.',
+      description: 'Choose a day to see which documents expire.',
       content: [
         LayoutBuilder(
           builder: (context, box) => box.maxWidth > 900

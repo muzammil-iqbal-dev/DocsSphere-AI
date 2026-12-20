@@ -27,16 +27,16 @@ class _ExpiryScreenState extends State<ExpiryScreen> {
   Widget _title(String text, {Widget? trailing, IconData? icon}) => Row(
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 18, color: AppColors.primary),
+            Icon(icon, size: 18, color: context.palette.primary),
             const SizedBox(width: 8),
           ],
           Expanded(
             child: Text(
               text,
-              style: const TextStyle(
-                fontSize: 15.5,
+              style: TextStyle(
+                fontSize: 17,
                 fontWeight: FontWeight.w700,
-                color: AppColors.ink,
+                color: context.palette.ink,
               ),
             ),
           ),
@@ -51,15 +51,14 @@ class _ExpiryScreenState extends State<ExpiryScreen> {
 
     return PageShell(
       title: 'Expiry Tracking',
-      description:
-          'Monitor document expiration deadlines to ensure credentials and IDs stay current.',
+      description: 'Track upcoming renewals and expired documents.',
       content: [
         Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: AppColors.surface,
+            color: context.palette.surface,
             borderRadius: BorderRadius.circular(AppRadius.lg),
-            border: Border.all(color: AppColors.line),
+            border: Border.all(color: context.palette.line),
           ),
           child: Wrap(
             spacing: 8,
@@ -88,9 +87,9 @@ class _ExpiryScreenState extends State<ExpiryScreen> {
               _title(
                 'Tracked document deadlines',
                 icon: Icons.timer_outlined,
-                trailing: const Text(
+                trailing: Text(
                   'Sorted by urgency',
-                  style: TextStyle(fontSize: 12, color: AppColors.muted),
+                  style: TextStyle(fontSize: 12, color: context.palette.muted),
                 ),
               ),
               const SizedBox(height: 12),

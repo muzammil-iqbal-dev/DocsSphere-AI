@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/visuals.dart';
 import '../../widgets/app_components.dart';
 import '../../widgets/page_shell.dart';
 import '../../workspace/workspace_controller.dart';
@@ -10,19 +11,21 @@ class ProfileScreen extends StatelessWidget {
 
   const ProfileScreen({super.key, required this.controller});
 
-  Widget _title(String text, {Widget? trailing, IconData? icon}) => Row(
+  Widget _title(BuildContext context, String text,
+          {Widget? trailing, IconData? icon}) =>
+      Row(
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 18, color: AppColors.primary),
+            Icon(icon, size: 18, color: context.palette.primary),
             const SizedBox(width: 8),
           ],
           Expanded(
             child: Text(
               text,
-              style: const TextStyle(
-                fontSize: 15.5,
+              style: TextStyle(
+                fontSize: 17,
                 fontWeight: FontWeight.w700,
-                color: AppColors.ink,
+                color: context.palette.ink,
               ),
             ),
           ),
@@ -30,7 +33,8 @@ class ProfileScreen extends StatelessWidget {
         ],
       );
 
-  Widget _detailField(String label, String value) => Padding(
+  Widget _detailField(BuildContext context, String label, String value) =>
+      Padding(
         padding: const EdgeInsets.symmetric(vertical: 6),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -39,20 +43,20 @@ class ProfileScreen extends StatelessWidget {
               width: 140,
               child: Text(
                 label,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.muted,
+                  color: context.palette.muted,
                 ),
               ),
             ),
             Expanded(
               child: Text(
                 value,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.ink,
+                  color: context.palette.ink,
                 ),
               ),
             ),
@@ -66,7 +70,7 @@ class ProfileScreen extends StatelessWidget {
 
     return PageShell(
       title: 'Profile',
-      description: 'Your active identity session and workspace credentials.',
+      description: 'Your identity, role and workspace access.',
       content: [
         LayoutBuilder(
           builder: (context, box) {
@@ -75,50 +79,58 @@ class ProfileScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    children: [
-                      CircleAvatar(
-                        radius: 30,
-                        backgroundColor: c.admin
-                            ? AppColors.adminPurpleBg
-                            : AppColors.primaryPale,
-                        child: Text(
-                          WorkspaceController.initials(c.userName),
-                          style: TextStyle(
-                            color: c.admin
-                                ? AppColors.adminPurple
-                                : AppColors.primary,
-                            fontSize: 18,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 16),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            c.userName,
-                            style: const TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w800,
-                              color: AppColors.ink,
-                            ),
-                          ),
-                          Text(
-                            c.userEmail,
-                            style: const TextStyle(color: AppColors.muted),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
+                  Landscape(
+                      child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 14, vertical: 24),
+                          child: Row(
+                            children: [
+                              CircleAvatar(
+                                radius: 30,
+                                backgroundColor: c.admin
+                                    ? context.palette.adminPurpleBg
+                                    : context.palette.primaryPale,
+                                child: Text(
+                                  WorkspaceController.initials(c.userName),
+                                  style: TextStyle(
+                                    color: c.admin
+                                        ? context.palette.adminPurple
+                                        : context.palette.primary,
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 16),
+                              Expanded(
+                                  child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    c.userName,
+                                    style: TextStyle(
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.w800,
+                                      color: context.palette.ink,
+                                    ),
+                                  ),
+                                  Text(
+                                    c.userEmail,
+                                    style:
+                                        TextStyle(color: context.palette.muted),
+                                  ),
+                                ],
+                              )),
+                            ],
+                          ))),
                   const Divider(height: 32),
                   _detailField(
+                    context,
                     'Account role',
                     c.admin ? 'System Administrator' : 'Document Owner',
                   ),
-                  _detailField('Workspace mode', 'Demonstration prototype'),
+                  _detailField(
+                      context, 'Workspace mode', 'Demonstration prototype'),
                   const SizedBox(height: 12),
                   const NoticeBanner(
                     message:
@@ -133,11 +145,12 @@ class ProfileScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _title('Session & Access', icon: Icons.security_outlined),
+                  _title(context, 'Session & Access',
+                      icon: Icons.security_outlined),
                   const SizedBox(height: 12),
-                  const Text(
+                  Text(
                     'Log out to return to the access screen or switch between Owner and Admin workspaces.',
-                    style: TextStyle(color: AppColors.muted, height: 1.5),
+                    style: TextStyle(color: context.palette.muted, height: 1.5),
                   ),
                   const SizedBox(height: 16),
                   OutlinedButton.icon(

@@ -2,17 +2,16 @@ import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import '../workspace/workspace_controller.dart';
 
-/// Top bar with persistent quick search, role badges, notifications, and profile avatar.
 class TopBar extends StatefulWidget {
+  const TopBar(
+      {super.key,
+      required this.controller,
+      required this.onShowNotifications,
+      required this.onToggle,
+      required this.focusNode});
   final WorkspaceController controller;
-  final VoidCallback onShowNotifications;
-
-  const TopBar({
-    super.key,
-    required this.controller,
-    required this.onShowNotifications,
-  });
-
+  final VoidCallback onShowNotifications, onToggle;
+  final FocusNode focusNode;
   @override
   State<TopBar> createState() => _TopBarState();
 }
@@ -20,103 +19,90 @@ class TopBar extends StatefulWidget {
 class _TopBarState extends State<TopBar> {
   @override
   Widget build(BuildContext context) {
-    final c = widget.controller;
+    final c = widget.controller, p = context.palette;
+    final width = MediaQuery.sizeOf(context).width;
     return Container(
-      height: 64,
-      padding: const EdgeInsets.symmetric(horizontal: 28),
-      decoration: const BoxDecoration(
-        color: AppColors.surface,
-        border: Border(bottom: BorderSide(color: AppColors.line)),
-      ),
-      child: Row(
-        children: [
-          Flexible(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: TextField(
-                controller: c.searchTopBarController,
-                decoration: InputDecoration(
-                  hintText: 'Search your documents (Ctrl+K)…',
-                  prefixIcon: const Icon(Icons.search, size: 20),
-                  suffixIcon: c.searchTopBarController.text.isNotEmpty
-                      ? IconButton(
-                          icon: const Icon(Icons.clear, size: 16),
-                          onPressed: () {
-                            c.searchTopBarController.clear();
-                            c.query = '';
-                            c.notify();
-                            setState(() {});
-                          },
-                        )
-                      : null,
-                  isDense: true,
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 9,
-                  ),
-                  filled: true,
-                  fillColor: AppColors.background,
-                ),
-                onChanged: (v) {
-                  c.query = v;
-                  c.notify();
-                  setState(() {});
-                },
-                onSubmitted: (v) {
-                  c.query = v;
-                  c.go('Smart Search');
-                },
-              ),
-            ),
-          ),
-          const Spacer(),
-          if (c.admin)
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-              decoration: BoxDecoration(
-                color: AppColors.adminPurpleBg,
-                borderRadius: BorderRadius.circular(AppRadius.pill),
-                border: Border.all(color: AppColors.adminPurpleBorder),
-              ),
-              child: const Row(
-                children: [
-                  Icon(
-                    Icons.shield_outlined,
-                    size: 14,
-                    color: AppColors.adminPurple,
-                  ),
-                  SizedBox(width: 6),
-                  Text(
-                    'ADMINISTRATOR',
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.adminPurple,
-                      letterSpacing: 0.5,
-                    ),
-                  ),
-                ],
-              ),
-            )
-          else
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-              decoration: BoxDecoration(
-                color: AppColors.surfaceSubtle,
-                borderRadius: BorderRadius.circular(AppRadius.pill),
-                border: Border.all(color: AppColors.line),
-              ),
-              child: const Text(
-                'DOCUMENT OWNER',
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.muted,
-                  letterSpacing: 0.5,
-                ),
-              ),
-            ),
-          const SizedBox(width: 12),
+        height: context.shortWindow ? 60 : 68,
+        padding: EdgeInsets.symmetric(
+            horizontal: width < 760 ? 6 : context.pageInset - 6),
+        decoration: BoxDecoration(
+            color: p.surface,
+            border: Border(bottom: BorderSide(color: p.line))),
+        child: Row(children: [
+          IconButton(
+              tooltip: 'Toggle sidebar',
+              icon: const Icon(Icons.vertical_split_outlined),
+              onPressed: widget.onToggle),
+          if (width >= 960) ...[
+            const VerticalDivider(indent: 20, endIndent: 20, width: 24),
+            Expanded(
+                child: Text(c.page,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                        fontWeight: FontWeight.w600, fontSize: 15)))
+          ],
+          Expanded(
+              flex: 2,
+              child: Center(
+                  child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 490),
+                      child: TextField(
+                        focusNode: widget.focusNode,
+                        controller: c.searchTopBarController,
+                        decoration: InputDecoration(
+                            hintText: 'Search documents…',
+                            fillColor: p.background,
+                            isDense: true,
+                            prefixIcon: const Icon(Icons.search, size: 20),
+                            prefixIconConstraints: const BoxConstraints(
+                                minWidth: 40, minHeight: 36),
+                            suffixIconConstraints:
+                                const BoxConstraints(maxHeight: 36),
+                            suffixIcon: c.searchTopBarController.text.isNotEmpty
+                                ? IconButton(
+                                    tooltip: 'Clear search',
+                                    icon: const Icon(Icons.close, size: 16),
+                                    onPressed: () {
+                                      c.searchTopBarController.clear();
+                                      c.query = '';
+                                      c.notify();
+                                      setState(() {});
+                                    })
+                                : width < 760
+                                    ? null
+                                    : Padding(
+                                        padding:
+                                            const EdgeInsets.only(right: 9),
+                                        child: DecoratedBox(
+                                            decoration: BoxDecoration(
+                                                color: p.surface,
+                                                border:
+                                                    Border.all(color: p.line),
+                                                borderRadius:
+                                                    BorderRadius.circular(5)),
+                                            child: Padding(
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                        horizontal: 6,
+                                                        vertical: 2),
+                                                child: Text('Ctrl K',
+                                                    style: Theme.of(context)
+                                                        .textTheme
+                                                        .bodySmall)))),
+                            contentPadding:
+                                const EdgeInsets.symmetric(vertical: 9)),
+                        onChanged: (v) {
+                          c.query = v;
+                          c.notify();
+                          setState(() {});
+                        },
+                        onSubmitted: (v) {
+                          c.query = v;
+                          c.go('Smart Search');
+                        },
+                      )))),
+          if (width >= 960) const Spacer(),
+          const ThemeButton(),
           IconButton(
             tooltip: 'Notifications',
             onPressed: widget.onShowNotifications,
@@ -125,34 +111,32 @@ class _TopBarState extends State<TopBar> {
                   !c.reminderDismissed &&
                   c.expiryDocs.any((d) => c.expiryState(d) != 'Valid'),
               smallSize: 8,
-              backgroundColor: AppColors.warning,
+              backgroundColor: p.danger,
               child: const Icon(Icons.notifications_none_outlined, size: 22),
             ),
           ),
-          const SizedBox(width: 8),
-          InkWell(
-            borderRadius: BorderRadius.circular(AppRadius.pill),
-            onTap: () => c.go('Profile'),
-            child: Padding(
-              padding: const EdgeInsets.all(4),
-              child: CircleAvatar(
-                radius: 16,
-                backgroundColor: c.admin
-                    ? AppColors.adminPurpleBg
-                    : AppColors.primaryPale,
-                child: Text(
-                  WorkspaceController.initials(c.userName),
-                  style: TextStyle(
-                    fontSize: 11.5,
-                    color: c.admin ? AppColors.adminPurple : AppColors.primary,
-                    fontWeight: FontWeight.w700,
+          if (width >= 600)
+            const VerticalDivider(indent: 20, endIndent: 20, width: 24),
+          if (width >= 600)
+            InkWell(
+              borderRadius: BorderRadius.circular(AppRadius.pill),
+              onTap: () => c.go('Profile'),
+              child: Padding(
+                padding: const EdgeInsets.all(4),
+                child: CircleAvatar(
+                  radius: 16,
+                  backgroundColor: c.admin ? p.adminPurpleBg : p.primaryPale,
+                  child: Text(
+                    WorkspaceController.initials(c.userName),
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      color: c.admin ? p.adminPurple : p.primary,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-        ],
-      ),
-    );
+        ]));
   }
 }

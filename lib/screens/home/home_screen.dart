@@ -3,6 +3,7 @@ import '../../models/models.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/app_components.dart';
 import '../../widgets/doc_row.dart';
+import '../../widgets/visuals.dart';
 import '../../widgets/goal_summary.dart';
 import '../../widgets/page_shell.dart';
 import '../../workspace/workspace_controller.dart';
@@ -24,26 +25,6 @@ class HomeScreen extends StatelessWidget {
     this.onNewGoal,
   });
 
-  Widget _title(String text, {Widget? trailing, IconData? icon}) => Row(
-        children: [
-          if (icon != null) ...[
-            Icon(icon, size: 18, color: AppColors.primary),
-            const SizedBox(width: 8),
-          ],
-          Expanded(
-            child: Text(
-              text,
-              style: const TextStyle(
-                fontSize: 15.5,
-                fontWeight: FontWeight.w700,
-                color: AppColors.ink,
-              ),
-            ),
-          ),
-          if (trailing != null) trailing,
-        ],
-      );
-
   @override
   Widget build(BuildContext context) {
     final c = controller;
@@ -63,231 +44,236 @@ class HomeScreen extends StatelessWidget {
     final recent = [...c.visibleDocs]
       ..sort((a, b) => b.added.compareTo(a.added));
 
-    final stats = LayoutBuilder(
-      builder: (context, box) {
-        final w = box.maxWidth;
-        final count = w > 960
-            ? 4
-            : w > 580
-                ? 2
-                : 1;
-        return GridView.count(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          crossAxisCount: count,
-          mainAxisSpacing: 14,
-          crossAxisSpacing: 14,
-          childAspectRatio: count == 4 ? 2.3 : 2.5,
-          children: [
-            StatCard(
-              label: 'Active documents',
-              value: '${c.visibleDocs.length}',
-              icon: Icons.folder_open_outlined,
-              detail:
-                  '${c.visibleDocs.where((d) => d.status == 'Ready').length} indexed & searchable',
-              onTap: () => c.go('Document Library'),
-            ),
-            StatCard(
-              label: 'Needs your review',
-              value: '${review.length}',
-              icon: Icons.rate_review_outlined,
-              detail: 'Review and verify extracted OCR text',
-              accentColor: AppColors.warning,
-              onTap: () {
-                if (review.isNotEmpty) onReviewText?.call(review.first);
-              },
-            ),
-            StatCard(
-              label: 'Being prepared',
-              value: '${process.length}',
-              icon: Icons.sync_outlined,
-              detail: 'Background OCR, sorting & indexing',
-              accentColor: AppColors.info,
-            ),
-            StatCard(
-              label: 'Expiry alerts',
-              value: '${alerts.length}',
-              icon: Icons.event_busy_outlined,
-              detail: 'Action required for upcoming dates',
-              accentColor: AppColors.secondary,
-              onTap: () => c.go('Expiry Tracking'),
-            ),
-          ],
-        );
-      },
-    );
+    final p = context.palette;
+    final now = DateTime.now();
+    final gap = context.sectionGap;
+    final short = context.shortWindow;
+    final narrow = MediaQuery.sizeOf(context).width < 760;
+    final hero = Landscape(
+        child: Container(
+            constraints: BoxConstraints(minHeight: short ? 166 : 193),
+            padding: EdgeInsets.symmetric(
+                horizontal: narrow ? 16 : 34, vertical: 18),
+            child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Row(children: [
+                    Icon(Icons.calendar_today_outlined,
+                        size: 16, color: p.heroSub),
+                    const SizedBox(width: 8),
+                    Expanded(
+                        child: Text(
+                            MaterialLocalizations.of(context)
+                                .formatFullDate(now),
+                            style: TextStyle(
+                                color: p.heroSub,
+                                fontWeight: FontWeight.w500,
+                                fontSize: 13)))
+                  ]),
+                  SizedBox(height: short ? 8 : 12),
+                  Text(
+                      "Good ${now.hour < 12 ? 'morning' : 'afternoon'}, ${c.userName.split(' ').first}",
+                      style: TextStyle(
+                          color: p.heroInk,
+                          fontWeight: FontWeight.w700,
+                          fontSize: narrow ? 26 : 35,
+                          letterSpacing: -1,
+                          height: 1.15)),
+                  SizedBox(height: short ? 12 : 18),
+                  Wrap(spacing: 9, runSpacing: 6, children: [
+                    FilledButton.icon(
+                        onPressed: onUpload,
+                        icon: const Icon(Icons.add, size: 18),
+                        label: const Text('Add document')),
+                    OutlinedButton.icon(
+                        onPressed: () => c.go('AI Assistant'),
+                        icon: Icon(Icons.auto_awesome_outlined,
+                            color: p.primary, size: 17),
+                        label:
+                            Text('Ask AI', style: TextStyle(color: p.primary))),
+                    IconButton(
+                        tooltip: 'Smart Search',
+                        onPressed: () => c.go('Smart Search'),
+                        icon: Icon(Icons.search, color: p.heroInk))
+                  ])
+                ])));
+    Widget metric(String name, int count, IconData icon, Color color,
+        String tip, VoidCallback? tap) {
+      return Tooltip(
+          message: tip,
+          child: InkWell(
+              onTap: tap,
+              child: Padding(
+                  padding: EdgeInsets.symmetric(
+                      vertical: short ? 13 : 18, horizontal: narrow ? 9 : 20),
+                  child: Row(children: [
+                    IconTile(icon, tint: color, size: narrow ? 33 : 43),
+                    SizedBox(width: narrow ? 8 : 14),
+                    Expanded(
+                        child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                          Text(name,
+                              style: TextStyle(
+                                  color: p.muted,
+                                  fontSize: narrow ? 12 : 13,
+                                  fontWeight: FontWeight.w500)),
+                          Text('$count',
+                              style: TextStyle(
+                                  fontSize: narrow ? 22 : 27,
+                                  fontWeight: FontWeight.w700,
+                                  height: 1.2))
+                        ]))
+                  ]))));
+    }
 
+    final stats = AppCard(
+        padding: EdgeInsets.zero,
+        child: LayoutBuilder(builder: (context, box) {
+          final columns = box.maxWidth > 805
+              ? 4
+              : box.maxWidth > 305
+                  ? 2
+                  : 1;
+          final items = [
+            metric(
+                'Active documents',
+                c.visibleDocs.length,
+                Icons.folder_open_outlined,
+                p.primary,
+                "${c.visibleDocs.where((d) => d.status == 'Ready').length} indexed and searchable",
+                () => c.go('Document Library')),
+            metric('Needs review', review.length, Icons.edit_note_outlined,
+                p.warning, 'Review and verify extracted text', () {
+              if (review.isNotEmpty) onReviewText?.call(review.first);
+            }),
+            metric('Processing', process.length, Icons.pending_outlined, p.info,
+                'Background OCR, sorting and indexing', null),
+            metric(
+                'Expiry alerts',
+                alerts.length,
+                Icons.schedule,
+                p.danger,
+                'View upcoming and expired documents',
+                () => c.go('Expiry Tracking'))
+          ];
+          return Wrap(children: [
+            for (final (i, m) in items.indexed)
+              SizedBox(
+                  width: box.maxWidth / columns,
+                  child: DecoratedBox(
+                      decoration: BoxDecoration(
+                          border: Border(
+                              left: i % columns == 0
+                                  ? BorderSide.none
+                                  : BorderSide(color: p.line),
+                              top: i < columns
+                                  ? BorderSide.none
+                                  : BorderSide(color: p.line))),
+                      child: m))
+          ]);
+        }));
+    Widget head(String name, Widget action) => Padding(
+        padding: const EdgeInsets.fromLTRB(18, 6, 10, 4),
+        child: Row(children: [
+          Expanded(
+              child:
+                  Text(name, style: Theme.of(context).textTheme.titleMedium)),
+          action
+        ]));
     final left = AppCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _title(
-            'Recently added documents',
-            icon: Icons.history,
-            trailing: TextButton(
-              onPressed: () => c.go('Document Library'),
-              child: const Text('View full library →'),
-            ),
-          ),
-          const SizedBox(height: 12),
+        padding: EdgeInsets.zero,
+        child: Column(children: [
+          head(
+              'Recent documents',
+              TextButton(
+                  onPressed: () => c.go('Document Library'),
+                  child: const Text('View library →'))),
           if (recent.isEmpty)
             EmptyStateView(
-              title: 'No documents yet',
-              description:
-                  'Add your first document to begin building your second brain.',
-              actionLabel: onUpload != null ? 'Add Documents' : null,
-              onAction: onUpload,
-            )
+                title: 'No documents yet',
+                description: 'Add a document to start your library.',
+                actionLabel: onUpload != null ? 'Add Documents' : null,
+                onAction: onUpload)
           else
-            ...recent.take(5).map(
-                  (d) => DocRow(
-                    doc: d,
-                    controller: c,
-                    onReviewText: onReviewText,
-                    onEditDoc: onEditDoc,
-                  ),
-                ),
-        ],
-      ),
-    );
-
-    final right = Column(
-      children: [
-        AppCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _title(
-                'Actions required',
-                icon: Icons.checklist_outlined,
-              ),
-              const SizedBox(height: 12),
-              if (review.isEmpty && alerts.isEmpty)
-                Container(
-                  padding: const EdgeInsets.symmetric(vertical: 20),
-                  child: const Center(
-                    child: Text(
-                      'You are all caught up! No urgent reviews.',
-                      style: TextStyle(color: AppColors.muted, fontSize: 13),
-                    ),
-                  ),
-                )
-              else ...[
-                if (review.isNotEmpty) ...[
-                  const Text(
-                    'OCR TEXT TO VERIFY',
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.warning,
-                      letterSpacing: 0.5,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  ...review.take(2).map(
-                        (d) => DocRow(
-                          doc: d,
-                          controller: c,
-                          showReview: true,
-                          onReviewText: onReviewText,
-                          onEditDoc: onEditDoc,
-                        ),
-                      ),
-                ],
-                if (alerts.isNotEmpty) ...[
-                  const SizedBox(height: 12),
-                  const Text(
-                    'UPCOMING EXPIRATIONS',
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.danger,
-                      letterSpacing: 0.5,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  ...alerts.take(2).map(
-                        (d) => DocRow(
-                          doc: d,
-                          controller: c,
-                          onReviewText: onReviewText,
-                          onEditDoc: onEditDoc,
-                        ),
-                      ),
-                ],
-              ],
-            ],
-          ),
-        ),
-        const SizedBox(height: 16),
-        AppCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _title(
+            for (final (i, d) in recent.take(5).indexed)
+              Reveal(
+                  index: i,
+                  child: DocRow(
+                      doc: d,
+                      controller: c,
+                      onReviewText: onReviewText,
+                      onEditDoc: onEditDoc))
+        ]));
+    final right = Column(children: [
+      AppCard(
+          padding: const EdgeInsets.only(bottom: 6),
+          child: Column(children: [
+            head(
+                'Needs attention',
+                IconButton(
+                    tooltip: 'View Expiries',
+                    onPressed: () => c.go('Expiry Tracking'),
+                    icon: const Icon(Icons.notifications_none_outlined,
+                        size: 19))),
+            if (review.isEmpty && alerts.isEmpty)
+              const Padding(
+                  padding: EdgeInsets.all(18),
+                  child: Text('You’re all caught up.')),
+            for (final d in [...alerts.take(2), ...review.take(2)])
+              DocRow(
+                  doc: d,
+                  controller: c,
+                  attention: true,
+                  showReview: review.contains(d),
+                  onReviewText: onReviewText,
+                  onEditDoc: onEditDoc)
+          ])),
+      SizedBox(height: gap),
+      AppCard(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: Column(children: [
+            head(
                 'Goals in progress',
-                icon: Icons.flag_outlined,
-                trailing: TextButton(
-                  onPressed: () => c.go('Goal Dashboard'),
-                  child: const Text('All goals →'),
-                ),
-              ),
-              const SizedBox(height: 8),
-              ...c.goals.take(2).map((g) => GoalSummary(goal: g, controller: c)),
-              const SizedBox(height: 12),
-              FilledButton.tonalIcon(
-                onPressed: onNewGoal,
-                icon: const Icon(Icons.add, size: 16),
-                label: const Text('Create New Goal'),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-
-    final overview = LayoutBuilder(
-      builder: (context, box) => box.maxWidth > 920
-          ? Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(flex: 3, child: left),
-                const SizedBox(width: 16),
-                Expanded(flex: 2, child: right),
-              ],
-            )
-          : Column(children: [left, const SizedBox(height: 16), right]),
-    );
-
-    return PageShell(
-      title:
-          'Good ${DateTime.now().hour < 12 ? 'morning' : 'afternoon'}, ${c.userName.split(' ').first}',
-      description:
-          'Your connected documents, action items, and intelligence workspace.',
-      content: [
-        if (alerts.isNotEmpty && !c.reminderDismissed)
-          NoticeBanner(
+                Row(mainAxisSize: MainAxisSize.min, children: [
+                  TextButton(
+                      onPressed: () => c.go('Goal Dashboard'),
+                      child: const Text('All goals →')),
+                  IconButton(
+                      tooltip: 'Create New Goal',
+                      icon: const Icon(Icons.add, size: 18),
+                      onPressed: onNewGoal)
+                ])),
+            for (final g in c.goals.take(2))
+              Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 18),
+                  child: GoalSummary(goal: g, controller: c)),
+            if (c.goals.isEmpty)
+              TextButton.icon(
+                  onPressed: onNewGoal,
+                  icon: const Icon(Icons.add),
+                  label: const Text('Create New Goal'))
+          ]))
+    ]);
+    return PageShell(title: '', description: '', content: [
+      hero,
+      stats,
+      LayoutBuilder(
+          builder: (context, box) => box.maxWidth < 850
+              ? Column(children: [left, SizedBox(height: gap), right])
+              : Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Expanded(flex: 19, child: left),
+                  SizedBox(width: gap),
+                  Expanded(flex: 10, child: right)
+                ])),
+      if (alerts.isNotEmpty && !c.reminderDismissed)
+        NoticeBanner(
             message:
-                'Expiry reminder: ${alerts.map((d) => d.name).join(', ')} require attention. Review upcoming deadlines to prevent lapses.',
+                "Expiry reminder · ${alerts.map((d) => d.name).join(', ')}",
             isWarning: true,
             actionLabel: 'View Expiries',
-            onAction: () => c.go('Expiry Tracking'),
-          ),
-        stats,
-        overview,
-      ],
-      actions: [
-        OutlinedButton.icon(
-          onPressed: () => c.go('Smart Search'),
-          icon: const Icon(Icons.search, size: 18),
-          label: const Text('Smart Search'),
-        ),
-        FilledButton.icon(
-          onPressed: onUpload,
-          icon: const Icon(Icons.upload_file, size: 18),
-          label: const Text('Add Document'),
-        ),
-      ],
-    );
+            onAction: () => c.go('Expiry Tracking'))
+    ]);
   }
 }
