@@ -131,8 +131,12 @@ class QdrantVectorStoreProvider extends VectorStoreProvider {
   async upsertChunks(chunks) {
     if (!chunks || !chunks.length) return [];
     await this._ensureCollection();
-    await this._atlas.upsertChunks(chunks); // Mongo write + cache invalidation
-    return this.upsertPointsOnly(chunks);
+    // Make the replacement vectors durable before Mongo removes the previous
+    // chunk version. A Qdrant failure must leave the prior Mongo index intact.
+    const upserted = await this.upsertPointsOnly(chunks);
+    await this._atlas.upsertChunks(chunks);
+    await this.cleanupObsoleteVersions(chunks);
+    return upserted;
   }
 
   async searchDense(queryVector, filter = {}, topK = 10) {
@@ -204,6 +208,29 @@ class QdrantVectorStoreProvider extends VectorStoreProvider {
   async ping() {
     await this.client.getCollections();
     return true;
+  }
+
+  async cleanupObsoleteVersions(chunks) {
+    const docVersions = new Map();
+    for (const c of chunks || []) {
+      docVersions.set(`${String(c.userId)}:${String(c.docId)}`, {
+        userId: String(c.userId),
+        docId: String(c.docId),
+        docVersion: Number(c.docVersion || 1),
+      });
+    }
+    for (const { userId, docId, docVersion } of docVersions.values()) {
+      await this.client.delete(this.collection, {
+        wait: true,
+        filter: {
+          must: [
+            { key: 'userId', match: { value: userId } },
+            { key: 'docId', match: { value: docId } },
+          ],
+          must_not: [{ key: 'docVersion', match: { value: docVersion } }],
+        },
+      });
+    }
   }
 }
 

@@ -109,12 +109,27 @@ class AtlasVectorStoreProvider extends VectorStoreProvider {
     }
     const ops = chunks.map((c) => ({
       updateOne: {
-        filter: { docId: c.docId, chunkIndex: c.chunkIndex, docVersion: c.docVersion },
-        update: { $set: c, $unset: { summary: '', concepts: '' } },
+        filter: { userId: c.userId, docId: c.docId, chunkIndex: c.chunkIndex, docVersion: c.docVersion },
+        update: { $set: c },
         upsert: true,
       },
     }));
-    return await Chunk.bulkWrite(ops);
+    const result = await Chunk.bulkWrite(ops);
+
+    // Clean obsolete Mongo chunk versions after successfully staging a document's new chunks.
+    const docVersions = new Map();
+    for (const c of chunks) {
+      docVersions.set(`${String(c.userId)}:${String(c.docId)}`, {
+        userId: c.userId,
+        docId: c.docId,
+        docVersion: Number(c.docVersion || 1),
+      });
+    }
+    for (const { userId, docId, docVersion } of docVersions.values()) {
+      await Chunk.deleteMany({ userId, docId, docVersion: { $ne: docVersion } });
+    }
+
+    return result;
   }
 
   async _getCachedOrFetchChunks(mongoFilter, cacheKey) {

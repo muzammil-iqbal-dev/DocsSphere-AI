@@ -5,6 +5,17 @@ const Chunk = require('../../models/Chunk');
 const HybridSearchService = require('../hybridSearchService');
 const { rerank } = require('./rerank');
 
+const TITLE_QUERY_STOP_WORDS = new Set(['find', 'show', 'get', 'my', 'the', 'a', 'an', 'to', 'for', 'in', 'of', 'and', 'please', 'document', 'documents', 'file', 'files']);
+
+function titleMatchCoverage(query, title) {
+  const terms = (String(query || '').normalize('NFKC').toLocaleLowerCase().match(/[\p{L}\p{N}]+/gu) || [])
+    .filter((term) => term.length > 1 && !TITLE_QUERY_STOP_WORDS.has(term));
+  if (terms.length < 2) return 0;
+  const titleTerms = new Set(String(title || '').normalize('NFKC').toLocaleLowerCase().match(/[\p{L}\p{N}]+/gu) || []);
+  const covered = terms.filter((term) => titleTerms.has(term) || [...titleTerms].some((titleTerm) => titleTerm.startsWith(term) || term.startsWith(titleTerm)));
+  return covered.length / terms.length;
+}
+
 async function retrieveCandidates(understanding, rawText, userId, options = {}) {
   const {
     relaxed = false,
@@ -127,10 +138,14 @@ async function retrieveCandidates(understanding, rawText, userId, options = {}) 
       }
     }
   }
-  const activeDocs = await Document.find({ _id: { $in: docList.map((doc) => doc.docId) }, userId, hidden: false, deleted: false })
-    .select('_id name type category summary topics concepts subjectArea')
+  const activeDocs = await Document.find({ _id: { $in: docList.map((doc) => doc.docId) }, userId, hidden: false, deleted: false, status: 'Ready' })
+    .select('_id name type category summary topics concepts subjectArea createdAt expiry')
     .lean();
   const activeById = new Map(activeDocs.map((doc) => [String(doc._id), doc]));
+  const rawLower = String(rawText || resolvedQuery || '').toLowerCase();
+  const wantsOldDocs = /\b(last year|pichl[ey] saal|saal pehl[ey]|6 months|puran[ai]|old|earlier|first)\b/i.test(rawLower);
+  const sixMonthsMs = 150 * 24 * 60 * 60 * 1000;
+
   docList = docList.filter((group) => {
     const doc = activeById.get(group.docId);
     if (!doc) return false;
@@ -138,6 +153,11 @@ async function retrieveCandidates(understanding, rawText, userId, options = {}) 
     group.docName = doc.name || group.docName;
     group.docType = doc.type || group.docType;
     group.category = doc.category || group.category;
+    // Flexible long-term upload-time ranking signal (never rejects docs)
+    if (wantsOldDocs && doc.createdAt) {
+      const ageMs = Date.now() - new Date(doc.createdAt).getTime();
+      if (ageMs >= sixMonthsMs) group.boostedScore += 0.015;
+    }
     return true;
   });
 
@@ -189,13 +209,53 @@ async function retrieveCandidates(understanding, rawText, userId, options = {}) 
     docTypes.some((dt) => (rerankedDocs[0].docName || '').toLowerCase().includes(dt));
 
   const passedGate = rerankedDocs.length > 0 && (
-    maxDenseScore >= gate || (hasDocTypeMatch && maxDenseScore >= gate - 0.15)
+    maxDenseScore >= gate || (hasDocTypeMatch && maxDenseScore >= gate - 0.15) ||
+    (rerankedDocs[0].bestEvidenceChunk && titleMatchCoverage(`${rawText || ''} ${resolvedQuery}`, rerankedDocs[0].docName) >= 0.66)
   );
 
   const flatChunks = [];
+  const seenChunkIds = new Set();
   for (const d of rerankedDocs.slice(0, 5)) {
     for (const ch of d.chunks) {
-      if ((ch.chunkKind || 'content') === 'content') flatChunks.push(ch);
+      if ((ch.chunkKind || 'content') === 'content') {
+        const cid = String(ch._id || `${d.docId}:${ch.chunkIndex}`);
+        if (!seenChunkIds.has(cid)) {
+          seenChunkIds.add(cid);
+          flatChunks.push(ch);
+        }
+      }
+    }
+  }
+
+  // Neighbor chunk expansion for top 2 documents so surrounding context is preserved
+  if (rerankedDocs.length > 0 && flatChunks.length > 0 && flatChunks.length < 8) {
+    const neighborQueries = [];
+    for (const topDoc of rerankedDocs.slice(0, 2)) {
+      const anchor = topDoc.bestEvidenceChunk || topDoc.chunks.find((c) => (c.chunkKind || 'content') === 'content');
+      if (anchor && typeof anchor.chunkIndex === 'number') {
+        neighborQueries.push({
+          docId: topDoc.docId,
+          chunkIndex: { $in: [Math.max(0, anchor.chunkIndex - 1), anchor.chunkIndex + 1] },
+        });
+      }
+    }
+    if (neighborQueries.length > 0) {
+      const neighbors = await Chunk.find({
+        userId,
+        hidden: false,
+        deleted: false,
+        chunkKind: 'content',
+        $or: neighborQueries,
+      })
+        .select('docId docName docType category pageNo chunkIndex charStart charEnd textOriginal textNormalized chunkKind')
+        .lean();
+      for (const n of neighbors) {
+        const cid = String(n._id);
+        if (!seenChunkIds.has(cid)) {
+          seenChunkIds.add(cid);
+          flatChunks.push(n);
+        }
+      }
     }
   }
 
@@ -211,4 +271,4 @@ async function retrieveCandidates(understanding, rawText, userId, options = {}) 
   };
 }
 
-module.exports = { retrieveCandidates };
+module.exports = { retrieveCandidates, titleMatchCoverage };

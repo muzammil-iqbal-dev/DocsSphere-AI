@@ -336,6 +336,83 @@ class DocumentService {
       throw Exception(data['message'] ?? 'Assistant request failed.');
     }
   }
+
+  /// Streaming Smart Assistant v2 endpoint (`POST /api/assistant/ask/stream`) via SSE.
+  /// Falls back cleanly to `askAssistant2` if streaming is unavailable (e.g. 404 or JSON mock).
+  static Future<AssistantV2Response> askAssistantStream(
+    String text,
+    String conversationId,
+    String token, {
+    void Function(String stage)? onStage,
+    void Function(String delta)? onDelta,
+    bool Function()? isCancelled,
+  }) async {
+    final uri = Uri.parse('${ApiConfig.baseUrl}/assistant/ask/stream');
+    final request = http.Request('POST', uri)
+      ..headers.addAll(_headers(token))
+      ..body = jsonEncode({
+        'text': text,
+        if (conversationId.isNotEmpty) 'conversationId': conversationId,
+      });
+
+    final streamed = await client.send(request).timeout(const Duration(seconds: 65));
+    if (streamed.statusCode == 404) {
+      return askAssistant2(text, conversationId, token);
+    }
+
+    final contentType = (streamed.headers['content-type'] ?? '').toLowerCase();
+    if (!contentType.contains('text/event-stream')) {
+      final body = await streamed.stream.bytesToString();
+      final data = jsonDecode(body) as Map<String, dynamic>;
+      if (streamed.statusCode == 200 && data['success'] == true) {
+        return AssistantV2Response.fromJson(data);
+      }
+      throw Exception(data['message'] ?? 'Assistant request failed.');
+    }
+
+    String currentEvent = 'message';
+    final dataBuffer = StringBuffer();
+    AssistantV2Response? finalResult;
+
+    await for (final line in streamed.stream.transform(utf8.decoder).transform(const LineSplitter())) {
+      if (isCancelled != null && isCancelled()) {
+        throw Exception('Request cancelled.');
+      }
+      if (line.isEmpty) {
+        final rawData = dataBuffer.toString().trim();
+        dataBuffer.clear();
+        if (rawData.isNotEmpty) {
+          final parsed = jsonDecode(rawData) as Map<String, dynamic>;
+          if (currentEvent == 'stage' && onStage != null) {
+            onStage((parsed['stage'] ?? '').toString());
+          } else if (currentEvent == 'delta' && onDelta != null) {
+            onDelta((parsed['text'] ?? '').toString());
+          } else if (currentEvent == 'final') {
+            finalResult = AssistantV2Response.fromJson(parsed);
+          } else if (currentEvent == 'error') {
+            throw Exception((parsed['message'] ?? 'Streaming error.').toString());
+          }
+        }
+        currentEvent = 'message';
+      } else if (line.startsWith('event:')) {
+        currentEvent = line.substring(6).trim();
+      } else if (line.startsWith('data:')) {
+        dataBuffer.writeln(line.substring(5).trim());
+      }
+    }
+
+    if (finalResult != null) return finalResult;
+    throw Exception('Assistant stream ended before final verified response.');
+  }
+
+  /// Fetch lightweight background processing & preview status for a document
+  static Future<Map<String, dynamic>> fetchDocumentStatus(String id, String token) async {
+    final uri = Uri.parse('${ApiConfig.baseUrl}/documents/$id/status');
+    final response = await client
+        .get(uri, headers: _headers(token))
+        .timeout(ApiConfig.timeout);
+    return jsonDecode(response.body) as Map<String, dynamic>;
+  }
 }
 
 class AssistantV2NotAvailableException implements Exception {}

@@ -81,17 +81,19 @@ class HybridSearchService {
       embeddingDim: modelInfo.dimension,
     };
 
-    // 2. Execute Dense Vector Retrieval & BM25 in parallel
+    // 2. Execute Document-Level Dense, Chunk-Level Dense, & BM25 Retrieval in parallel
     let denseCandidates = [];
+    let docLevelCandidates = [];
     let bm25Candidates = [];
     let denseError = null;
     let bm25Error = null;
 
-    [denseCandidates, bm25Candidates] = await Promise.all([
+    [denseCandidates, docLevelCandidates, bm25Candidates] = await Promise.all([
       vectorStoreProvider.searchDense(queryVector, filter, ragConfig.retrieval.topKDense).catch((error) => {
         denseError = error;
         return [];
       }),
+      vectorStoreProvider.searchDense(queryVector, { ...filter, chunkKind: 'document_summary' }, 10).catch(() => []),
       bm25Index.searchBM25(query, filter.userId, ragConfig.retrieval.topKBM25).catch((error) => {
         bm25Error = error;
         return [];
@@ -109,15 +111,21 @@ class HybridSearchService {
       });
     }
 
-    const maxDenseScore = denseCandidates.length > 0 ? denseCandidates[0].score : 0;
+    const maxDenseScore = Math.max(
+      denseCandidates.length > 0 ? denseCandidates[0].score : 0,
+      docLevelCandidates.length > 0 ? docLevelCandidates[0].score : 0
+    );
     const confidenceThreshold = ragConfig.retrieval.confidenceGateThreshold;
     const confidencePassed = maxDenseScore >= confidenceThreshold;
 
     // 3. Format rank lists for Reciprocal Rank Fusion
-    // Deduplicate BM25 results by docId — keep only the best-ranked chunk per document
-    // This prevents a single document with many keyword-matching chunks from flooding
-    // the fusion and drowning out semantically correct results from dense search.
     const denseRanked = denseCandidates.map((d, idx) => ({
+      id: d.chunk._id,
+      item: { ...d.chunk, denseScore: d.score },
+      rank: idx,
+    }));
+
+    const docLevelRanked = docLevelCandidates.map((d, idx) => ({
       id: d.chunk._id,
       item: { ...d.chunk, denseScore: d.score },
       rank: idx,
@@ -129,12 +137,16 @@ class HybridSearchService {
       rank: idx,
     }));
 
-    // 4. Merge via RRF
+    // 4. Merge via RRF (Semantic-first weights; BM25 boosted only for exact identifiers)
     denseRanked._weightIndex = 0;
-    bm25Ranked._weightIndex = 1;
+    docLevelRanked._weightIndex = 1;
+    bm25Ranked._weightIndex = 2;
     const exactIdentifierOrName = /[\p{N}]/u.test(query) || /\b[A-Z]{2,}\b/.test(query) || /["“”]/u.test(query);
-    const weights = exactIdentifierOrName ? [0.8, 1.2] : [1.2, 0.8];
-    const merged = this.reciprocalRankFusion([denseRanked, bm25Ranked], ragConfig.retrieval.rrfK, weights);
+    const weights = exactIdentifierOrName ? [1.0, 0.7, 1.1] : [1.2, 0.9, 0.6];
+    const rankedSets = [denseRanked];
+    if (docLevelRanked.length > 0) rankedSets.push(docLevelRanked);
+    rankedSets.push(bm25Ranked);
+    const merged = this.reciprocalRankFusion(rankedSets, ragConfig.retrieval.rrfK, weights);
     const topChunks = merged.slice(0, options.limit || ragConfig.retrieval.topKFinal).map((m) => ({
       ...m.item,
       rrfScore: m.rrfScore,

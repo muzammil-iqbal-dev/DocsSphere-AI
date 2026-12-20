@@ -1,41 +1,26 @@
-# DocSphereAI — Windows desktop prototype
+﻿# DocSphereAI
 
-This workspace contained the project use case document and diagrams, but no application source. The FYP presentation identifies **Flutter/Dart** as the Windows UI stack and FastAPI, OCR, RAG, Qdrant and MongoDB as planned services. This implementation follows the documented Flutter direction and keeps all unavailable services clearly in sample mode.
+DocSphereAI is a Flutter client with an Express/MongoDB backend. Real account sessions use backend authentication, document upload and lifecycle APIs, semantic search, and the grounded AI Assistant. Demo entry remains local sample data.
 
 ## Run locally
 
-Requires Flutter with the Windows desktop toolchain enabled and Visual Studio's C++ desktop workload. From this folder:
+Requires Flutter and the Windows desktop toolchain. From the project folder:
 
 ```powershell
 flutter pub get
 flutter run -d windows
 ```
 
-The file chooser and Windows drag-and-drop accept PDF and image files up to 20 MB each. This prototype records only fictional, in-memory file metadata and shows **Processing**. It does not upload or copy file bytes, and it does not claim OCR, classification, indexing, authentication or AI operations completed.
+Start the backend from `backend` with its required `.env` configuration (`npm install`, then `npm run dev`). The client defaults to `http://localhost:5000/api` on desktop/web and `http://10.0.2.2:5000/api` on Android emulators. Configure another backend URL with:
 
-## Implemented screen/use-case map
+```powershell
+flutter run -d windows --dart-define=DOCSPHERE_API_BASE_URL=https://your-host/api
+```
 
-| Screens and interactions | Use cases |
-|---|---|
-| Sign Up, Log In, role-specific demo entry, logout confirmation | UC01–UC03 |
-| Multi-file selection/drop, validation, scan availability feedback, processing/retry states | UC04–UC08 |
-| Library list/grid, category/search/favourite/sort/pin, details, edit, original preview, extracted text review | UC09–UC11 |
-| Everyday-language search and document-grounded answer examples with source links | UC12–UC13 |
-| Interactive Life Canvas map, node selection, pan/zoom, reset and details | UC14 |
-| Goal creation/edit/checklist, matching, progress, missing/expired states and delete confirmation | UC15–UC18 |
-| Expiry list, sample reminders, in-app notifications and calendar highlights | UC19–UC20, UC30 |
-| Side-by-side duplicate decision and contradiction review panel | UC21–UC22 |
-| Favourites, pinned, hidden/unhide, Deleted/restore and two-step permanent deletion | UC23–UC29 |
-| Separate Admin overview, account details/suspend/reactivate, issues and service health | UC31–UC34 |
+Backend document processing requires MongoDB. Gemini metadata, embeddings, and grounded response features require `GEMINI_API_KEY`; a vector provider can be configured through the backend environment. See [SEMANTIC_RAG_IMPLEMENTATION_REPORT.md](SEMANTIC_RAG_IMPLEMENTATION_REPORT.md) for current behavior and limitations.
 
-## Data and privacy
+## Current client and backend scope
 
-All records are fictional and held in memory. Refreshing the app restores the examples. The Admin experience has separate navigation and has no route to Owner document screens. Admin counts and issue examples contain only aggregate or service-level metadata; service health is marked unavailable/sample, never represented as live.
+The client includes authentication, document library and upload flows, smart search, multilingual assistant conversations with citations, document lifecycle controls, goals, calendar, expiry views, and separate admin navigation. Some areas remain sample/local or require additional persistence and integrations, including goals/calendar, scanner/webcam input, and selected duplicate/contradiction workflows.
 
-## Backend-dependent work
-
-The UI is prepared for the planned backend but is not wired to it. Real authentication, password hashing/session storage, document storage, scanner/webcam integration, OCR and mixed Urdu/English extraction, AI classification/metadata, semantic indexing, RAG answers, duplicate/contradiction detection, calendar persistence, Windows expiry notifications, audit logs, live account operations and service telemetry require their respective APIs/services. File selection only verifies the chosen file type and size locally.
-
-## Explicit scope
-
-The presentation lists document translation and smart-folder recommendations as proposed/out of scope; neither is introduced here. Legal, medical, tax and financial advice is not provided.
+Demo records are fictional and in memory. Real account documents are stored and owner-scoped by the backend. The application does not provide legal, medical, tax, or financial advice.

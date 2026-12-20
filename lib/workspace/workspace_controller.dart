@@ -57,7 +57,9 @@ class WorkspaceController extends ChangeNotifier {
   List<SearchResult> searchResults = [];
   String? searchError;
   bool assistantLoading = false;
+  String assistantStage = 'Synthesizing answer from your documents…';
   String assistantConversationId = '';
+  int _assistantRequestSeq = 0;
 
   // ─── Data ───────────────────────────────────────────────────────────────────
   late List<Doc> docs;
@@ -810,8 +812,16 @@ class WorkspaceController extends ChangeNotifier {
     }
   }
 
-  /// UC13: Ask AI assistant with real backend grounded RAG (replaces hardcoded responses)
+  void cancelAssistantRequest() {
+    _assistantRequestSeq++;
+    assistantLoading = false;
+    assistantStage = 'Synthesizing answer from your documents…';
+    notifyListeners();
+  }
+
+  /// UC13: Ask AI assistant with real backend grounded RAG + SSE streaming stages
   Future<void> askAssistant(String question) async {
+    final reqSeq = ++_assistantRequestSeq;
     chat.add(ChatTurn(true, question));
     notifyListeners();
 
@@ -826,17 +836,25 @@ class WorkspaceController extends ChangeNotifier {
       return;
     }
 
-    // Show loading indicator
+    // Show loading indicator with real stage tracking
     assistantLoading = true;
+    assistantStage = 'Understanding your question…';
     notifyListeners();
 
     try {
       try {
-        final v2 = await DocumentService.askAssistant2(
+        final v2 = await DocumentService.askAssistantStream(
           question,
           assistantConversationId,
           token,
+          onStage: (stage) {
+            if (reqSeq != _assistantRequestSeq || stage.isEmpty) return;
+            assistantStage = '$stage…';
+            notifyListeners();
+          },
+          isCancelled: () => reqSeq != _assistantRequestSeq,
         );
+        if (reqSeq != _assistantRequestSeq) return;
         if (v2.conversationId.isNotEmpty) {
           assistantConversationId = v2.conversationId;
         }
@@ -864,8 +882,10 @@ class WorkspaceController extends ChangeNotifier {
           followUps: v2.followUps,
         ));
       } on AssistantV2NotAvailableException {
+        if (reqSeq != _assistantRequestSeq) return;
         // Fallback to legacy /api/search/ask for backward compatibility
         final response = await DocumentService.askAssistant(question, token);
+        if (reqSeq != _assistantRequestSeq) return;
 
         Doc? sourceDoc;
         if (response.sourceDocument != null) {
@@ -880,6 +900,7 @@ class WorkspaceController extends ChangeNotifier {
         chat.add(ChatTurn(false, response.answer, source: sourceDoc));
       }
     } catch (e) {
+      if (reqSeq != _assistantRequestSeq) return;
       final errorMsg = e.toString().replaceFirst('Exception: ', '');
       chat.add(ChatTurn(
         false,
@@ -888,8 +909,11 @@ class WorkspaceController extends ChangeNotifier {
         retryQuery: question,
       ));
     } finally {
-      assistantLoading = false;
-      notifyListeners();
+      if (reqSeq == _assistantRequestSeq) {
+        assistantLoading = false;
+        assistantStage = 'Synthesizing answer from your documents…';
+        notifyListeners();
+      }
     }
   }
 

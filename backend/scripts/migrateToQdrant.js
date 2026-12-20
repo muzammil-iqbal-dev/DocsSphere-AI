@@ -8,6 +8,7 @@ const ragConfig = require('../src/config/ragConfig');
 const { getEmbeddingProvider } = require('../src/providers/embeddingProvider');
 const { QdrantVectorStoreProvider } = require('../src/providers/qdrantVectorStore');
 const ChunkingService = require('../src/services/chunkingService');
+const crypto = require('crypto');
 
 const BATCH_SIZE = 200;
 
@@ -38,7 +39,10 @@ async function migrate() {
     if (!batch.length) break;
 
     // Re-embed legacy chunks whose vector dimension does not match ragConfig.embedding.dimension
-    const mismatched = batch.filter((c) => !Array.isArray(c.embedding) || c.embedding.length !== expectedDim || !c.embedding.every(Number.isFinite) || c.embeddingModel !== modelInfo.model || c.embeddingDim !== expectedDim);
+    const mismatched = batch.filter((c) => {
+      const actualHash = crypto.createHash('sha256').update(String(c.textNormalized || c.textOriginal || '').trim()).digest('hex');
+      return !Array.isArray(c.embedding) || c.embedding.length !== expectedDim || !c.embedding.every(Number.isFinite) || c.embeddingModel !== modelInfo.model || c.embeddingDim !== expectedDim || c.contentHash !== actualHash;
+    });
     if (mismatched.length > 0) {
       console.log(`[MigrateToQdrant] Re-embedding ${mismatched.length} legacy chunk(s) to ${expectedDim}-D...`);
       const Document = require('../src/models/Document');
@@ -55,10 +59,11 @@ async function migrate() {
             ch.embedding = await embeddingProvider.embedDocument(ChunkingService.buildEmbeddingText(ch, doc));
             ch.embeddingDim = ch.embedding.length;
             ch.embeddingModel = modelInfo.model;
+            ch.contentHash = crypto.createHash('sha256').update(String(ch.textNormalized || ch.textOriginal || '').trim()).digest('hex');
             mongoOps.push({
               updateOne: {
                 filter: { _id: ch._id },
-                update: { $set: { embedding: ch.embedding, embeddingDim: ch.embeddingDim, embeddingModel: ch.embeddingModel } },
+                update: { $set: { embedding: ch.embedding, embeddingDim: ch.embeddingDim, embeddingModel: ch.embeddingModel, contentHash: ch.contentHash } },
               },
             });
           })
@@ -68,6 +73,37 @@ async function migrate() {
         await Chunk.bulkWrite(mongoOps);
       }
       reembedded += mismatched.length;
+    }
+
+    // Check if content/hash has changed for existing chunks, and re-embed if necessary
+    const existingHashes = await qdrant.getHashes(batch.map((b) => b._id));
+    const toReembed = batch.filter((b, i) => existingHashes[i] !== batch[i].hash);
+
+    if (toReembed.length > 0) {
+      console.log(`[MigrateToQdrant] Re-embedding ${toReembed.length} chunk(s) due to content/hash change...`);
+      const CONCURRENCY = 10;
+      const mongoOps = [];
+      for (let i = 0; i < toReembed.length; i += CONCURRENCY) {
+        const slice = toReembed.slice(i, i + CONCURRENCY);
+        await Promise.all(
+          slice.map(async (ch) => {
+            ch.embedding = await embeddingProvider.embedDocument(ChunkingService.buildEmbeddingText(ch));
+            ch.embeddingDim = ch.embedding.length;
+            ch.embeddingModel = modelInfo.model;
+            ch.contentHash = crypto.createHash('sha256').update(String(ch.textNormalized || ch.textOriginal || '').trim()).digest('hex');
+            mongoOps.push({
+              updateOne: {
+                filter: { _id: ch._id },
+                update: { $set: { embedding: ch.embedding, embeddingDim: ch.embeddingDim, embeddingModel: ch.embeddingModel, contentHash: ch.contentHash } },
+              },
+            });
+          })
+        );
+      }
+      if (mongoOps.length > 0) {
+        await Chunk.bulkWrite(mongoOps);
+      }
+      reembedded += toReembed.length;
     }
 
     const count = await qdrant.upsertPointsOnly(batch);

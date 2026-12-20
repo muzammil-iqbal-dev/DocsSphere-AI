@@ -38,8 +38,12 @@ module.exports = {
     confidenceGateThreshold: Number(process.env.RAG_CONFIDENCE_GATE) || 0.45,
   },
 
-  // Chunking parameters
+  // Chunking parameters (structure-aware, token-estimated)
   chunking: {
+    targetTokens: Number(process.env.RAG_CHUNK_TOKENS) || 450,
+    maxTokens: Number(process.env.RAG_CHUNK_MAX_TOKENS) || 700,
+    minTokens: Number(process.env.RAG_CHUNK_MIN_TOKENS) || 60,
+    overlapTokens: Number(process.env.RAG_CHUNK_OVERLAP_TOKENS) || 60,
     chunkSizeChars: 600,
     chunkSizeCharsLong: 800,
     chunkOverlapChars: 60,

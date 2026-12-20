@@ -37,12 +37,13 @@ class VerificationService {
       }
     }
 
-    // Textual dates (e.g. April 18, 2029)
+    // Textual dates (e.g. April 18, 2029) — construct in UTC to avoid local timezone off-by-one day shift
     const textDates = str.match(/\b(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2}(?:st|nd|rd|th)?,?\s+\d{4}\b/gi) || [];
     for (const d of textDates) {
-      const parsed = Date.parse(d);
+      const parsed = Date.parse(d.replace(/(st|nd|rd|th)/i, ''));
       if (!isNaN(parsed)) {
-        dates.push(new Date(parsed).toISOString().split('T')[0]);
+        const dt = new Date(parsed);
+        dates.push(new Date(Date.UTC(dt.getFullYear(), dt.getMonth(), dt.getDate())).toISOString().split('T')[0]);
       }
     }
 
@@ -70,11 +71,15 @@ class VerificationService {
    * @returns {Promise<{verified: boolean, verifiedResponse: object, violations: string[]}>}
    */
   static async verifyGroundedAnswer(generatedResponse, userId, retrievedChunks) {
-    if (!generatedResponse || !generatedResponse.claims || generatedResponse.claims.length === 0) {
+    if (!generatedResponse || !Array.isArray(generatedResponse.claims) || generatedResponse.claims.length === 0) {
       return {
-        verified: true,
-        verifiedResponse: generatedResponse,
-        violations: [],
+        verified: false,
+        verifiedResponse: {
+          ...(generatedResponse || {}),
+          answerable: false,
+          claims: [],
+        },
+        violations: ['No supporting claims or citations were provided.'],
       };
     }
 
@@ -134,7 +139,26 @@ class VerificationService {
       verifiedClaims.push(claim);
     }
 
-    const allVerified = violations.length === 0 && verifiedClaims.length > 0;
+    let allVerified = violations.length === 0 && verifiedClaims.length > 0;
+
+    if (allVerified && typeof generatedResponse.answer_text === 'string') {
+      const verifiedQuotes = verifiedClaims.map((claim) => claim.quote || '').join(' ');
+      const answerDates = this.extractAndNormalizeDates(generatedResponse.answer_text);
+      const quoteDates = this.extractAndNormalizeDates(verifiedQuotes);
+      const ungroundedAnswerDate = answerDates.find((date) => !quoteDates.includes(date));
+      if (ungroundedAnswerDate) {
+        violations.push(`Answer text contains date '${ungroundedAnswerDate}' not supported by verified citations.`);
+        allVerified = false;
+      } else {
+        const answerTokens = this.extractKeyEntityTokens(generatedResponse.answer_text);
+        const quoteTokens = this.extractKeyEntityTokens(verifiedQuotes);
+        const ungroundedAnswerToken = answerTokens.find((token) => !quoteTokens.includes(token) && token.length > 2);
+        if (ungroundedAnswerToken) {
+          violations.push(`Answer text contains entity '${ungroundedAnswerToken}' not supported by verified citations.`);
+          allVerified = false;
+        }
+      }
+    }
 
     return {
       verified: allVerified,

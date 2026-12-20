@@ -2,6 +2,7 @@
 const DocumentFact = require('../models/DocumentFact');
 const Chunk = require('../models/Chunk');
 const ChunkingService = require('./chunkingService');
+const VerificationService = require('./verificationService');
 
 class FactsService {
   /**
@@ -12,131 +13,140 @@ class FactsService {
    */
   static async syncDocumentFacts(doc, chunks = null, source = 'ocr') {
     if (!doc) return [];
-    if (!chunks || chunks.length === 0) {
-      chunks = await Chunk.find({ docId: doc._id, docVersion: doc.docVersion || 1 });
-      if (!chunks || chunks.length === 0) return [];
+    if (!chunks || chunks.length === 0 || !chunks[0]._id) {
+      const dbChunks = await Chunk.find({ docId: doc._id, docVersion: doc.docVersion || 1 });
+      if (dbChunks && dbChunks.length > 0) {
+        chunks = dbChunks;
+      } else if (!chunks || chunks.length === 0) {
+        return [];
+      }
     }
 
     const factsToSave = [];
     const textLower = (doc.text || '').toLowerCase();
     const docVersion = doc.docVersion || 1;
 
-    // Helper to find parent chunk and exact quote
+    // Helper to find parent chunk that genuinely contains the evidence (never return an unrelated chunk)
     function findSupportingChunk(str) {
       if (!str || str.length < 2) return null;
+      const needle = ChunkingService.normalizeText(str).toLowerCase();
       for (const ch of chunks) {
-        if ((ch.textOriginal || '').toLowerCase().includes(str.toLowerCase())) {
+        const hay = ChunkingService.normalizeText(ch.textOriginal || '').toLowerCase();
+        if (hay.includes(needle)) {
           return ch;
         }
       }
-      return chunks[0] || null;
+      return null;
+    }
+
+    function findSupportingChunkForDate(isoDateStr) {
+      const direct = findSupportingChunk(isoDateStr);
+      if (direct) return direct;
+      for (const ch of chunks) {
+        const dates = VerificationService.extractAndNormalizeDates(ch.textOriginal || '');
+        if (dates.includes(isoDateStr)) return ch;
+      }
+      return null;
     }
 
     // 1. Expiry Date Fact
     if (doc.expiry) {
       const expiryStr = new Date(doc.expiry).toISOString().split('T')[0];
-      const supportingChunk = findSupportingChunk(expiryStr) || chunks[0];
-      factsToSave.push({
-        userId: doc.userId,
-        docId: doc._id,
-        docVersion,
-        fieldName: 'expiry_date',
-        value: expiryStr,
-        normalizedValue: expiryStr,
-        pageNo: supportingChunk ? supportingChunk.pageNo : 1,
-        sourceQuote: supportingChunk ? supportingChunk.textOriginal.slice(0, 100) : expiryStr,
-        sourceChunkId: supportingChunk ? supportingChunk._id : null,
-        source,
-      });
+      const supportingChunk = findSupportingChunkForDate(expiryStr);
+      if (supportingChunk) {
+        factsToSave.push({
+          userId: doc.userId,
+          docId: doc._id,
+          docVersion,
+          fieldName: 'expiry_date',
+          value: expiryStr,
+          normalizedValue: expiryStr,
+          pageNo: supportingChunk.pageNo || 1,
+          sourceQuote: supportingChunk.textOriginal.slice(0, 140),
+          sourceChunkId: supportingChunk._id,
+          source,
+        });
+      }
     }
 
     // 2. Issuing Authority Fact
     if (doc.author && doc.author.trim().length > 1) {
-      const supportingChunk = findSupportingChunk(doc.author) || chunks[0];
-      factsToSave.push({
-        userId: doc.userId,
-        docId: doc._id,
-        docVersion,
-        fieldName: 'issuing_authority',
-        value: doc.author.trim(),
-        normalizedValue: ChunkingService.normalizeText(doc.author),
-        pageNo: supportingChunk ? supportingChunk.pageNo : 1,
-        sourceQuote: supportingChunk ? supportingChunk.textOriginal.slice(0, 100) : doc.author,
-        sourceChunkId: supportingChunk ? supportingChunk._id : null,
-        source,
-      });
+      const supportingChunk = findSupportingChunk(doc.author);
+      if (supportingChunk) {
+        factsToSave.push({
+          userId: doc.userId,
+          docId: doc._id,
+          docVersion,
+          fieldName: 'issuing_authority',
+          value: doc.author.trim(),
+          normalizedValue: ChunkingService.normalizeText(doc.author),
+          pageNo: supportingChunk.pageNo || 1,
+          sourceQuote: supportingChunk.textOriginal.slice(0, 140),
+          sourceChunkId: supportingChunk._id,
+          source,
+        });
+      }
     }
 
-    // 3. Document Type & Category
-    factsToSave.push({
-      userId: doc.userId,
-      docId: doc._id,
-      docVersion,
-      fieldName: 'document_type',
-      value: doc.type || 'Document',
-      normalizedValue: ChunkingService.normalizeText(doc.type || 'Document'),
-      pageNo: 1,
-      sourceQuote: `Document: ${doc.name} (${doc.type})`,
-      sourceChunkId: chunks[0] ? chunks[0]._id : null,
-      source,
-    });
-
-    // 4. Regex Pattern Extraction (GPA, CNIC, Passport IDs)
-    // GPA (e.g., GPA 3.89 or CGPA: 3.5)
+    // 3. Regex Pattern Extraction (GPA, CNIC, Passport IDs) — only when supported by an actual chunk
     const gpaMatch = textLower.match(/(?:gpa|cgpa)\s*(?:is|:)?\s*([0-4]\.\d{1,2})/i);
     if (gpaMatch) {
       const gpaVal = gpaMatch[1];
-      const supportingChunk = findSupportingChunk(gpaMatch[0]) || chunks[0];
-      factsToSave.push({
-        userId: doc.userId,
-        docId: doc._id,
-        docVersion,
-        fieldName: 'gpa',
-        value: gpaVal,
-        normalizedValue: gpaVal,
-        pageNo: supportingChunk ? supportingChunk.pageNo : 1,
-        sourceQuote: gpaMatch[0],
-        sourceChunkId: supportingChunk ? supportingChunk._id : null,
-        source,
-      });
+      const supportingChunk = findSupportingChunk(gpaMatch[0]);
+      if (supportingChunk) {
+        factsToSave.push({
+          userId: doc.userId,
+          docId: doc._id,
+          docVersion,
+          fieldName: 'gpa',
+          value: gpaVal,
+          normalizedValue: gpaVal,
+          pageNo: supportingChunk.pageNo || 1,
+          sourceQuote: gpaMatch[0],
+          sourceChunkId: supportingChunk._id,
+          source,
+        });
+      }
     }
 
-    // CNIC format (e.g. 12345-1234567-1 or 13 digits)
-    const cnicMatch = doc.text.match(/\b\d{5}-\d{7}-\d{1}\b/);
+    const cnicMatch = (doc.text || '').match(/\b\d{5}-\d{7}-\d{1}\b/);
     if (cnicMatch) {
       const cnicVal = cnicMatch[0];
-      const supportingChunk = findSupportingChunk(cnicVal) || chunks[0];
-      factsToSave.push({
-        userId: doc.userId,
-        docId: doc._id,
-        docVersion,
-        fieldName: 'cnic_number',
-        value: cnicVal,
-        normalizedValue: cnicVal.replace(/-/g, ''),
-        pageNo: supportingChunk ? supportingChunk.pageNo : 1,
-        sourceQuote: cnicVal,
-        sourceChunkId: supportingChunk ? supportingChunk._id : null,
-        source,
-      });
+      const supportingChunk = findSupportingChunk(cnicVal);
+      if (supportingChunk) {
+        factsToSave.push({
+          userId: doc.userId,
+          docId: doc._id,
+          docVersion,
+          fieldName: 'cnic_number',
+          value: cnicVal,
+          normalizedValue: cnicVal.replace(/-/g, ''),
+          pageNo: supportingChunk.pageNo || 1,
+          sourceQuote: cnicVal,
+          sourceChunkId: supportingChunk._id,
+          source,
+        });
+      }
     }
 
-    // Passport Number format (e.g. A982341 or 9 alphanumeric)
-    const passportMatch = doc.text.match(/\b[A-Z]\d{7,8}\b/i);
+    const passportMatch = (doc.text || '').match(/\b[A-Z]\d{7,8}\b/i);
     if (passportMatch) {
       const passVal = passportMatch[0].toUpperCase();
-      const supportingChunk = findSupportingChunk(passVal) || chunks[0];
-      factsToSave.push({
-        userId: doc.userId,
-        docId: doc._id,
-        docVersion,
-        fieldName: 'passport_number',
-        value: passVal,
-        normalizedValue: passVal,
-        pageNo: supportingChunk ? supportingChunk.pageNo : 1,
-        sourceQuote: passVal,
-        sourceChunkId: supportingChunk ? supportingChunk._id : null,
-        source,
-      });
+      const supportingChunk = findSupportingChunk(passVal);
+      if (supportingChunk) {
+        factsToSave.push({
+          userId: doc.userId,
+          docId: doc._id,
+          docVersion,
+          fieldName: 'passport_number',
+          value: passVal,
+          normalizedValue: passVal,
+          pageNo: supportingChunk.pageNo || 1,
+          sourceQuote: passVal,
+          sourceChunkId: supportingChunk._id,
+          source,
+        });
+      }
     }
 
     // Remove previous facts for this document
@@ -168,7 +178,11 @@ class FactsService {
 
     if (!facts || facts.length === 0) return null;
 
-    const validFacts = facts.filter((f) => f.docId && !f.docId.deleted && !f.docId.hidden);
+    const validFacts = facts.filter((f) => {
+      if (!f.docId || f.docId.deleted || f.docId.hidden) return false;
+      if (f.docVersion && f.docId.docVersion && f.docVersion !== f.docId.docVersion) return false;
+      return true;
+    });
     if (validFacts.length === 0) return null;
 
     let targetFact = validFacts[0];
@@ -191,16 +205,17 @@ class FactsService {
 
     const fact = targetFact;
 
-    // Path 7: Mandatory verification of the fact against source chunk text
-    if (fact.sourceChunkId && fact.sourceChunkId.textOriginal) {
-      const chunkText = fact.sourceChunkId.textOriginal;
-      const quoteNormalized = ChunkingService.normalizeText(fact.sourceQuote).toLowerCase();
-      const chunkNormalized = ChunkingService.normalizeText(chunkText).toLowerCase();
+    // Mandatory verification of the fact against an actual source chunk
+    if (!fact.sourceChunkId || !fact.sourceChunkId.textOriginal) {
+      return null;
+    }
+    const chunkText = fact.sourceChunkId.textOriginal;
+    const quoteNormalized = ChunkingService.normalizeText(fact.sourceQuote).toLowerCase();
+    const chunkNormalized = ChunkingService.normalizeText(chunkText).toLowerCase();
 
-      if (!chunkNormalized.includes(quoteNormalized)) {
-        console.warn(`[FactsService] Fact quote '${fact.sourceQuote}' failed verification against chunk.`);
-        return null;
-      }
+    if (!quoteNormalized || !chunkNormalized.includes(quoteNormalized)) {
+      console.warn(`[FactsService] Fact quote '${fact.sourceQuote}' failed verification against chunk.`);
+      return null;
     }
 
     return fact;

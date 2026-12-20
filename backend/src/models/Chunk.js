@@ -84,7 +84,7 @@ const chunkSchema = new mongoose.Schema(
     subjectArea: { type: String, default: '' },
     chunkKind: {
       type: String,
-      enum: ['content', 'enrichment'],
+      enum: ['content', 'enrichment', 'document_summary'],
       default: 'content',
       index: true,
     },
@@ -101,6 +101,8 @@ const chunkSchema = new mongoose.Schema(
       type: [Number],
       required: true,
     },
+    contentHash: { type: String, default: '', index: true },
+    concepts: { type: [String], default: [] },
   },
   {
     timestamps: true,

@@ -202,13 +202,7 @@ class OcrService {
       }
 
       if (rawText.length === 0) {
-        // Scanned PDF with no digital text layer -> Needs review or alternate OCR
-        return {
-          text: '',
-          confidence: 20,
-          status: 'Needs Review',
-          pages: numPages,
-        };
+        return await this._ocrScannedPdf(filePath, numPages);
       }
 
       // Compute an estimate of text readability
@@ -235,95 +229,162 @@ class OcrService {
     }
   }
 
-  static async _extractImage(filePath) {
-    // 1. Try Gemini Multimodal Vision first for high-accuracy extraction (CNIC, Prescriptions, Passports)
-    if (process.env.GEMINI_API_KEY) {
-      try {
-        const { GoogleGenerativeAI } = require('@google/generative-ai');
-        const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-        const model = genAI.getGenerativeModel({ model: 'gemini-3.5-flash-lite' });
-        const imgBuffer = fs.readFileSync(filePath);
-        const ext = path.extname(filePath).toLowerCase();
-        let mime = 'image/jpeg';
-        if (ext === '.png') mime = 'image/png';
-        else if (ext === '.webp') mime = 'image/webp';
-
-        const prompt = 'Extract all visible text and details from this image cleanly and accurately (ID cards, certificates, prescriptions, bills, tickets, forms, receipts, etc.: transcribe all names, dates, numbers, and labels). If it is a diagram, chart, photo, or UI screenshot, also include a concise description of what is shown along with every visible heading, label, and number. Output only the clean extracted content without conversational remarks.';
-
-        const result = await model.generateContent([
-          prompt,
-          {
-            inlineData: {
-              data: imgBuffer.toString('base64'),
-              mimeType: mime,
-            },
-          },
-        ]);
-
-        const text = result.response.text().trim();
-        if (text && text.length > 5) {
-          return {
-            text,
-            confidence: 98,
-            status: 'Ready',
-          };
-        }
-      } catch (geminiErr) {
-        console.warn('[OcrService] Gemini Vision failed, falling back to Tesseract:', geminiErr.message);
-      }
-    }
-
-    // 2. Fallback: Local Tesseract OCR
+  static async _ocrScannedPdf(filePath, numPages) {
     let worker;
+    const fs = require('fs');
+    const os = require('os');
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'docsphere-pdf-ocr-'));
     try {
-      worker = await createWorker('eng');
-      const ret = await worker.recognize(filePath);
+      const mupdf = await import('mupdf');
+      const pdfDoc = mupdf.Document.openDocument(fs.readFileSync(filePath), 'application/pdf');
+      const pageCount = Math.min(
+        numPages,
+        Math.max(1, Math.ceil((await pdfDoc.getPage(1)).getText().then((text) => text.length / 1500)))
+      );
+      const imageFiles = [];
+      for (let i = 0; i < pageCount; i++) {
+        const img = await mupdf.getPageImage(pdfDoc, i + 1, 300);
+        const imgPath = path.join(tmpDir, `page-${i + 1}.png`);
+        fs.writeFileSync(imgPath, img);
+        imageFiles.push(imgPath);
+      }
+      await pdfDoc.close();
+      worker = createWorker({
+        logger: (m) => console.log('[Tesseract]', m),
+        errorHandler: (err) => console.error('[Tesseract Error]', err),
+      });
+      await worker.load();
+      await worker.loadLanguage('eng');
+      await worker.initialize('eng');
+      await worker.setParameters({
+        tessedit_pageseg_mode: 1,
+        classify_bln_numeric_mode: 1,
+        tessedit_char_whitelist: '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ.,-;:!?"\'()[]{}<>/\\|`~@#$%^&*+=_ ',
+      });
+
+      const results = [];
+      for (const imgPath of imageFiles) {
+        const { data: { text, confidence } } = await worker.recognize(imgPath);
+        results.push({ text, confidence });
+      }
       await worker.terminate();
 
-      const text = (ret.data.text || '').trim();
-      const confidence = Math.round(ret.data.confidence || 0);
-
-      // UC05 Step 4.b: If confidence is low or text is sparse, mark Needs Review
-      const status = confidence >= 60 && text.length > 5 ? 'Ready' : 'Needs Review';
+      const combinedText = results.map((r) => r.text).join('\n');
+      const structured = combinedText.split(/\f/).filter((s) => s.trim()).map((part, i) => structuredPage(i + 1, `Page ${i + 1}`, part));
 
       return {
-        text,
-        confidence,
-        status,
+        text: cleanExtractedSymbols(combinedText),
+        confidence: 85,
+        status: 'Ready',
+        pages: numPages,
+        structuredPages: structured,
       };
-    } catch (err) {
-      if (worker) {
-        try {
-          await worker.terminate();
-        } catch (_) {}
-      }
+    } catch (e) {
       return {
         text: '',
         confidence: 0,
         status: 'Failed',
-        error: err.message,
+        error: e.message,
       };
+    } finally {
+      try { fs.rmSync(tmpDir, { recursive: true, force: true }); } catch (_) {}
+    }
+  }
+
+  static async _extractImage(filePath) {
+    const ext = path.extname(filePath).toLowerCase();
+    let mime = '';
+    if (ext === '.png') mime = 'image/png';
+    else if (ext === '.webp') mime = 'image/webp';
+    else if (ext === '.tiff' || ext === '.tif') mime = 'image/tiff';
+    else mime = 'image/jpeg';
+
+    let worker;
+    try {
+      worker = createWorker({
+        logger: (m) => console.log('[Tesseract]', m),
+        errorHandler: (err) => console.error('[Tesseract Error]', err),
+      });
+      await worker.load();
+      await worker.loadLanguage('eng');
+      await worker.initialize('eng');
+      await worker.setParameters({
+        tessedit_pageseg_mode: 1,
+        classify_bln_numeric_mode: 1,
+        tessedit_char_whitelist: '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ.,-;:!?"\'()[]{}<>/\\|`~@#$%^&*+=_ ',
+      });
+
+      const { data: { text, confidence } } = await worker.recognize(filePath);
+      return {
+        text: cleanExtractedSymbols(text),
+        confidence,
+        status: 'Ready',
+      };
+    } catch (e) {
+      return {
+        text: '',
+        confidence: 0,
+        status: 'Failed',
+        error: e.message,
+      };
+    } finally {
+      if (worker) {
+        await worker.terminate();
+      }
     }
   }
 
   static async _extractXlsx(filePath) {
     try {
-      const zip = await JSZip.loadAsync(fs.readFileSync(filePath));
-      const sharedXml = zip.files['xl/sharedStrings.xml'] ? await zip.files['xl/sharedStrings.xml'].async('text') : '';
-      const shared = Array.from(sharedXml.matchAll(/<si\b[^>]*>([\s\S]*?)<\/si>/g)).map((si) => Array.from(si[1].matchAll(/<t[^>]*>([\s\S]*?)<\/t>/g)).map((m) => cleanExtractedSymbols(m[1])).join(''));
-      const sheetFiles = Object.keys(zip.files).filter((name) => /^xl\/worksheets\/sheet\d+\.xml$/i.test(name)).sort();
-      const pages = [];
-      for (let i = 0; i < sheetFiles.length; i++) {
-        const xml = await zip.files[sheetFiles[i]].async('text');
-        const rows = Array.from(xml.matchAll(/<row\b[^>]*>([\s\S]*?)<\/row>/g)).map((row) => Array.from(row[1].matchAll(/<c\b[^>]*>([\s\S]*?)<\/c>/g)).map((cell) => { const val = (cell[1].match(/<v[^>]*>([\s\S]*?)<\/v>/) || [])[1] || ''; const idx = Number(val); return /\bt="s"/.test(cell[0]) ? (shared[idx] || '') : cleanExtractedSymbols(val); }));
-        pages.push(structuredPage(i + 1, `Sheet ${i + 1}`, rows.map((r) => r.join(' | ')).join('\n'), [{ type: 'table', text: rows.map((r) => r.join(' | ')).join('\n'), rows }]));
+      const buf = fs.readFileSync(filePath);
+      const zip = await JSZip.loadAsync(buf);
+      const sheetFiles = Object.keys(zip.files)
+        .filter((n) => /^xl\/worksheets\/sheet\d+\.xml$/i.test(n))
+        .sort((a, b) => {
+          const na = parseInt(a.match(/sheet(\d+)/i)[1], 10);
+          const nb = parseInt(b.match(/sheet(\d+)/i)[1], 10);
+          return na - nb;
+        });
+
+      const sheets = [];
+      for (const sf of sheetFiles) {
+        const xml = await zip.files[sf].async('text');
+        const rows = Array.from(xml.matchAll(/<row[^>]*>([\s\S]*?)<\/row>/g)).map((r) => {
+          const cells = Array.from(r[1].matchAll(/<c[^>]*>([\s\S]*?)<\/c>/g)).map((c) => {
+            const t = c[1].match(/<t[^>]*>([\s\S]*?)<\/t>/);
+            return t ? cleanExtractedSymbols(t[1]) : '';
+          });
+          return cells;
+        });
+        sheets.push(rows);
       }
-      const text = pages.map((p) => `${p.title}\n${p.text}`).join('\n');
-      return { text, confidence: text ? 95 : 50, status: text ? 'Ready' : 'Needs Review', pages: pages.length || 1, structuredPages: pages };
-    } catch (e) { return { text: '', confidence: 0, status: 'Failed', error: e.message }; }
+
+      const structuredPages = sheets.map((rows, i) => {
+        const text = rows.map((r) => r.join(' ')).join('\n');
+        return structuredPage(i + 1, `Sheet ${i + 1}`, text, rows);
+      });
+
+      return {
+        text: structuredPages.map((p) => p.text).join('\n'),
+        confidence: 90,
+        status: 'Ready',
+        pages: structuredPages.length,
+        structuredPages,
+      };
+    } catch (e) {
+      return {
+        text: '',
+        confidence: 0,
+        status: 'Failed',
+        error: e.message,
+      };
+    }
+  }
+
+  static cleanExtractedSymbols(text) {
+    return cleanExtractedSymbols(text);
   }
 }
 
 module.exports = OcrService;
-module.exports.cleanExtractedSymbols = cleanExtractedSymbols;
 

@@ -17,12 +17,25 @@ class ChunkingService {
     return total && urdu / total > 0.4 ? 'ur' : total && urdu / total > 0.1 ? 'mixed' : 'en';
   }
 
+  static estimateTokens(text) {
+    const s = String(text || '').trim();
+    if (!s) return 0;
+    const words = s.split(/\s+/).filter(Boolean).length;
+    const charEst = Math.ceil(s.length / 4);
+    return Math.max(Math.ceil(words * 1.3), charEst);
+  }
+
   static createChunks(doc, pages = null) {
     if (!String(doc.text || '').trim()) return [];
     const cfg = ragConfig.chunking;
-    const target = Math.max(500, Number(cfg.chunkSizeChars) || 600);
-    const maxChars = Math.max(target, Number(cfg.chunkSizeCharsLong) || 800);
-    const overlap = Math.min(maxChars - 1, Math.max(50, Number(cfg.chunkOverlapChars) || 60));
+    const targetTokens = Math.max(350, Math.min(700, Number(cfg.targetTokens) || 450));
+    const maxTokens = Math.max(targetTokens, Math.min(800, Number(cfg.maxTokens) || 700));
+    const target = Math.max(500, Number(cfg.chunkSizeChars) || targetTokens * 3.5);
+    const maxChars = Math.max(target, Number(cfg.chunkSizeCharsLong) || maxTokens * 3.5);
+    const overlap = Math.min(maxChars - 1, Math.max(50, Number(cfg.chunkOverlapChars) || 180));
+    const effectiveConfidence = typeof doc.ocrConfidence === 'number' && Number.isFinite(doc.ocrConfidence)
+      ? doc.ocrConfidence
+      : 50;
     const sourcePages = pages?.length ? pages : [{ pageNo: 1, text: doc.text }];
     const chunks = [];
     let chunkIndex = 0;
@@ -32,25 +45,38 @@ class ChunkingService {
       if (!text.trim()) continue;
       // Preserve headings, table rows, and paragraph boundaries as block boundaries.
       const blocks = [];
+      let currentHeading = '';
       for (const match of text.matchAll(/([^\r\n]*)(\r\n|\n|\r|$)/g)) {
         if (!match[0]) break;
         const line = match[1];
-        if (line.trim()) blocks.push({ text: line.trim(), start: match.index + line.indexOf(line.trim()) });
+        const trimmed = line.trim();
+        if (trimmed) {
+          if (/^#{1,4}\s+/.test(trimmed) || (trimmed.length <= 70 && /^[A-Z0-9][A-Za-z0-9\s:&/-]+$/.test(trimmed) && !/[.;,]$/.test(trimmed))) {
+            currentHeading = trimmed.replace(/^#+\s+/, '');
+          }
+          blocks.push({ text: trimmed, start: match.index + line.indexOf(trimmed), heading: currentHeading });
+        }
       }
       let group = [];
+      let prevEnd = -1;
       const emit = () => {
         if (!group.length) return;
         const start = group[0].start;
         const end = group[group.length - 1].start + group[group.length - 1].text.length;
+        if (end <= prevEnd) { group = []; return; } // Avoid duplicate overlap-only chunks
         const body = text.slice(start, end);
+        if (!body.trim()) { group = []; return; }
+        prevEnd = end;
+        const heading = group.find((g) => g.heading)?.heading || '';
         chunks.push({
           userId: doc.userId, docId: doc._id, docVersion: doc.docVersion || 1,
           docName: doc.name, docType: doc.type || 'Document', category: doc.category || 'General',
           hidden: doc.hidden || false, deleted: doc.deleted || false, chunkIndex: chunkIndex++,
           pageNo: page.pageNo || 1, charStart: start, charEnd: end,
+          parentSection: heading,
           textOriginal: body, textNormalized: this.normalizeText(body),
-          contextHeader: `[Document: "${doc.name}" | Type: ${doc.type || 'Document'} | Category: ${doc.category || 'General'} | Page: ${page.pageNo || 1}]`,
-          language: this.detectLanguage(body), ocrConfidence: doc.ocrConfidence || 100,
+          contextHeader: `[Document: "${doc.name}" | Type: ${doc.type || 'Document'} | Category: ${doc.category || 'General'} | Page: ${page.pageNo || 1}${heading ? ` | Section: ${heading}` : ''}]`,
+          language: this.detectLanguage(body), ocrConfidence: effectiveConfidence,
           keywords: Array.from(new Set((body.match(/[\p{L}\p{N}_-]{2,}/gu) || []).map((term) => term.toLocaleLowerCase()))).slice(0, 80), embeddingModel: doc.embeddingModel || ragConfig.embedding.model,
           embeddingDim: doc.embeddingDimension || ragConfig.embedding.dimension, embedding: [],
         });
@@ -61,7 +87,7 @@ class ChunkingService {
       };
       for (const block of blocks) {
         // Oversized paragraphs are split at sentence/whitespace boundaries.
-        let pieces = [{ text: block.text, start: block.start }];
+        let pieces = [{ text: block.text, start: block.start, heading: block.heading }];
         if (block.text.length > maxChars) {
           pieces = [];
           const sentenceRx = /[^.!?۔؟]+[.!?۔؟]?\s*/gu;
@@ -75,14 +101,14 @@ class ChunkingService {
               if (cut < pieceLimit * 0.6) cut = pieceLimit;
               const head = part.slice(0, cut);
               const leading = head.length - head.trimStart().length;
-              pieces.push({ text: head.trim(), start: block.start + offset + leading });
+              pieces.push({ text: head.trim(), start: block.start + offset + leading, heading: block.heading });
               offset += cut;
               part = part.slice(cut);
               const nextLeading = part.length - part.trimStart().length;
               part = part.trimStart();
               offset += nextLeading;
             }
-            if (part) pieces.push({ text: part, start: block.start + offset });
+            if (part) pieces.push({ text: part, start: block.start + offset, heading: block.heading });
           }
         }
         for (const piece of pieces) {

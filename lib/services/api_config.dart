@@ -3,8 +3,16 @@ import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart' show kIsWeb;
 
 class ApiConfig {
+  static const String _configuredBaseUrl = String.fromEnvironment(
+    'DOCSPHERE_API_BASE_URL',
+    defaultValue: '',
+  );
+
   // Use 10.0.2.2 for Android emulator, localhost for desktop/web
   static String get baseUrl {
+    if (_configuredBaseUrl.trim().isNotEmpty) {
+      return _configuredBaseUrl.trim().replaceFirst(RegExp(r'/+$'), '');
+    }
     if (kIsWeb) {
       return 'http://localhost:5000/api';
     }
