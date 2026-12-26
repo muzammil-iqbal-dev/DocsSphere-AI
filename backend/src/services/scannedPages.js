@@ -7,6 +7,20 @@ const { repairUrduVisualOrder, countReplacementChars } = require('./urduTextRepa
 const { transcribePageImage } = require('./visionOcr');
 const metrics = require('./metricsService');
 
+const { readHandwriting } = require('./handwritingService');
+
+async function recognizeScan(input, data, timeoutMs, recognize = readHandwriting) {
+  const printed = assessScan(data);
+  if (printed.reliable) return printed;
+  // A vision transcript is a draft. Never assign Tesseract's confidence to it.
+  try {
+    const text = stripWatermarks(await recognize(input, timeoutMs));
+    if (/[\p{L}\p{N}]/u.test(text)) return { text, reliable: false, confidence: 0 };
+  } catch {
+    // Missing local model, timeout or invalid output: keep the existing review path.
+  }
+  return printed;
+}
 const REVIEW = 'Some pages could not be read reliably. Check the original and correct the text before summarizing or indexing.';
 function stripWatermarks(value) {
   return String(value || '').split(/\r?\n/).filter(line =>
@@ -133,6 +147,21 @@ async function extractPages(filePath, pdf, progress, clean, structuredPage) {
               metrics.incOcrLowQualityPage(filePath);
             }
           }
+<<<<<<< Updated upstream
+=======
+          const data = (await worker.recognize(input)).data;
+          const remaining = 215000 - (Date.now() - started);
+          const heartbeat = setInterval(() => progress({ current: i, total: limit, scanned, rejected }), 10000);
+          let result;
+          try {
+            result = await recognizeScan(input, data, Math.min(90000, remaining));
+          } finally {
+            clearInterval(heartbeat);
+          }
+          if (!result.reliable) rejected++;
+          text = clean(result.text);
+          sum += result.confidence;
+>>>>>>> Stashed changes
         } else {
           pageQuality = assessPageQuality(text, { ocrConfidence: 95, isOcr: false });
           if (pageQuality.lowQuality) {
@@ -200,4 +229,4 @@ async function extractPages(filePath, pdf, progress, clean, structuredPage) {
   }
 }
 
-module.exports = { extractPages, stripWatermarks, assessScan, REVIEW };
+module.exports = { recognizeScan, extractPages, stripWatermarks, assessScan, REVIEW };

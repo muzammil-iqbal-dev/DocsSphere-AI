@@ -29,6 +29,9 @@ router.post('/upload', upload.single('file'), uploadDocument);
 
 // Get list of documents for authenticated owner
 router.get('/', getDocuments);
+const canvas = require('../services/canvasService');
+router.get('/canvas', canvas.handle);
+router.patch('/canvas', canvas.handle);
 
 router.get('/:id/pages/:index/image', getPageImage);
 router.put('/:id/pages/:index/text', editPage);

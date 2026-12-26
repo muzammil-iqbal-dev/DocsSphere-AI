@@ -9,6 +9,9 @@ class Doc {
     this.expiry,
     this.text = '',
     this.summary = '',
+    this.subjectArea = '',
+    this.topics = const [],
+    this.concepts = const [],
     this.author = '',
     this.favorite = false,
     this.pinned = false,
@@ -35,6 +38,9 @@ class Doc {
   DateTime? expiry;
   String text;
   String summary;
+  String subjectArea;
+  List<String> topics;
+  List<String> concepts;
   String author;
   bool favorite;
   bool pinned;
@@ -86,6 +92,9 @@ class Doc {
       expiry: parseNullableDate(json['expiry']),
       text: (json['text'] ?? '').toString(),
       summary: (json['summary'] ?? '').toString(),
+      subjectArea: (json['subjectArea'] ?? '').toString(),
+      topics: (json['topics'] as List?)?.whereType<String>().toList() ?? [],
+      concepts: (json['concepts'] as List?)?.whereType<String>().toList() ?? [],
       author: (json['author'] ?? '').toString(),
       favorite: json['favorite'] == true,
       pinned: json['pinned'] == true,
@@ -120,6 +129,9 @@ class Doc {
       'expiry': expiry?.toIso8601String(),
       'text': text,
       'summary': summary,
+      'subjectArea': subjectArea,
+      'topics': topics,
+      'concepts': concepts,
       'author': author,
       'favorite': favorite,
       'pinned': pinned,

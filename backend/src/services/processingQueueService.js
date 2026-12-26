@@ -109,6 +109,7 @@ async function updateJobStage(jobId, docId, stage) {
 }
 
 async function processClaimedJob(job) {
+  let phase = 'Starting worker';
   const doc = await Document.findById(job.docId);
   if (!doc || doc.deleted) {
     await ProcessingJob.updateOne(
@@ -132,6 +133,7 @@ async function processClaimedJob(job) {
     // Stage 1: Extract text + metadata if not yet extracted (or ingest_document with empty text)
     if (job.jobType === 'ingest_document' && (!doc.text || doc.status === 'Uploaded')) {
       await updateJobStage(job._id, doc._id, 'Extracting text');
+      phase = 'Reading file';
       const ocrResult = await OcrService.extractText(doc.filePath, doc.mimeType);
 
       // Re-check deletion/version after async OCR
@@ -181,6 +183,7 @@ async function processClaimedJob(job) {
       doc.pages = pages;
       doc.pageCount = pages.length;
 
+      phase = 'Classifying file';
       const analysis = ClassifierService.analyze(doc.text, doc.originalName);
       doc.category = analysis.category;
       doc.type = analysis.type;
@@ -189,6 +192,7 @@ async function processClaimedJob(job) {
       doc.summary = analysis.summary;
       if (analysis.suggestedName) doc.name = analysis.suggestedName;
 
+      phase = 'Preparing search';
       const legacyChunks = SearchService.prepareDocumentChunks(doc.text);
       doc.chunks = legacyChunks.chunks;
       doc.searchIndex = legacyChunks.searchIndex;
@@ -205,14 +209,17 @@ async function processClaimedJob(job) {
         return;
       }
 
+      phase = 'Saving extracted text';
       doc.status = 'Processing';
       await doc.save();
       if (_onDocumentExtractedHook) _onDocumentExtractedHook(doc);
     }
 
     // Stages 2-4: Semantic understanding, embeddings, and Qdrant/MongoDB indexing
+    phase = 'Indexing';
     await indexDocument(doc, {
       onStage: async (stage) => {
+        phase = stage;
         await updateJobStage(job._id, doc._id, stage);
       },
     });
@@ -232,7 +239,11 @@ async function processClaimedJob(job) {
       { $set: { status: 'Completed', stage: 'Ready', completedAt: new Date(), lockedAt: null, lockedBy: '' } }
     );
   } catch (err) {
-    const safeError = /429|rate.?limit/i.test(String(err?.message || '')) ? 'Processing was rate-limited (HTTP 429). Retry later.' : /timeout|timed out/i.test(String(err?.message || '')) ? 'Processing timed out. Retry later.' : 'Document processing failed. Retry later.';
+    const kind = String(err?.code || err?.name || 'Error').replace(/[^A-Za-z0-9_]/g, '').slice(0, 40);
+    const frame = String(err?.stack || '').split('\n').slice(1).find(s => s.includes('.js:'));
+    const location = frame?.match(/[\w.-]+\.js:\d+/)?.[0] || 'unknown';
+    console.error('[Document worker]', phase, kind, location);
+    const safeError = /429|rate.?limit/i.test(String(err?.message || '')) ? 'Processing was rate-limited (HTTP 429). Retry later.' : /timeout|timed out/i.test(String(err?.message || '')) ? 'Processing timed out. Retry later.' : phase + ' failed (' + kind + '). Retry later.';
     const canRetry = (job.attempts || 1) < (job.maxAttempts || 3);
     if (canRetry) {
       const backoffMs = 2000 * (2 ** Math.min(4, job.attempts || 1));

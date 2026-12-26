@@ -91,11 +91,13 @@ class OcrService {
         signal?.addEventListener('abort', fail, { once: true });
         worker.on('error', fail);
         worker.once('exit', fail);
-        worker.on('message', ({ progress, result }) => {
+        worker.on('message', (message) => {
+          // Node watch mode can send unrelated messages over the worker port.
+          const { progress, result } = message ?? {};
           if (progress) {
             reset();
             onProgress(progress);
-          } else {
+          } else if (typeof result?.status === 'string') {
             resolve(result);
           }
         });
