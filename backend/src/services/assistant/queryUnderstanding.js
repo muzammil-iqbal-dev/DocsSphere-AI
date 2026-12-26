@@ -173,11 +173,12 @@ function heuristicUnderstand(text, history = [], libraryContext = []) {
     (q.split(/\s+/).length <= 3 && /\b(expiry|expire|kab|number|author|authority|gpa|details|summary|aur)\b/i.test(q) && lastDocHint);
 
   const detectedDocTypes = [];
+  const hasAcademicWorkContext = /\b(assignment|lab|lecture|exam|quiz|paper|question|project|course|notes|solved)\b/i.test(q);
   if (/(passport|pasport|پاسپورٹ)/i.test(q)) detectedDocTypes.push('passport');
   if (/(cnic|nic|id card|identity card|shanakhti|شناختی)/i.test(q)) detectedDocTypes.push('cnic');
   if (/(degree|diploma|sanad|ڈگری|اسناد)/i.test(q)) detectedDocTypes.push('degree');
-  if (/(transcript|transcrpt|marks|grades|gpa|cgpa|ٹرانسکرپٹ)/i.test(q)) detectedDocTypes.push('transcript');
-  if (/(^|\b)(cv|resume|curriculum vitae)(\b|$)/i.test(q)) detectedDocTypes.push('cv');
+  if (/(transcript|transcrpt|cgpa|ٹرانسکرپٹ)/i.test(q) || (!hasAcademicWorkContext && /\b(marks|grades|gpa)\b/i.test(q))) detectedDocTypes.push('transcript');
+  if (/(^|\b)(resume|curriculum vitae)(\b|$)/i.test(q) || (!hasAcademicWorkContext && /(^|\b)cv(\b|$)/i.test(q))) detectedDocTypes.push('cv');
   if (/(bank|statement|invoice|bill|salary|tax|receipt)/i.test(q)) detectedDocTypes.push('bank statement');
   if (/(research|paper|thesis|article)/i.test(q)) detectedDocTypes.push('research paper');
   if (/(slide|deck|presentation|ppt)/i.test(q)) detectedDocTypes.push('presentation');

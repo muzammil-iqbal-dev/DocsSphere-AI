@@ -66,6 +66,6 @@ test('obsolete Qdrant version cleanup scopes deletion by owner and document', as
   assert.deepEqual(request.filter.must, [
     { key: 'userId', match: { value: 'owner-a' } },
     { key: 'docId', match: { value: 'doc-a' } },
+    { key: 'docVersion', range: { lt: 3 } },
   ]);
-  assert.deepEqual(request.filter.must_not, [{ key: 'docVersion', match: { value: 3 } }]);
 });

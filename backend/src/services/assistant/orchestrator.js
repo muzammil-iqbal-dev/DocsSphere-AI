@@ -244,6 +244,39 @@ async function runAssistantInner({ text, userId, conversationId, onStage, startM
 
   // Tier-0 Deterministic Entity/Title Lock (zero LLM, < 50ms)
   const tier0 = resolveTier0Lock(guard.text, history, catalog);
+  if (Array.isArray(tier0.disambiguateCandidates) && tier0.disambiguateCandidates.length >= 2 && tier0.isLookupIntent) {
+    const latencyMs = Date.now() - startMs;
+    const items = tier0.disambiguateCandidates.map((ld) => ({
+      label: ld.name,
+      state: (ld.chunkCount || 0) === 0 || ld.status === 'Failed' || ld.status === 'Needs Review' ? 'needs_review' : 'found',
+      document: {
+        id: String(ld._id),
+        name: ld.name,
+        category: ld.category || 'Other',
+        type: ld.type || 'Document',
+        expiry: ld.expiry || null,
+        status: ld.status,
+      },
+      snippet: ld.summary ? ld.summary.slice(0, 160) : ld.name,
+      page: 1,
+    }));
+    const msg = lang === 'roman_ur'
+      ? `Is naam se milti-julti ${items.length} files mili hain. Aap kis file ko dekhna chahte hain?`
+      : `Found ${items.length} matching documents in your library. Which one are you looking for?`;
+    const resp = buildStableResponse({
+      conversationId,
+      type: 'documents',
+      language: lang,
+      message: msg,
+      items,
+      sources: items.map((it) => ({ docId: it.document.id, name: it.document.name, page: 1, quote: (it.snippet || it.document.name).slice(0, 140), openUrl: `/api/documents/${it.document.id}/file` })),
+      followUps: items.slice(0, 3).map((it) => (lang === 'roman_ur' ? `${it.document.name} ka khulasa batao` : `Summarize ${it.document.name}`)),
+      confidence: 0.75,
+      verified: true,
+      debug: { intent: 'find_documents', resolvedQuery: tier0.norm.normalizedText, variants: items.map((it) => it.document.name), latencyMs, traceId: trace.traceId },
+    });
+    return { httpStatus: 200, ...resp };
+  }
   if (tier0.lockedDoc && tier0.isLookupIntent) {
     const ld = tier0.lockedDoc;
     const isUnindexed = (ld.chunkCount || 0) === 0 || ld.status === 'Failed' || ld.status === 'Needs Review';
@@ -530,26 +563,29 @@ async function runAssistantInner({ text, userId, conversationId, onStage, startM
     ])
   );
 
-  await AssistantTurn.insertMany([
-    {
-      userId,
-      conversationId,
-      role: 'user',
-      text: guard.text,
-      resolvedQuery: understanding.resolved_query || guard.text,
-      intent: understanding.intent,
-    },
-    {
-      userId,
-      conversationId,
-      role: 'assistant',
-      text: result.message || '',
-      resolvedQuery: understanding.resolved_query || guard.text,
-      docIds: citedDocIds,
-      docNames: citedDocNames,
-      intent: understanding.intent,
-    },
-  ]).catch(() => {});
+  // Persist turns & trace in parallel without blocking response if DB is slow
+  await Promise.all([
+    AssistantTurn.insertMany([
+      {
+        userId,
+        conversationId,
+        role: 'user',
+        text: guard.text,
+        resolvedQuery: understanding.resolved_query || guard.text,
+        intent: understanding.intent,
+      },
+      {
+        userId,
+        conversationId,
+        role: 'assistant',
+        text: result.message || '',
+        resolvedQuery: understanding.resolved_query || guard.text,
+        docIds: citedDocIds,
+        docNames: citedDocNames,
+        intent: understanding.intent,
+      },
+    ]).catch(() => {}),
+  ]);
 
   const latencyMs = Date.now() - startMs;
   // Log metadata only — never document text

@@ -407,6 +407,38 @@ class ClassifierService {
 
     return null;
   }
+
+  /**
+   * Dynamically detects document role/modality from structure and content signals.
+   * Zero hardcoded filenames or subject rules.
+   * @returns {'question_paper'|'solved_submission'|'lab_manual'|'lecture_notes'|'general'}
+   */
+  static detectDocumentRole(text = '', name = '', originalName = '') {
+    const t = String(text || '').slice(0, 6000);
+    const title = `${name || ''} ${originalName || ''}`.toLowerCase();
+
+    const questionSignals =
+      (/\b(?:total\s*marks|max(?:imum)?\s*marks|marks\s*:\s*\d+)\b/i.test(t) ? 2 : 0) +
+      (/\b(?:due\s*date|submission\s*date|deadline)\b/i.test(t) ? 2 : 0) +
+      (/\b(?:attempt\s+all\s+questions|instructions|answer\s+all\s+questions|show\s+all\s+calculations)\b/i.test(t) ? 2 : 0);
+
+    const solvedSignals =
+      (/\b(?:roll\s*no|sap\s*id|reg(?:istration)?\s*no|bscs|bsse|submitted\s+by)\b/i.test(t) ? 2 : 0) +
+      (/\b(?:solution|solved|ans\s*:|answer\s*:|hence\s+proved)\b/i.test(t) ? 2 : 0) +
+      ((t.match(/(?:mean|median|midpoint|sum|tmean|tx|ty)\s*=|=>|\[\s*\d+\s+\d+/gi) || []).length >= 2 ? 3 : 0);
+
+    const labSignals =
+      (/\b(?:lab\s*(?:no\.?|#)?\s*\d+|google\s*colab|apparatus|objective\s*:|experiment\s*\d+)\b/i.test(t) || /\blab\b/i.test(title) ? 2 : 0);
+
+    const slideSignals =
+      ((t.match(/\bslide\s+\d+\s*:/gi) || []).length >= 2 || /\.(?:pptx|ppt|odp)$/i.test(originalName || '') ? 3 : 0);
+
+    if (questionSignals >= 3 && solvedSignals < 3) return 'question_paper';
+    if (solvedSignals >= 3 && questionSignals < 4) return 'solved_submission';
+    if (labSignals >= 2 && solvedSignals < 3 && questionSignals < 3) return 'lab_manual';
+    if (slideSignals >= 3) return 'lecture_notes';
+    return 'general';
+  }
 }
 
 module.exports = ClassifierService;

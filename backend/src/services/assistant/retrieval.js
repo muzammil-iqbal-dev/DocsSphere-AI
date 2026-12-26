@@ -6,6 +6,9 @@ const HybridSearchService = require('../hybridSearchService');
 const traceService = require('../traceService');
 const { rerank } = require('./rerank');
 
+const _lockedChunksCache = new Map();
+const LOCKED_CACHE_TTL_MS = 60 * 1000;
+
 const TITLE_QUERY_STOP_WORDS = new Set(['find', 'show', 'get', 'my', 'the', 'a', 'an', 'to', 'for', 'in', 'of', 'and', 'please', 'document', 'documents', 'file', 'files']);
 
 function titleMatchCoverage(query, title) {
@@ -40,10 +43,178 @@ async function retrieveCandidates(understanding, rawText, userId, options = {}) 
   }
 
   const lockedIdHint = understanding.lockedDocId ? String(understanding.lockedDocId) : '';
-  const variants = rawVariants.map((v) => String(v || '').trim()).filter(Boolean).slice(0, lockedIdHint ? 2 : 4);
-  if (!lockedIdHint) {
-    while (variants.length < 4) variants.push(variants[variants.length - 1] || resolvedQuery || String(rawText || '').trim());
+  if (lockedIdHint) {
+    const { extractQueryQualifiers, normalizeQueryDeterministic, phoneticSkeleton, editDistance, detectQueryRoleIntent } = require('./entityLock');
+    const ClassifierService = require('../classifierService');
+    const normInfo = normalizeQueryDeterministic(`${rawText || ''} ${resolvedQuery || ''}`, []);
+    const qContentTerms = extractQueryQualifiers(normInfo, []);
+    const wantsNumerical = /\b(numerical|mean|median|midpoint|sum|matrix|calculate|calculation|value|marks|due date|translation|rotation|tx|ty)\b/i.test(`${rawText || ''} ${resolvedQuery || ''}`);
+    const wantsMatrix = /\bmatrix\b/i.test(`${rawText || ''} ${resolvedQuery || ''}`);
+    const queryRole = detectQueryRoleIntent(`${rawText || ''} ${resolvedQuery || ''}`);
+
+    const cacheKey = `${userId}:${lockedIdHint}`;
+    const cachedEntry = _lockedChunksCache.get(cacheKey);
+    let lockedDoc = cachedEntry && Date.now() - cachedEntry.ts < LOCKED_CACHE_TTL_MS ? cachedEntry.doc : null;
+    let lockedChunksRaw = cachedEntry && Date.now() - cachedEntry.ts < LOCKED_CACHE_TTL_MS ? cachedEntry.chunks : null;
+
+    if (!lockedDoc || !lockedChunksRaw) {
+      [lockedDoc, lockedChunksRaw] = await Promise.all([
+        Document.findOne({ _id: lockedIdHint, userId, hidden: false, deleted: false, status: { $in: ['Ready', 'Needs Review'] } })
+          .select('_id name originalName type category summary topics concepts subjectArea createdAt expiry text')
+          .lean(),
+        Chunk.find({
+          userId,
+          docId: lockedIdHint,
+          hidden: false,
+          deleted: false,
+          chunkKind: 'content',
+          sourceQuality: { $ne: 'ocr_low_quality' },
+        })
+          .select('docId docName docType category pageNo pageNumber sectionTitle chunkIndex charStart charEnd textOriginal textNormalized summary topics concepts subjectArea language chunkKind sourceQuality')
+          .sort({ pageNo: 1, chunkIndex: 1 })
+          .lean(),
+      ]);
+      if (lockedDoc && lockedChunksRaw) {
+        _lockedChunksCache.set(cacheKey, { ts: Date.now(), doc: lockedDoc, chunks: lockedChunksRaw });
+      }
+    }
+
+    if (lockedDoc && lockedChunksRaw.length > 0) {
+      const SECTION_HEADING_RX = /(?:^|\n)\s*(?:Q\s*#?\s*\d+\b|Question\s*(?:no\.?|#)?\s*\d+\b|Section\s*\d+\b|Part\s*[A-Z0-9]+\b)/gi;
+
+      function splitIntoSectionSegments(text, initialSection) {
+        const raw = String(text || '');
+        const matches = Array.from(raw.matchAll(SECTION_HEADING_RX));
+        if (matches.length === 0) {
+          return [{ section: initialSection || 'S0', text: raw }];
+        }
+        const segs = [];
+        let curSection = initialSection || 'S0';
+        let cursor = 0;
+        for (const m of matches) {
+          const idx = m.index;
+          const headingNorm = m[0].trim().toLowerCase().replace(/[^a-z0-9]+/g, '');
+          const qNum = headingNorm.match(/(?:q|questionno|question)(\d+)/);
+          const nextSection = qNum ? `q${parseInt(qNum[1], 10)}` : headingNorm;
+          if (idx > cursor) {
+            const pre = raw.slice(cursor, idx).trim();
+            // Text immediately before heading Q(k) belongs to Q(k-1), never to Q(k) itself
+            const preSection = (qNum && curSection === nextSection && parseInt(qNum[1], 10) > 1)
+              ? `q${parseInt(qNum[1], 10) - 1}`
+              : curSection;
+            if (pre) segs.push({ section: preSection, text: pre });
+          }
+          curSection = nextSection;
+          cursor = idx;
+        }
+        const tail = raw.slice(cursor).trim();
+        if (tail) segs.push({ section: curSection, text: tail });
+
+        // Further split any segment that mixes a preceding leftover calculation with a new prose subsection
+        const refined = [];
+        for (const s of segs) {
+          const paras = s.text.split(/\n{2,}/);
+          if (paras.length <= 1) {
+            refined.push(s);
+          } else {
+            for (const p of paras) {
+              const trimmed = p.trim();
+              if (trimmed) refined.push({ section: s.section, text: trimmed });
+            }
+          }
+        }
+        return refined;
+      }
+
+      let activeSection = 'S0';
+      const sectionTopicSeen = new Map();
+      const chunkSegments = lockedChunksRaw.map((ch) => {
+        const segs = splitIntoSectionSegments(ch.textOriginal || '', activeSection);
+        if (segs.length > 0) activeSection = segs[segs.length - 1].section;
+
+        const scoredSegs = segs.map((seg) => {
+          const textL = seg.text.toLowerCase();
+          const tokens = textL.match(/[\p{L}\p{N}]{3,}/gu) || [];
+          let topicHits = 0;
+          for (const qt of qContentTerms) {
+            if (textL.includes(qt)) {
+              topicHits += 2;
+            } else if (tokens.some((t) => phoneticSkeleton(t) === phoneticSkeleton(qt) || (qt.length >= 6 && Math.abs(t.length - qt.length) <= 2 && editDistance(t, qt, 2) <= 2))) {
+              topicHits += 1.5;
+            }
+          }
+          const priorSectionTopic = sectionTopicSeen.get(seg.section) || 0;
+          if (topicHits > priorSectionTopic) {
+            sectionTopicSeen.set(seg.section, topicHits);
+          }
+          const hasMatrix = /\[\s*-?\d+\s+-?\d+/.test(textL);
+          const eqMatches = textL.match(/(?:=\s*-?\d|\d+\s*\/\s*\d+|->\s*-?\d+(?:\.\d+)?|\[\s*\d+\s+\d+\s+\d+\s*\]|(?:mean|median|midpoint|sum|tmean|sorted\s+value)\s*[=:]|(?:fifth|middle)\s+value\s+is\s+\d+)/gi) || [];
+          const equationCount = eqMatches.length;
+          const hasEquation = equationCount > 0;
+          const hasCalc = hasEquation || /(?:=|=>|->|\[\s*\d|\d+\.\d+|mean|median|midpoint|sum|total\s*marks|due\s*date)/i.test(textL);
+          return { ...seg, topicHits, priorSectionTopic, hasMatrix, hasEquation, equationCount, hasCalc };
+        });
+
+        return { ch, scoredSegs };
+      });
+
+      // Score each chunk by its best single section segment (causal forward-only topic propagation)
+      const scoredChunks = chunkSegments.map(({ ch, scoredSegs }) => {
+        let bestSegScore = 0;
+        for (const seg of scoredSegs) {
+          const sameSectionTopic = seg.topicHits > 0 ? seg.topicHits : seg.priorSectionTopic * 0.9;
+          const matrixBonus = wantsMatrix && seg.hasMatrix ? 12.0 : (wantsNumerical && seg.hasMatrix && sameSectionTopic > 0 ? 3.0 : 0);
+          const eqBonus = !wantsMatrix && wantsNumerical && sameSectionTopic > 0
+            ? (seg.hasEquation ? Math.min(8.5, 2.5 + seg.equationCount * 1.5) : (seg.hasCalc ? 2.0 : 0))
+            : 0;
+          const segScore = sameSectionTopic + matrixBonus + eqBonus;
+          if (segScore > bestSegScore) bestSegScore = segScore;
+        }
+        const total = bestSegScore;
+        const pageNo = ch.pageNumber || ch.pageNo || 1;
+        return {
+          ...ch,
+          pageNo,
+          pageNumber: pageNo,
+          denseScore: Number(Math.min(0.95, 0.65 + total * 0.03).toFixed(3)),
+          _localScore: total,
+        };
+      });
+
+      scoredChunks.sort((a, b) => b._localScore - a._localScore);
+      const topChunks = scoredChunks.slice(0, 6);
+      const { text: _omit, ...docMeta } = lockedDoc;
+      docMeta.docRole = ClassifierService.detectDocumentRole(String(lockedDoc.text || '').slice(0, 3500), lockedDoc.name, lockedDoc.originalName);
+
+      const grp = {
+        docId: lockedIdHint,
+        docName: lockedDoc.name || 'Document',
+        category: lockedDoc.category || 'Other',
+        docType: lockedDoc.type || 'Document',
+        docMetadata: docMeta,
+        bestChunk: topChunks[0],
+        bestEvidenceChunk: topChunks[0],
+        chunks: topChunks,
+        maxDenseScore: topChunks[0].denseScore || 0.85,
+        boostedScore: 0.95,
+        rerankScore: 3,
+        namedTitleMatch: true,
+        queryRole,
+      };
+      traceService.addStage('stage3_retrieval', { source: 'locked_doc_direct', docId: lockedIdHint, chunks: topChunks.length });
+      return {
+        docs: [grp],
+        chunks: topChunks,
+        maxDenseScore: grp.maxDenseScore,
+        confidence: 0.9,
+        passedGate: true,
+        variants: [resolvedQuery || rawText],
+      };
+    }
   }
+
+  const variants = rawVariants.map((v) => String(v || '').trim()).filter(Boolean).slice(0, 4);
+  while (variants.length < 4) variants.push(variants[variants.length - 1] || resolvedQuery || String(rawText || '').trim());
 
   if (variants.length === 0) {
     return { docs: [], chunks: [], maxDenseScore: 0, confidence: 0, passedGate: false, variants: [] };
@@ -282,6 +453,39 @@ async function retrieveCandidates(understanding, rawText, userId, options = {}) 
       }
     }
   }
+  // Role-aware & primary-topic guard + best-chunk snippet selection
+  const { detectQueryRoleIntent, extractQueryQualifiers, normalizeQueryDeterministic, phoneticSkeleton, editDistance } = require('./entityLock');
+  const queryRole = detectQueryRoleIntent(`${rawText || ''} ${resolvedQuery || ''}`);
+  const normInfo = normalizeQueryDeterministic(`${rawText || ''} ${resolvedQuery || ''}`, []);
+  const qContentTerms = extractQueryQualifiers(normInfo, []);
+  const wantsNumerical = /\b(numerical|mean|median|midpoint|sum|matrix|calculate|calculation|value|marks|due date|translation|rotation|tx|ty)\b/i.test(`${rawText || ''} ${resolvedQuery || ''}`);
+
+  function scoreChunkForQuery(ch) {
+    if (!ch || (ch.chunkKind || 'content') !== 'content') return -1;
+    const textL = String(ch.textOriginal || '').toLowerCase();
+    const tokens = textL.match(/[\p{L}\p{N}]{3,}/gu) || [];
+    let hits = 0;
+    for (const qt of qContentTerms) {
+      if (textL.includes(qt)) {
+        hits += 2;
+      } else if (tokens.some((t) => phoneticSkeleton(t) === phoneticSkeleton(qt) || (qt.length >= 6 && Math.abs(t.length - qt.length) <= 2 && editDistance(t, qt, 2) <= 2))) {
+        hits += 1.5;
+      }
+    }
+    if (wantsNumerical && /(?:=|=>|\[\s*\d|\d+\.\d+|mean|median|midpoint|sum|total\s*marks|due\s*date)/i.test(textL)) {
+      hits += 2.5;
+    }
+    return hits + (ch.denseScore || 0) * 0.5;
+  }
+
+  for (const grp of docList) {
+    const contentChunks = (grp.chunks || []).filter((c) => (c.chunkKind || 'content') === 'content');
+    if (contentChunks.length > 0) {
+      contentChunks.sort((a, b) => scoreChunkForQuery(b) - scoreChunkForQuery(a));
+      grp.bestEvidenceChunk = contentChunks[0];
+    }
+  }
+
   const activeDocs = await Document.find({
     _id: { $in: docList.map((doc) => doc.docId) },
     userId,
@@ -289,20 +493,45 @@ async function retrieveCandidates(understanding, rawText, userId, options = {}) 
     deleted: false,
     status: { $in: ['Ready', 'Needs Review'] },
   })
-    .select('_id name type category summary topics concepts subjectArea createdAt expiry')
+    .select('_id name originalName type category summary topics concepts subjectArea createdAt expiry text')
     .lean();
   const activeById = new Map(activeDocs.map((doc) => [String(doc._id), doc]));
   const rawLower = String(rawText || resolvedQuery || '').toLowerCase();
   const wantsOldDocs = /\b(last year|pichl[ey] saal|saal pehl[ey]|6 months|puran[ai]|old|earlier|first)\b/i.test(rawLower);
   const sixMonthsMs = 150 * 24 * 60 * 60 * 1000;
+  const ClassifierService = require('../classifierService');
 
   docList = docList.filter((group) => {
     const doc = activeById.get(group.docId);
     if (!doc) return false;
-    group.docMetadata = doc;
+    const headText = String(doc.text || '').slice(0, 3500);
+    const docRole = ClassifierService.detectDocumentRole(headText, doc.name, doc.originalName);
+    const { text: _omit, ...docMeta } = doc;
+    group.docMetadata = { ...docMeta, docRole };
     group.docName = doc.name || group.docName;
     group.docType = doc.type || group.docType;
     group.category = doc.category || group.category;
+
+    if (queryRole && docRole !== 'general') {
+      if (docRole === queryRole) group.boostedScore += 0.28;
+      else if (
+        (queryRole === 'question_paper' && docRole === 'solved_submission') ||
+        (queryRole === 'solved_submission' && docRole === 'question_paper')
+      ) {
+        group.boostedScore -= 0.22;
+      }
+    }
+
+    // Cross-domain collision guard: measure primary-topic overlap between query content terms and doc
+    const docHay = `${doc.name} ${doc.summary || ''} ${(doc.topics || []).join(' ')} ${group.bestEvidenceChunk?.textOriginal || ''}`.toLowerCase();
+    const topicHits = qContentTerms.filter((qt) =>
+      docHay.includes(qt) || (docHay.match(/[\p{L}\p{N}]{4,}/gu) || []).some((t) => phoneticSkeleton(t) === phoneticSkeleton(qt))
+    ).length;
+    group.topicOverlap = topicHits;
+    if (qContentTerms.length >= 2 && topicHits === 0) {
+      group.boostedScore -= 0.30;
+    }
+
     // Flexible long-term upload-time ranking signal (never rejects docs)
     if (wantsOldDocs && doc.createdAt) {
       const ageMs = Date.now() - new Date(doc.createdAt).getTime();
@@ -310,6 +539,11 @@ async function retrieveCandidates(understanding, rawText, userId, options = {}) 
     }
     return true;
   });
+
+  // Drop zero-overlap cross-domain collisions whenever at least one doc has genuine topic overlap
+  if (qContentTerms.length >= 2 && docList.some((g) => (g.topicOverlap || 0) >= 1)) {
+    docList = docList.filter((g) => (g.topicOverlap || 0) >= 1 || (lockedId && g.docId === lockedId));
+  }
 
   // Hard filter only when explicit dates were requested
   if (entities.date_from || entities.date_to) {

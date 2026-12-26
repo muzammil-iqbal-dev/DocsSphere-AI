@@ -2,6 +2,7 @@ const MiniSearch = require('minisearch');
 const Chunk = require('../models/Chunk');
 const Document = require('../models/Document');
 const ChunkingService = require('./chunkingService');
+const ClassifierService = require('./classifierService');
 
 const cache = new Map();
 const catalogCache = new Map();
@@ -17,7 +18,7 @@ async function getLibraryCatalog(userId) {
 
   const [docs, counts] = await Promise.all([
     Document.find({ userId, hidden: false, deleted: false })
-      .select('_id name originalName type category status docVersion summary topics concepts entities subjectArea pageCount previewStatus processingError ocrConfidence createdAt expiry')
+      .select('_id name originalName type category status docVersion summary topics concepts entities subjectArea pageCount previewStatus processingError ocrConfidence createdAt expiry text')
       .sort({ createdAt: -1 })
       .lean(),
     Chunk.aggregate([
@@ -26,7 +27,12 @@ async function getLibraryCatalog(userId) {
     ]),
   ]);
   const countMap = new Map(counts.map((c) => [String(c._id), c.count]));
-  const enriched = docs.map((d) => ({ ...d, chunkCount: countMap.get(String(d._id)) || 0 }));
+  const enriched = docs.map((d) => {
+    const headText = String(d.text || '').slice(0, 3500);
+    const docRole = ClassifierService.detectDocumentRole(headText, d.name, d.originalName);
+    const { text: _omit, ...rest } = d;
+    return { ...rest, headText, docRole, chunkCount: countMap.get(String(d._id)) || 0 };
+  });
   catalogCache.set(key, { docs: enriched, builtAt: Date.now() });
   return enriched;
 }

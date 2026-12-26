@@ -304,8 +304,9 @@ let _cachedQdrantProvider = null;
 let _cachedQdrantWrapper = null;
 let _warnedQdrantFallback = false;
 let _qdrantCircuitOpenUntil = 0;
+let _qdrantProbePromise = null;
 const QDRANT_CIRCUIT_COOLDOWN_MS = 60 * 1000;
-const QDRANT_FAST_TIMEOUT_MS = Number(process.env.QDRANT_FAST_TIMEOUT_MS) || 300;
+const QDRANT_FAST_TIMEOUT_MS = Number(process.env.QDRANT_FAST_TIMEOUT_MS) || 200;
 
 function withFastTimeout(promise, ms, label = 'Qdrant') {
   let timer;
@@ -315,6 +316,26 @@ function withFastTimeout(promise, ms, label = 'Qdrant') {
       timer = setTimeout(() => reject(new Error(`${label} timed out after ${ms}ms`)), ms);
     }),
   ]).finally(() => clearTimeout(timer));
+}
+
+async function ensureQdrantReachable(qdrantProvider) {
+  if (Date.now() < _qdrantCircuitOpenUntil) {
+    throw new Error('Qdrant circuit breaker open');
+  }
+  if (_qdrantProbePromise) return _qdrantProbePromise;
+  _qdrantProbePromise = withFastTimeout(
+    qdrantProvider.ping(),
+    QDRANT_FAST_TIMEOUT_MS,
+    'Qdrant ping'
+  )
+    .catch((err) => {
+      _qdrantCircuitOpenUntil = Date.now() + QDRANT_CIRCUIT_COOLDOWN_MS;
+      throw err;
+    })
+    .finally(() => {
+      _qdrantProbePromise = null;
+    });
+  return _qdrantProbePromise;
 }
 
 function _logQdrantWarningOnce(err) {
@@ -355,6 +376,7 @@ class ResilientQdrantProvider extends VectorStoreProvider {
     }
     let hits;
     try {
+      await ensureQdrantReachable(this.qdrant);
       hits = await withFastTimeout(
         this.qdrant.searchDense(queryVector, filter, topK),
         QDRANT_FAST_TIMEOUT_MS,
@@ -493,6 +515,7 @@ function resetVectorStoreProviderCache() {
   _cachedQdrantWrapper = null;
   _warnedQdrantFallback = false;
   _qdrantCircuitOpenUntil = 0;
+  _qdrantProbePromise = null;
 }
 
 module.exports = {

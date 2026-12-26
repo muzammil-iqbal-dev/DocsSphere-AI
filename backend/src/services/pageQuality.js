@@ -146,9 +146,17 @@ function assessPageQuality(text, opts = {}) {
   };
 }
 
+function isMathOrMatrixText(text) {
+  const s = String(text || '');
+  if (!s) return false;
+  const mathSignals = (s.match(/(?:=|=>|<=|>=|\[\s*\d|\d+\s+\d+\s+\d+|\(\s*-?\d+\s*,\s*-?\d+\s*\)|(?:mean|median|midpoint|sum|tmean|tx|ty)\s*=)/gi) || []).length;
+  return mathSignals >= 2;
+}
+
 function isCodeOrStructuredText(text) {
   const s = String(text || '');
   if (!s) return false;
+  if (isMathOrMatrixText(s)) return true;
   const codeSignals = (s.match(/(?:<=|>=|==|!=|::=|->|=>|[{}();]|^\s*\|.*\|\s*$|\b(?:WHILE|IF|ELSE|RETURN|FUNCTION|DEF|CLASS|STRUCT|GRAMMAR|TOKEN)\b)/gm) || []).length;
   return codeSignals >= 3;
 }
@@ -165,11 +173,11 @@ function assessChunkQuality(chunkText, { ocrConfidence = 100, sourceQuality = 't
   if (sourceQuality === 'ocr_low_quality') reasons.push('ocr_low_quality_source');
 
   // Strict OCR-garbage filtering ONLY on OCR-derived non-structured content.
-  // Never reject native code/EBNF/tables/technical docs for symbol density or English dictionary ratio.
+  // Never reject native code/EBNF/tables/handwritten math/matrices for symbol/digit density or English dictionary ratio.
   if (isOcr && !structured) {
-    if (metrics.alphaRatio < 0.35 && !metrics.urduScriptDetected) reasons.push('low_alpha_ratio');
+    if (metrics.alphaRatio < 0.35 && metrics.digitRatio < 0.25 && !metrics.urduScriptDetected) reasons.push('low_alpha_ratio');
     if (metrics.symbolRatio > 0.55) reasons.push('high_symbol_ratio');
-    if (metrics.wordCount > 8 && metrics.detectedLanguage === 'en' && metrics.dictionaryHitRatio < 0.05) {
+    if (metrics.wordCount > 8 && metrics.detectedLanguage === 'en' && metrics.dictionaryHitRatio < 0.05 && metrics.digitRatio < 0.15) {
       reasons.push('garbage_text');
     }
   }
@@ -184,6 +192,7 @@ function assessChunkQuality(chunkText, { ocrConfidence = 100, sourceQuality = 't
 module.exports = {
   COMMON_WORDS,
   DEFAULT_THRESHOLDS,
+  isCodeOrStructuredText,
   normalizeOcrText,
   analyzeText,
   assessPageQuality,

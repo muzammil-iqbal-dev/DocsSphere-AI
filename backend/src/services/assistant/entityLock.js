@@ -9,8 +9,38 @@ const STOP_WORDS = new Set([
   'meri', 'mera', 'mere', 'kahan', 'kaha', 'kidr', 'kidhar', 'kab', 'kb', 'kya', 'kia', 'dikhao', 'dikha',
   'batao', 'btao', 'uski', 'uska', 'uske', 'iska', 'iski', 'iske', 'usme', 'usmein', 'isme', 'ismein',
   'wala', 'wali', 'wale', 'ka', 'ki', 'ke', 'ko', 'se', 'pe', 'par', 'me', 'mein', 'hai', 'hain', 'ho', 'h', 'hy',
-  'aur', 'konsi', 'konsa', 'kitna', 'kitni', 'likha', 'howa', 'hua', 'hui', 'please', 'about', 'related',
+  'aur', 'konsi', 'konsa', 'kitna', 'kitni', 'likha', 'likhi', 'howa', 'hua', 'hui', 'please', 'about', 'related',
+  'jisme', 'jismein', 'jiska', 'jiski', 'tha', 'thi', 'the', 'main',
 ]);
+
+// Generic structural / document-type tokens that cannot uniquely identify a document on their own
+const GENERIC_DOC_TYPE_TOKENS = new Set([
+  'assignment', 'assignments', 'lab', 'labs', 'report', 'reports', 'invoice', 'invoices',
+  'notes', 'note', 'document', 'documents', 'doc', 'docs', 'file', 'files', 'paper', 'papers',
+  'slides', 'slide', 'deck', 'presentation', 'sheet', 'chapter', 'part', 'section', 'module',
+  'project', 'proposal', 'assessment', 'case', 'study', 'no', 'num', 'number', 'version', 'ver',
+  'copy', 'final', 'draft', 'new', 'old', 'pdf', 'docx', 'pptx', 'xlsx', 'txt',
+  'question', 'solved', 'solution', 'numerical', 'handwritten', 'typed',
+]);
+
+function detectQueryRoleIntent(rawText) {
+  const q = String(rawText || '').toLowerCase();
+  const wantsQuestionPaper = /\b(question\s*paper|due\s*date|total\s*marks|submission\s*date|instructions)\b/i.test(q);
+  const wantsSolved = /\b(solved\s*copy|solved|solution|numerical|calculation|handwritten|kya\s*bana|answer|median|mean|midpoint)\b/i.test(q);
+  const wantsLab = /\b(lab\s*manual|lab\s*\d+|experiment|colab)\b/i.test(q);
+  if (wantsQuestionPaper && !wantsSolved) return 'question_paper';
+  if (wantsSolved && !wantsQuestionPaper) return 'solved_submission';
+  if (wantsLab && !wantsSolved && !wantsQuestionPaper) return 'lab_manual';
+  return null;
+}
+
+function isGenericStructuralToken(tok) {
+  const t = String(tok || '').toLowerCase();
+  if (!t) return true;
+  if (GENERIC_DOC_TYPE_TOKENS.has(t)) return true;
+  if (/^\d{1,2}$/.test(t)) return true;
+  return false;
+}
 
 const ROMAN_URDU_INTENT_MAP = [
   [/\b(kahan|kaha|kidr|kidhar)\b/gi, 'where'],
@@ -159,8 +189,8 @@ function normalizeQueryDeterministic(rawText, catalog = []) {
 
   const qLower = String(rawText || '').toLowerCase();
   const isLookupIntent =
-    /\b(kahan|kaha|kidr|kidhar|dikhao|dikha|where|find|show|locate|file|wali file|wala doc)\b/i.test(qLower) &&
-    !/\b(kitna|kitni|how much|how many|when|kab|kb|what is|kya likha|explain|samjhao|compare|farq|summar|khulasa)\b/i.test(qLower) &&
+    /\b(kahan|kaha|kidr|kidhar|dikhao|dikha|where|find|show|locate|file|wali file|wala doc|chahiye)\b/i.test(qLower) &&
+    !/\b(kitna|kitni|how much|how many|when|kab|kb|what is|kya likha|kya bana|kya aya|explain|samjhao|compare|farq|summar|khulasa|numerical|mean|median|midpoint|calculation)\b/i.test(qLower) &&
     !pageRef;
   const isSummarizeIntent = /\b(summar|summary|khulasa|mukhtasar|overview)\b|خلاصہ|خلاصه/i.test(qLower);
 
@@ -177,21 +207,24 @@ function normalizeQueryDeterministic(rawText, catalog = []) {
 
 function scoreDocTitleMatch(normInfo, doc) {
   const titleRaw = String(doc.name || doc.originalName || '').replace(/\.[a-z0-9]{2,5}$/i, '');
-  const titleTokens = tokenizeNormalized(titleRaw).filter((t) => t.length >= 2 && !STOP_WORDS.has(t));
-  if (!titleTokens.length) return 0;
+  const titleTokens = tokenizeNormalized(titleRaw).filter((t) => (t.length >= 2 || /^\d+$/.test(t)) && !STOP_WORDS.has(t));
+  if (!titleTokens.length) return { score: 0, matchedTokens: [], onlyGenericMatched: true };
 
-  const queryTerms = normInfo.correctedTokens.filter((t) => t.length >= 2 && !STOP_WORDS.has(t));
-  if (!queryTerms.length) return 0;
+  const queryTerms = normInfo.correctedTokens.filter((t) => (t.length >= 2 || /^\d+$/.test(t)) && !STOP_WORDS.has(t));
+  if (!queryTerms.length) return { score: 0, matchedTokens: [], onlyGenericMatched: true };
 
   const titleSet = new Set(titleTokens);
   const titleSkSet = new Set(titleTokens.map(phoneticSkeleton));
 
   let titleHits = 0;
+  const matchedTokens = [];
   for (const tt of titleTokens) {
     if (queryTerms.includes(tt) || queryTerms.some((qt) => qt.length >= 4 && (tt.startsWith(qt) || qt.startsWith(tt)))) {
       titleHits++;
+      matchedTokens.push(tt);
     } else if (queryTerms.some((qt) => phoneticSkeleton(qt) === phoneticSkeleton(tt))) {
       titleHits += 0.9;
+      matchedTokens.push(tt);
     }
   }
   const titleCoverage = titleHits / titleTokens.length;
@@ -207,9 +240,64 @@ function scoreDocTitleMatch(normInfo, doc) {
   const titleJoined = titleTokens.join(' ');
   const queryJoined = queryTerms.join(' ');
   const exactSubstring = titleJoined.length >= 4 && (queryJoined.includes(titleJoined) || titleJoined.includes(queryJoined));
+  const onlyGenericMatched = matchedTokens.length === 0 || matchedTokens.every(isGenericStructuralToken);
 
-  if (exactSubstring && titleCoverage >= 0.75) return 0.98;
-  return Number((titleCoverage * 0.65 + queryCoverage * 0.35).toFixed(3));
+  const score = (exactSubstring && titleCoverage >= 0.75)
+    ? 0.98
+    : Number((titleCoverage * 0.65 + queryCoverage * 0.35).toFixed(3));
+  return { score, matchedTokens, onlyGenericMatched };
+}
+
+function extractQueryQualifiers(normInfo, excludeTokens = []) {
+  const excludeSet = new Set(excludeTokens.map((t) => t.toLowerCase()));
+  return Array.from(new Set(
+    normInfo.correctedTokens.filter((t) =>
+      t.length >= 3 &&
+      !STOP_WORDS.has(t) &&
+      !isGenericStructuralToken(t) &&
+      !excludeSet.has(t.toLowerCase())
+    )
+  ));
+}
+
+function scoreQualifierSupport(qualifiers, doc, queryRole = null) {
+  if (!qualifiers.length && !queryRole) return 1;
+  const hayText = [
+    doc.name,
+    doc.originalName ? String(doc.originalName).replace(/\.[a-z0-9]{2,5}$/i, '') : '',
+    doc.summary,
+    doc.headText,
+    doc.subjectArea,
+    doc.type,
+    doc.category,
+    ...(Array.isArray(doc.topics) ? doc.topics : []),
+    ...(Array.isArray(doc.concepts) ? doc.concepts : []),
+    ...(Array.isArray(doc.entities) ? doc.entities : []),
+  ].filter(Boolean).join(' ');
+
+  const hayTokens = tokenizeNormalized(hayText);
+  const haySet = new Set(hayTokens);
+  const haySkSet = new Set(hayTokens.map(phoneticSkeleton));
+
+  let hits = 0;
+  for (const qt of qualifiers) {
+    if (haySet.has(qt) || hayTokens.some((ht) => ht.length >= 4 && (ht.includes(qt) || qt.includes(ht)))) {
+      hits += 1;
+    } else if (haySkSet.has(phoneticSkeleton(qt))) {
+      hits += 0.85;
+    }
+  }
+  let base = qualifiers.length ? hits / qualifiers.length : 1;
+  if (queryRole && doc.docRole && doc.docRole !== 'general') {
+    if (doc.docRole === queryRole) base += 0.35;
+    else if (
+      (queryRole === 'question_paper' && doc.docRole === 'solved_submission') ||
+      (queryRole === 'solved_submission' && doc.docRole === 'question_paper')
+    ) {
+      base -= 0.35;
+    }
+  }
+  return Number(Math.max(0, Math.min(1.35, base)).toFixed(3));
 }
 
 function resolveTier0Lock(rawText, history = [], catalog = []) {
@@ -217,46 +305,133 @@ function resolveTier0Lock(rawText, history = [], catalog = []) {
   const norm = normalizeQueryDeterministic(rawText, catalog);
   const qLower = String(rawText || '').toLowerCase();
 
-  // Check pronoun / follow-up lock first (e.g., "usme page 2 pe kya likha hai", "uski expiry?")
-  const hasFollowupPronoun = /\b(usme|usmein|isme|ismein|uski|uska|uske|iska|iski|iske|that doc|this doc|wo wali|woh wali|it|its|same)\b/i.test(qLower);
+  const queryRole = detectQueryRoleIntent(rawText);
+
+  // Check pronoun / follow-up lock first (e.g., "usme page 2 pe kya likha hai", "jo tune pehle ... diya tha")
+  const hasFollowupPronoun = /\b(jo\s+tune\s+pehle|pehle\s+wala|pehle\s+wali|usme|usmein|isme|ismein|uski|uska|uske|iska|iski|iske|that doc|this doc|wo wali|woh wali|it|its|same|previous)\b/i.test(qLower);
   if (hasFollowupPronoun && Array.isArray(history) && history.length > 0) {
     const lastAssistant = [...history].reverse().find((t) => t.role === 'assistant' && ((t.docIds && t.docIds.length) || (t.docNames && t.docNames.length)));
     if (lastAssistant) {
-      const targetId = lastAssistant.docIds && lastAssistant.docIds[0] ? String(lastAssistant.docIds[0]) : '';
-      const targetName = lastAssistant.docNames && lastAssistant.docNames[0] ? String(lastAssistant.docNames[0]).toLowerCase() : '';
-      const found = catalog.find((d) => (targetId && String(d._id) === targetId) || (targetName && String(d.name || '').toLowerCase() === targetName));
+      const candidateIds = (lastAssistant.docIds || []).map(String);
+      const matchedHistoryDocs = catalog.filter((d) => candidateIds.includes(String(d._id)));
+      let found = matchedHistoryDocs[0] || null;
+      if (matchedHistoryDocs.length > 1 && queryRole) {
+        found = matchedHistoryDocs.find((d) => d.docRole === queryRole) || found;
+      }
+      if (!found && lastAssistant.docNames && lastAssistant.docNames[0]) {
+        const targetName = String(lastAssistant.docNames[0]).toLowerCase();
+        found = catalog.find((d) => String(d.name || '').toLowerCase() === targetName) || null;
+      }
       if (found) {
         return {
           norm,
           lockedDoc: found,
           lockScore: 0.95,
           matchType: 'followup_history',
+          queryRole,
           pageRef: norm.pageRef,
-          isLookupIntent: norm.isLookupIntent,
+          isLookupIntent: false,
           isSummarizeIntent: norm.isSummarizeIntent,
         };
       }
     }
   }
 
-  const scored = catalog
-    .map((doc) => ({ doc, score: scoreDocTitleMatch(norm, doc) }))
+  const titleScored = catalog
+    .map((doc) => {
+      const tm = scoreDocTitleMatch(norm, doc);
+      return { doc, score: tm.score, matchedTokens: tm.matchedTokens, onlyGenericMatched: tm.onlyGenericMatched };
+    })
+    .filter((x) => x.score >= 0.45);
+
+  // Extract discriminating qualifiers beyond any generic title tokens
+  const topTitleTokens = titleScored.length ? titleScored.slice().sort((a, b) => b.score - a.score)[0].matchedTokens : [];
+  const qualifiers = extractQueryQualifiers(norm, topTitleTokens);
+
+  if (titleScored.length === 0 && qualifiers.length === 0 && !queryRole) {
+    return { norm, lockedDoc: null };
+  }
+
+  // Case 1: Query has discriminating qualifiers or explicit role intent beyond the title
+  if (qualifiers.length > 0 || queryRole) {
+    // Score ALL catalog docs by qualifier support + role + title affinity
+    const disambiguated = catalog
+      .map((doc) => {
+        const tm = scoreDocTitleMatch(norm, doc);
+        const qScore = scoreQualifierSupport(qualifiers, doc, queryRole);
+        const combined = qScore * 0.75 + tm.score * 0.25;
+        return { doc, titleScore: tm.score, onlyGenericMatched: tm.onlyGenericMatched, qualifierScore: qScore, combined };
+      })
+      .sort((a, b) => {
+        if (Math.abs(b.qualifierScore - a.qualifierScore) > 0.08) return b.qualifierScore - a.qualifierScore;
+        if (Math.abs(b.combined - a.combined) > 0.04) return b.combined - a.combined;
+        const aReady = a.doc.status === 'Ready' && a.doc.chunkCount > 0 ? 1 : 0;
+        const bReady = b.doc.status === 'Ready' && b.doc.chunkCount > 0 ? 1 : 0;
+        return bReady - aReady;
+      });
+
+    const winner = disambiguated[0];
+    const runnerUp = disambiguated[1];
+    const sameRoleDuplicate =
+      winner && runnerUp &&
+      winner.doc.docRole && runnerUp.doc.docRole === winner.doc.docRole &&
+      Math.abs(winner.qualifierScore - runnerUp.qualifierScore) <= 0.08 &&
+      String(winner.doc.summary || '').slice(0, 60) === String(runnerUp.doc.summary || '').slice(0, 60);
+
+    // Lock ONLY if the winner strongly supports the qualifiers + role and clearly beats any non-duplicate runner-up;
+    // otherwise reject Tier-0 lock so Tier-1 hybrid/chunk retrieval resolves it from full text.
+    if (
+      winner &&
+      winner.qualifierScore >= 0.70 &&
+      (!runnerUp || sameRoleDuplicate || winner.qualifierScore - runnerUp.qualifierScore >= 0.20)
+    ) {
+      return {
+        norm,
+        lockedDoc: winner.doc,
+        lockScore: Number(winner.combined.toFixed(3)),
+        qualifierScore: winner.qualifierScore,
+        queryRole,
+        matchType: 'qualifier_disambiguated',
+        pageRef: norm.pageRef,
+        isLookupIntent: norm.isLookupIntent,
+        isSummarizeIntent: norm.isSummarizeIntent,
+      };
+    }
+
+    // Reject Tier-0 lock when qualifiers are present but not uniquely resolved by metadata/summary
+    return { norm, lockedDoc: null, qualifierRejected: true, qualifiers, queryRole };
+  }
+
+  // Case 2: No discriminating qualifiers beyond title tokens
+  const strongTitleMatches = titleScored
     .filter((x) => x.score >= 0.55)
     .sort((a, b) => {
       if (Math.abs(b.score - a.score) > 0.04) return b.score - a.score;
-      // Prefer Ready / indexed doc when scores tie (e.g., duplicate uploads)
       const aReady = a.doc.status === 'Ready' && a.doc.chunkCount > 0 ? 1 : 0;
       const bReady = b.doc.status === 'Ready' && b.doc.chunkCount > 0 ? 1 : 0;
       if (bReady !== aReady) return bReady - aReady;
       return (b.doc.chunkCount || 0) - (a.doc.chunkCount || 0);
     });
 
-  if (scored.length === 0) {
+  if (strongTitleMatches.length === 0) {
     return { norm, lockedDoc: null };
   }
 
-  const top = scored[0];
-  const second = scored[1];
+  // If >=2 distinct documents share generic title tokens and query has no qualifiers, return disambiguated list
+  const top = strongTitleMatches[0];
+  const closePeers = strongTitleMatches.filter((x) => top.score - x.score <= 0.1);
+  if (top.onlyGenericMatched && closePeers.length >= 2) {
+    return {
+      norm,
+      lockedDoc: null,
+      disambiguateCandidates: closePeers.slice(0, 5).map((x) => x.doc),
+      pageRef: norm.pageRef,
+      isLookupIntent: norm.isLookupIntent,
+      isSummarizeIntent: norm.isSummarizeIntent,
+    };
+  }
+
+  const second = strongTitleMatches[1];
   const clearWinner = top.score >= 0.72 || (!second || top.score - second.score >= 0.12);
   if (!clearWinner && top.score < 0.65) {
     return { norm, lockedDoc: null };
@@ -279,4 +454,8 @@ module.exports = {
   normalizeQueryDeterministic,
   resolveTier0Lock,
   buildDynamicVocab,
+  extractQueryQualifiers,
+  scoreQualifierSupport,
+  isGenericStructuralToken,
+  detectQueryRoleIntent,
 };

@@ -54,6 +54,7 @@ Files/
 .env.local
 .env.*.local
 .agent-cache/
+backend/.ocr_cache/
 node_modules/
 *.tmp
 document-test-output*.txt

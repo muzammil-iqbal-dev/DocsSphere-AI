@@ -29,6 +29,8 @@ async function main() {
     tier0Queries.push({ q: `${d.name} wali file kahan hai?`, expectedDoc: d.name, tier: 0 });
   }
   tier0Queries.push({ q: 'keton bodis wali file kidr h', expectedDoc: 'Ketone Bodies', tier: 0 });
+  tier0Queries.push({ q: 'Meri information security wali assignment kahan hai jisme online clothing store ka case study tha?', expectedDoc: 'emanisassignment1', tier: 0 });
+  tier0Queries.push({ q: 'Meri information security wali assignment kahan hai jisme healthcare clinic ka case study tha?', expectedDoc: 'IS assignment 1', tier: 0 });
 
   const tier1Queries = [
     { q: 'Urinary level of ketone bodies kitna hota hai?', expectedDoc: 'Ketone Bodies', expectedSubstr: '3mg', tier: 1 },

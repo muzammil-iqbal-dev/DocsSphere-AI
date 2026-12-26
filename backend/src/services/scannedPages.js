@@ -4,6 +4,7 @@ const path = require('path');
 const { createWorker } = require('tesseract.js');
 const { assessPageQuality, normalizeOcrText } = require('./pageQuality');
 const { repairUrduVisualOrder, countReplacementChars } = require('./urduTextRepair');
+const { transcribePageImage } = require('./visionOcr');
 const metrics = require('./metricsService');
 
 const REVIEW = 'Some pages could not be read reliably. Check the original and correct the text before summarizing or indexing.';
@@ -58,34 +59,80 @@ async function extractPages(filePath, pdf, progress, clean, structuredPage) {
         let pageQuality = null;
         let rtlRepair = { repairedLines: 0, totalLines: 0, changed: false };
         let missingGlyphs = 0;
+        let hasEmbeddedImage = false;
         if (pdf) {
           page = document.loadPage(i);
-          layer = page.toStructuredText('');
+          layer = page.toStructuredText('preserve-images');
           const rawLayerText = stripWatermarks(layer.asText());
           missingGlyphs = countReplacementChars(rawLayerText);
           rtlRepair = repairUrduVisualOrder(rawLayerText);
           text = clean(rtlRepair.text);
+          try {
+            const stJson = JSON.parse(layer.asJSON());
+            hasEmbeddedImage = (stJson.blocks || []).some((b) => {
+              if (b.type !== 'image' || !b.bbox) return false;
+              const w = b.bbox.w ?? ((b.bbox.x1 || 0) - (b.bbox.x0 || 0));
+              const h = b.bbox.h ?? ((b.bbox.y1 || 0) - (b.bbox.y0 || 0));
+              return w >= 40 && h >= 40;
+            });
+          } catch (_) {}
         }
-        if (!/[\p{L}\p{N}]/u.test(text)) {
+        const needsOcr = !/[\p{L}\p{N}]/u.test(text) || hasEmbeddedImage;
+        if (needsOcr) {
           scanned++;
           pageIsOcr = true;
-          worker ||= await localWorker();
           let input = filePath;
           if (page) {
             const [x, y, right, bottom] = page.getBounds();
-            const scale = Math.min(3, 1800 / Math.max(1, right - x, bottom - y));
-            pixmap = page.toPixmap(mupdf.Matrix.scale(scale, scale), mupdf.ColorSpace.DeviceGray, false, true);
+            const scale = Math.min(2.5, 1800 / Math.max(1, right - x, bottom - y));
+            pixmap = page.toPixmap(mupdf.Matrix.scale(scale, scale), mupdf.ColorSpace.DeviceRGB, false, true);
             input = Buffer.from(pixmap.asPNG());
+          } else {
+            input = fs.readFileSync(filePath);
           }
-          const result = assessScan((await worker.recognize(input)).data);
-          pageQuality = result.quality;
-          pageConfidence = result.confidence;
-          if (!result.reliable) {
-            rejected++;
-            lowQualityPages++;
-            metrics.incOcrLowQualityPage(filePath);
+
+          // Prefer Vision OCR for hybrid/handwritten pages or low-confidence scans; fall back to local Tesseract
+          let ocrText = '';
+          let ocrConf = 0;
+          const visionText = hasEmbeddedImage ? await transcribePageImage(input) : null;
+          if (visionText) {
+            ocrText = clean(visionText);
+            ocrConf = 90;
+          } else {
+            worker ||= await localWorker();
+            const tessRes = assessScan((await worker.recognize(input)).data);
+            if (!tessRes.reliable && !hasEmbeddedImage) {
+              const retryVision = await transcribePageImage(input);
+              if (retryVision) {
+                ocrText = clean(retryVision);
+                ocrConf = 88;
+              } else {
+                ocrText = clean(tessRes.text);
+                ocrConf = tessRes.confidence;
+              }
+            } else {
+              ocrText = clean(tessRes.text);
+              ocrConf = tessRes.confidence;
+            }
           }
-          text = clean(result.text);
+
+          if (hasEmbeddedImage && text && ocrText) {
+            // Merge typed layer + embedded handwritten/image OCR without dropping either
+            const typedLines = new Set(text.split(/\r?\n/).map((l) => l.trim().toLowerCase()).filter(Boolean));
+            const extraLines = ocrText.split(/\r?\n/).filter((l) => !typedLines.has(l.trim().toLowerCase()));
+            text = clean([text, ...extraLines].join('\n'));
+            pageConfidence = Math.max(ocrConf || 75, 80);
+            pageQuality = assessPageQuality(text, { ocrConfidence: pageConfidence, isOcr: false });
+          } else {
+            pageConfidence = ocrConf;
+            text = ocrText;
+            pageQuality = assessPageQuality(text, { ocrConfidence: pageConfidence, isOcr: true });
+            if (pageQuality.lowQuality) {
+              rejected++;
+              lowQualityPages++;
+              metrics.incOcrLowQualityPage(filePath);
+            }
+          }
         } else {
           pageQuality = assessPageQuality(text, { ocrConfidence: 95, isOcr: false });
           if (pageQuality.lowQuality) {
