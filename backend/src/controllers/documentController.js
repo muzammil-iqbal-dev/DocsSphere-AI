@@ -136,7 +136,10 @@ exports.uploadDocument = async (req, res) => {
 // @access  Private (Owner)
 exports.getDocuments = async (req, res) => {
   try {
-    const docs = await Document.find({ userId: req.user.id }).sort({ createdAt: -1 });
+    const docs = await Document.find({ userId: req.user.id })
+      .select('-pages -chunks -searchIndex -pageDiagnostics -text')
+      .sort({ createdAt: -1 })
+      .lean();
 
     return res.status(200).json({
       success: true,

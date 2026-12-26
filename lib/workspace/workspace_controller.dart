@@ -506,20 +506,29 @@ class WorkspaceController extends ChangeNotifier {
   Future<void> loadDocuments() async {
     final token = currentSession?.token;
     if (token == null || token.isEmpty) return;
-    try {
-      final backendDocs = await DocumentService.fetchDocuments(token);
-      docs = backendDocs;
-      startProcessingPoll();
-      if (goals.isEmpty && docs.isNotEmpty) {
-        goals = DemoData.buildGoals(docs);
-      }
-      notifyListeners();
-    } catch (e) {
-      // Fallback for demo owner when offline
-      if (currentSession?.email == 'demo.owner@docsphere.ai' && docs.isEmpty) {
-        docs = DemoData.buildDocs();
-        goals = DemoData.buildGoals(docs);
+    for (var attempt = 0; attempt < 2; attempt++) {
+      try {
+        final backendDocs = await DocumentService.fetchDocuments(token);
+        docs = backendDocs;
+        startProcessingPoll();
+        if (goals.isEmpty && docs.isNotEmpty) {
+          goals = DemoData.buildGoals(docs);
+        }
         notifyListeners();
+        return;
+      } catch (e) {
+        if (attempt == 0) {
+          await Future.delayed(const Duration(seconds: 2));
+          continue;
+        }
+        // Fallback for demo owner when offline
+        if (currentSession?.email == 'demo.owner@docsphere.ai' && docs.isEmpty) {
+          docs = DemoData.buildDocs();
+          goals = DemoData.buildGoals(docs);
+          notifyListeners();
+        } else {
+          toast('Could not load documents. Tap refresh or check backend connection.', error: true);
+        }
       }
     }
   }
