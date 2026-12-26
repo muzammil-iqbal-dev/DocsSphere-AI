@@ -1,0 +1,375 @@
+{
+  "generatedAt": "2026-12-25T22:02:06.723Z",
+  "caseCounts": {
+    "grounded": 12,
+    "ungrounded": 24,
+    "total": 36
+  },
+  "rejectRatePct": 66.67,
+  "falseRejectCount": 0,
+  "falseRejectRatePct": 0,
+  "falseAcceptCount": 0,
+  "falseAcceptRatePct": 0,
+  "expectedRejectCount": 24,
+  "actualRejectOnUngrounded": 24,
+  "reasonDistribution": {
+    "ungrounded_entity_in_statement": 11,
+    "quote_not_verbatim": 12,
+    "ungrounded_date_in_statement": 1
+  },
+  "reasonCodesSeen": {
+    "ungrounded_entity_in_statement": 11,
+    "quote_not_verbatim": 12,
+    "ungrounded_date_in_statement": 1
+  },
+  "results": [
+    {
+      "id": "grounded-0",
+      "label": "grounded",
+      "verified": true,
+      "reasons": [],
+      "violations": []
+    },
+    {
+      "id": "ungrounded-token-0",
+      "label": "ungrounded_token",
+      "verified": false,
+      "reasons": [
+        "ungrounded_entity_in_statement"
+      ],
+      "violations": [
+        "Claim 1: Statement contains entity '1999' not supported by cited quote."
+      ]
+    },
+    {
+      "id": "bad-quote-0",
+      "label": "bad_quote",
+      "verified": false,
+      "reasons": [
+        "quote_not_verbatim"
+      ],
+      "violations": [
+        "Claim 1: Quote 'Government of Pakistan International Pas...' is not a verbatim substring of chunk original text."
+      ]
+    },
+    {
+      "id": "grounded-1",
+      "label": "grounded",
+      "verified": true,
+      "reasons": [],
+      "violations": []
+    },
+    {
+      "id": "ungrounded-token-1",
+      "label": "ungrounded_token",
+      "verified": false,
+      "reasons": [
+        "ungrounded_entity_in_statement"
+      ],
+      "violations": [
+        "Claim 1: Statement contains entity '1999' not supported by cited quote."
+      ]
+    },
+    {
+      "id": "bad-quote-1",
+      "label": "bad_quote",
+      "verified": false,
+      "reasons": [
+        "quote_not_verbatim"
+      ],
+      "violations": [
+        "Claim 1: Quote 'PAKISTAN National Identity Card issued b...' is not a verbatim substring of chunk original text."
+      ]
+    },
+    {
+      "id": "grounded-2",
+      "label": "grounded",
+      "verified": true,
+      "reasons": [],
+      "violations": []
+    },
+    {
+      "id": "ungrounded-number-2",
+      "label": "ungrounded_number",
+      "verified": false,
+      "reasons": [
+        "ungrounded_date_in_statement"
+      ],
+      "violations": [
+        "Claim 1: Statement contains date '2024-06-16' not supported by cited quote."
+      ]
+    },
+    {
+      "id": "bad-quote-2",
+      "label": "bad_quote",
+      "verified": false,
+      "reasons": [
+        "quote_not_verbatim"
+      ],
+      "violations": [
+        "Claim 1: Quote 'Bachelor of Science in Computer Science ...' is not a verbatim substring of chunk original text."
+      ]
+    },
+    {
+      "id": "grounded-3",
+      "label": "grounded",
+      "verified": true,
+      "reasons": [],
+      "violations": []
+    },
+    {
+      "id": "ungrounded-token-3",
+      "label": "ungrounded_token",
+      "verified": false,
+      "reasons": [
+        "ungrounded_entity_in_statement"
+      ],
+      "violations": [
+        "Claim 1: Statement contains entity '1999' not supported by cited quote."
+      ]
+    },
+    {
+      "id": "bad-quote-3",
+      "label": "bad_quote",
+      "verified": false,
+      "reasons": [
+        "quote_not_verbatim"
+      ],
+      "violations": [
+        "Claim 1: Quote 'Official Academic Transcript from Riphah...' is not a verbatim substring of chunk original text."
+      ]
+    },
+    {
+      "id": "grounded-4",
+      "label": "grounded",
+      "verified": true,
+      "reasons": [],
+      "violations": []
+    },
+    {
+      "id": "ungrounded-token-4",
+      "label": "ungrounded_token",
+      "verified": false,
+      "reasons": [
+        "ungrounded_entity_in_statement"
+      ],
+      "violations": [
+        "Claim 1: Statement contains entity '1999' not supported by cited quote."
+      ]
+    },
+    {
+      "id": "bad-quote-4",
+      "label": "bad_quote",
+      "verified": false,
+      "reasons": [
+        "quote_not_verbatim"
+      ],
+      "violations": [
+        "Claim 1: Quote 'Curriculum Vitae (CV) of Muhammad TAMPER...' is not a verbatim substring of chunk original text."
+      ]
+    },
+    {
+      "id": "grounded-5",
+      "label": "grounded",
+      "verified": true,
+      "reasons": [],
+      "violations": []
+    },
+    {
+      "id": "ungrounded-number-5",
+      "label": "ungrounded_number",
+      "verified": false,
+      "reasons": [
+        "ungrounded_entity_in_statement"
+      ],
+      "violations": [
+        "Claim 1: Statement contains entity '100' not supported by cited quote."
+      ]
+    },
+    {
+      "id": "bad-quote-5",
+      "label": "bad_quote",
+      "verified": false,
+      "reasons": [
+        "quote_not_verbatim"
+      ],
+      "violations": [
+        "Claim 1: Quote 'HBL Bank Monthly Bank Statement for Acco...' is not a verbatim substring of chunk original text."
+      ]
+    },
+    {
+      "id": "grounded-6",
+      "label": "grounded",
+      "verified": true,
+      "reasons": [],
+      "violations": []
+    },
+    {
+      "id": "ungrounded-token-6",
+      "label": "ungrounded_token",
+      "verified": false,
+      "reasons": [
+        "ungrounded_entity_in_statement"
+      ],
+      "violations": [
+        "Claim 1: Statement contains entity '1999' not supported by cited quote."
+      ]
+    },
+    {
+      "id": "bad-quote-6",
+      "label": "bad_quote",
+      "verified": false,
+      "reasons": [
+        "quote_not_verbatim"
+      ],
+      "violations": [
+        "Claim 1: Quote 'Research Paper Title: Hybrid Quantizatio...' is not a verbatim substring of chunk original text."
+      ]
+    },
+    {
+      "id": "grounded-7",
+      "label": "grounded",
+      "verified": true,
+      "reasons": [],
+      "violations": []
+    },
+    {
+      "id": "ungrounded-token-7",
+      "label": "ungrounded_token",
+      "verified": false,
+      "reasons": [
+        "ungrounded_entity_in_statement"
+      ],
+      "violations": [
+        "Claim 1: Statement contains entity '1999' not supported by cited quote."
+      ]
+    },
+    {
+      "id": "bad-quote-7",
+      "label": "bad_quote",
+      "verified": false,
+      "reasons": [
+        "quote_not_verbatim"
+      ],
+      "violations": [
+        "Claim 1: Quote 'Final Year Project (FYP) Defense Present...' is not a verbatim substring of chunk original text."
+      ]
+    },
+    {
+      "id": "grounded-8",
+      "label": "grounded",
+      "verified": true,
+      "reasons": [],
+      "violations": []
+    },
+    {
+      "id": "ungrounded-number-8",
+      "label": "ungrounded_number",
+      "verified": false,
+      "reasons": [
+        "ungrounded_entity_in_statement"
+      ],
+      "violations": [
+        "Claim 1: Statement contains entity '88431' not supported by cited quote."
+      ]
+    },
+    {
+      "id": "bad-quote-8",
+      "label": "bad_quote",
+      "verified": false,
+      "reasons": [
+        "quote_not_verbatim"
+      ],
+      "violations": [
+        "Claim 1: Quote 'Islamabad Traffic Police Driving Licence...' is not a verbatim substring of chunk original text."
+      ]
+    },
+    {
+      "id": "grounded-9",
+      "label": "grounded",
+      "verified": true,
+      "reasons": [],
+      "violations": []
+    },
+    {
+      "id": "ungrounded-token-9",
+      "label": "ungrounded_token",
+      "verified": false,
+      "reasons": [
+        "ungrounded_entity_in_statement"
+      ],
+      "violations": [
+        "Claim 1: Statement contains entity '1999' not supported by cited quote."
+      ]
+    },
+    {
+      "id": "bad-quote-9",
+      "label": "bad_quote",
+      "verified": false,
+      "reasons": [
+        "quote_not_verbatim"
+      ],
+      "violations": [
+        "Claim 1: Quote 'Symbolic patterns describe sets of strin...' is not a verbatim substring of chunk original text."
+      ]
+    },
+    {
+      "id": "grounded-10",
+      "label": "grounded",
+      "verified": true,
+      "reasons": [],
+      "violations": []
+    },
+    {
+      "id": "ungrounded-token-10",
+      "label": "ungrounded_token",
+      "verified": false,
+      "reasons": [
+        "ungrounded_entity_in_statement"
+      ],
+      "violations": [
+        "Claim 1: Statement contains entity '1999' not supported by cited quote."
+      ]
+    },
+    {
+      "id": "bad-quote-10",
+      "label": "bad_quote",
+      "verified": false,
+      "reasons": [
+        "quote_not_verbatim"
+      ],
+      "violations": [
+        "Claim 1: Quote 'An input symbol moves a system between n...' is not a verbatim substring of chunk original text."
+      ]
+    },
+    {
+      "id": "grounded-11",
+      "label": "grounded",
+      "verified": true,
+      "reasons": [],
+      "violations": []
+    },
+    {
+      "id": "ungrounded-number-11",
+      "label": "ungrounded_number",
+      "verified": false,
+      "reasons": [
+        "ungrounded_entity_in_statement"
+      ],
+      "violations": [
+        "Claim 1: Statement contains entity '778999' not supported by cited quote."
+      ]
+    },
+    {
+      "id": "bad-quote-11",
+      "label": "bad_quote",
+      "verified": false,
+      "reasons": [
+        "quote_not_verbatim"
+      ],
+      "violations": [
+        "Claim 1: Quote 'Hidden private note secret code 778899 a...' is not a verbatim substring of chunk original text."
+      ]
+    }
+  ]
+}

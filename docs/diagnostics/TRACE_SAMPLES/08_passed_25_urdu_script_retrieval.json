@@ -1,0 +1,445 @@
+{
+  "anonymized": true,
+  "note": "Golden-dataset synthetic query/document names only. No user identifiers or document body text are stored in the trace; traceId belongs to a temporary eval user deleted after the run.",
+  "sampleType": "passed",
+  "queryId": 25,
+  "question": "میری ڈگری دکھاؤ",
+  "category": "urdu",
+  "reason": "Urdu-script query retrieves the expected degree document and returns documents.",
+  "baseline": {
+    "passed": true,
+    "actual_intent": "find_documents",
+    "actual_type": "documents",
+    "returned_docs": [
+      "Degree Academic Transcript",
+      "BSCS University Degree"
+    ],
+    "failure_reasons": [],
+    "first_divergence": null,
+    "trace_id": "4e8076cb-637b-4b10-8856-f27711bc886a"
+  },
+  "final": {
+    "passed": true,
+    "actual_intent": "find_documents",
+    "actual_type": "documents",
+    "returned_docs": [
+      "Degree Academic Transcript",
+      "BSCS University Degree"
+    ],
+    "failure_reasons": [],
+    "first_divergence": null,
+    "trace_id": "d423c0f6-9ecb-47e6-bb3c-eb951c87c193"
+  },
+  "finalTrace": {
+    "traceId": "d423c0f6-9ecb-47e6-bb3c-eb951c87c193",
+    "question": "میری ڈگری دکھاؤ",
+    "intent": "find_documents",
+    "route": "find_documents",
+    "routingSource": "heuristic",
+    "routeAttempts": [
+      {
+        "at": "2026-12-25T21:54:47.945Z",
+        "route": "find_documents",
+        "source": "heuristic",
+        "outcome": "selected"
+      },
+      {
+        "at": "2026-12-25T21:54:47.945Z",
+        "route": "find_documents",
+        "stage": "strict_retrieval",
+        "outcome": "attempted"
+      },
+      {
+        "at": "2026-12-25T21:55:01.806Z",
+        "route": "find_documents",
+        "stage": "strict_retrieval",
+        "outcome": "answered"
+      }
+    ],
+    "fallbacks": [
+      {
+        "at": "2026-12-25T21:54:47.944Z",
+        "stage": "query_understanding",
+        "type": "gemini",
+        "reason": "LLM offline (local_fallback)"
+      },
+      {
+        "at": "2026-12-25T21:55:01.457Z",
+        "stage": "rerank",
+        "type": "gemini",
+        "reason": "LLM offline (local_fallback)"
+      },
+      {
+        "at": "2026-12-25T21:55:01.575Z",
+        "stage": "compose",
+        "type": "gemini",
+        "reason": "LLM offline (local_fallback)"
+      }
+    ],
+    "stages": [
+      {
+        "stage": "stage0_guard",
+        "at": "2026-12-25T21:54:47.675Z",
+        "ok": true,
+        "type": null,
+        "status": 200,
+        "language": "ur"
+      },
+      {
+        "stage": "stage1_query_understanding",
+        "at": "2026-12-25T21:54:47.945Z",
+        "source": "heuristic",
+        "intent": "find_documents",
+        "resolved_query": "میری ڈگری دکھاؤ",
+        "search_variants": [
+          "میری ڈگری دکھاؤ",
+          "degree show Academic",
+          "degree",
+          "degree"
+        ],
+        "entities": {
+          "doc_types": [
+            "degree"
+          ],
+          "category": "Academic",
+          "fact_field": "",
+          "person_or_org": "",
+          "date_from": "",
+          "date_to": ""
+        },
+        "confidence": 0.78
+      },
+      {
+        "stage": "stage1_route",
+        "at": "2026-12-25T21:54:47.945Z",
+        "intent": "find_documents",
+        "source": "heuristic",
+        "path": "intelligent",
+        "resolved_query": "میری ڈگری دکھاؤ",
+        "variants": [
+          "میری ڈگری دکھاؤ",
+          "degree show Academic",
+          "degree",
+          "degree"
+        ],
+        "entities": {
+          "doc_types": [
+            "degree"
+          ],
+          "category": "Academic",
+          "fact_field": "",
+          "person_or_org": "",
+          "date_from": "",
+          "date_to": ""
+        },
+        "confidence": 0.78
+      },
+      {
+        "stage": "stage3_rerank",
+        "at": "2026-12-25T21:55:01.457Z",
+        "source": "fallback_rrf_order",
+        "candidates": 11,
+        "kept": 11
+      },
+      {
+        "stage": "stage3_retrieval",
+        "at": "2026-12-25T21:55:01.573Z",
+        "relaxed": false,
+        "variants": [
+          "میری ڈگری دکھاؤ",
+          "degree show Academic",
+          "degree",
+          "degree"
+        ],
+        "maxDenseScore": 0.7157,
+        "confidence": 0.6,
+        "passedGate": true,
+        "docsReturned": 11,
+        "chunks": 5
+      },
+      {
+        "stage": "stage5_compose",
+        "at": "2026-12-25T21:55:01.806Z",
+        "source": "fallback_documents",
+        "outcome": "documents",
+        "chunks": 2,
+        "items": 2
+      },
+      {
+        "stage": "finalize",
+        "at": "2026-12-25T21:55:01.928Z",
+        "type": "documents",
+        "fallbackLevel": 0,
+        "verified": true,
+        "sources": 2,
+        "items": 2,
+        "latencyMs": 14254
+      }
+    ],
+    "events": [
+      {
+        "kind": "mongo_cross_check",
+        "at": "2026-12-25T21:54:48.750Z",
+        "checked": 10,
+        "dropped": 0
+      },
+      {
+        "kind": "dense_retrieval",
+        "at": "2026-12-25T21:54:48.750Z",
+        "provider": "qdrant",
+        "returned": 10,
+        "afterMongoCrossCheck": 10,
+        "dropped": 0
+      },
+      {
+        "kind": "mongo_cross_check",
+        "at": "2026-12-25T21:54:48.944Z",
+        "checked": 11,
+        "dropped": 0
+      },
+      {
+        "kind": "dense_retrieval",
+        "at": "2026-12-25T21:54:48.944Z",
+        "provider": "qdrant",
+        "returned": 11,
+        "afterMongoCrossCheck": 11,
+        "dropped": 0
+      },
+      {
+        "kind": "mongo_cross_check",
+        "at": "2026-12-25T21:54:49.214Z",
+        "checked": 10,
+        "dropped": 0
+      },
+      {
+        "kind": "dense_retrieval",
+        "at": "2026-12-25T21:54:49.214Z",
+        "provider": "qdrant",
+        "returned": 10,
+        "afterMongoCrossCheck": 10,
+        "dropped": 0
+      },
+      {
+        "kind": "mongo_cross_check",
+        "at": "2026-12-25T21:54:49.228Z",
+        "checked": 10,
+        "dropped": 0
+      },
+      {
+        "kind": "dense_retrieval",
+        "at": "2026-12-25T21:54:49.228Z",
+        "provider": "qdrant",
+        "returned": 10,
+        "afterMongoCrossCheck": 10,
+        "dropped": 0
+      },
+      {
+        "kind": "mongo_cross_check",
+        "at": "2026-12-25T21:54:49.563Z",
+        "checked": 10,
+        "dropped": 0
+      },
+      {
+        "kind": "dense_retrieval",
+        "at": "2026-12-25T21:54:49.563Z",
+        "provider": "qdrant",
+        "returned": 10,
+        "afterMongoCrossCheck": 10,
+        "dropped": 0
+      },
+      {
+        "kind": "mongo_cross_check",
+        "at": "2026-12-25T21:54:49.579Z",
+        "checked": 11,
+        "dropped": 0
+      },
+      {
+        "kind": "dense_retrieval",
+        "at": "2026-12-25T21:54:49.579Z",
+        "provider": "qdrant",
+        "returned": 11,
+        "afterMongoCrossCheck": 11,
+        "dropped": 0
+      },
+      {
+        "kind": "mongo_cross_check",
+        "at": "2026-12-25T21:54:49.960Z",
+        "checked": 11,
+        "dropped": 0
+      },
+      {
+        "kind": "dense_retrieval",
+        "at": "2026-12-25T21:54:49.960Z",
+        "provider": "qdrant",
+        "returned": 11,
+        "afterMongoCrossCheck": 11,
+        "dropped": 0
+      },
+      {
+        "kind": "mongo_cross_check",
+        "at": "2026-12-25T21:55:01.223Z",
+        "checked": 11,
+        "dropped": 0
+      },
+      {
+        "kind": "dense_retrieval",
+        "at": "2026-12-25T21:55:01.223Z",
+        "provider": "qdrant",
+        "returned": 11,
+        "afterMongoCrossCheck": 11,
+        "dropped": 0
+      }
+    ],
+    "verification": null,
+    "retrieval": {
+      "relaxed": false,
+      "variants": [
+        "میری ڈگری دکھاؤ",
+        "degree show Academic",
+        "degree",
+        "degree"
+      ],
+      "maxDenseScore": 0.7157,
+      "confidence": 0.6,
+      "passedGate": true,
+      "docs": [
+        {
+          "docId": "6b2ee5d479ab38474b0f55c0",
+          "docName": "Degree Academic Transcript",
+          "rerankScore": 1,
+          "boostedScore": 0.1145
+        },
+        {
+          "docId": "6b2ee5d379ab38474b0f55ba",
+          "docName": "BSCS University Degree",
+          "rerankScore": 1,
+          "boostedScore": 0.1141
+        },
+        {
+          "docId": "6b2ee5d879ab38474b0f55e5",
+          "docName": "State Transition Notes",
+          "rerankScore": 1,
+          "boostedScore": 0.0864
+        },
+        {
+          "docId": "6b2ee5d779ab38474b0f55e1",
+          "docName": "Regular Languages Notes",
+          "rerankScore": 1,
+          "boostedScore": 0.0851
+        },
+        {
+          "docId": "6b2ee5d679ab38474b0f55db",
+          "docName": "Driving Licence",
+          "rerankScore": 1,
+          "boostedScore": 0.0755
+        }
+      ],
+      "chunks": [
+        {
+          "chunkId": "6b2ee5d479ab38474b0f55c2",
+          "docId": "6b2ee5d479ab38474b0f55c0",
+          "docName": "Degree Academic Transcript",
+          "pageNo": 1,
+          "sourceQuality": "text_clean",
+          "denseScore": 0.7085,
+          "bm25Score": 1,
+          "variants": [
+            "میری ڈگری دکھاؤ",
+            "degree show Academic",
+            "degree"
+          ]
+        },
+        {
+          "chunkId": "6b2ee5d479ab38474b0f55bc",
+          "docId": "6b2ee5d379ab38474b0f55ba",
+          "docName": "BSCS University Degree",
+          "pageNo": 1,
+          "sourceQuality": "text_clean",
+          "denseScore": 0.7157,
+          "bm25Score": 1,
+          "variants": [
+            "میری ڈگری دکھاؤ",
+            "degree show Academic",
+            "degree"
+          ]
+        },
+        {
+          "chunkId": "6b2ee5d879ab38474b0f55e7",
+          "docId": "6b2ee5d879ab38474b0f55e5",
+          "docName": "State Transition Notes",
+          "pageNo": 1,
+          "sourceQuality": "text_clean",
+          "denseScore": 0.5934,
+          "bm25Score": 0,
+          "variants": [
+            "میری ڈگری دکھاؤ",
+            "degree show Academic",
+            "degree"
+          ]
+        },
+        {
+          "chunkId": "6b2ee5d779ab38474b0f55e3",
+          "docId": "6b2ee5d779ab38474b0f55e1",
+          "docName": "Regular Languages Notes",
+          "pageNo": 1,
+          "sourceQuality": "text_clean",
+          "denseScore": 0.5757,
+          "bm25Score": 0,
+          "variants": [
+            "میری ڈگری دکھاؤ",
+            "degree show Academic",
+            "degree"
+          ]
+        },
+        {
+          "chunkId": "6b2ee5d679ab38474b0f55dd",
+          "docId": "6b2ee5d679ab38474b0f55db",
+          "docName": "Driving Licence",
+          "pageNo": 1,
+          "sourceQuality": "text_clean",
+          "denseScore": 0.66,
+          "bm25Score": 0,
+          "variants": [
+            "میری ڈگری دکھاؤ",
+            "degree show Academic",
+            "degree"
+          ]
+        }
+      ],
+      "variantDebug": [
+        {
+          "variant": "میری ڈگری دکھاؤ",
+          "status": "ok",
+          "returned": 11,
+          "maxDenseScore": 0.7157
+        },
+        {
+          "variant": "degree show Academic",
+          "status": "ok",
+          "returned": 11,
+          "maxDenseScore": 0.6829
+        },
+        {
+          "variant": "degree",
+          "status": "ok",
+          "returned": 11,
+          "maxDenseScore": 0.656
+        },
+        {
+          "variant": "degree",
+          "status": "ok",
+          "returned": 11,
+          "maxDenseScore": 0.656
+        }
+      ]
+    },
+    "result": {
+      "type": "documents",
+      "verified": true,
+      "confidence": 0.6,
+      "sources": 2
+    },
+    "latencyMs": 14254,
+    "createdAt": "2026-12-25T21:54:47.674Z"
+  }
+}

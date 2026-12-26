@@ -12,12 +12,32 @@ try {
   JSZip = require('jszip');
 } catch (_) {}
 
-function cleanExtractedSymbols(text) {
+function decodeHtmlEntities(text) {
   return String(text || '')
-    .replace(/<[^>]*>/g, ' ')
-    .replace(/&(?:lt|gt|amp|quot|apos);/gi, ' ')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"')
+    .replace(/&apos;/gi, "'")
+    .replace(/&#(\d+);/g, (_, code) => {
+      const n = parseInt(code, 10);
+      return Number.isFinite(n) && n > 0 ? String.fromCodePoint(n) : _;
+    })
+    .replace(/&#x([0-9a-f]+);/gi, (_, hex) => {
+      const n = parseInt(hex, 16);
+      return Number.isFinite(n) && n > 0 ? String.fromCodePoint(n) : _;
+    })
+    .replace(/&amp;/gi, '&');
+}
+
+function cleanExtractedSymbols(text) {
+  const stripped = String(text || '')
+    // Strip only genuine namespaced XML/Office tags and known HTML tags, never literal `<` / `>` in code/math.
+    .replace(/<\/?(?:w|a|p|r|wp|pic|c|x|v|o|mc|m):[a-zA-Z0-9_.-]+(?:\s[^>]*)?\/?>/g, ' ')
+    .replace(/<\/?(?:html|head|body|div|span|p|br|table|thead|tbody|tr|th|td|ul|ol|li|h[1-6]|strong|em|b|i|u|code|pre|a|img|script|style)\b[^>]*\/?>/gi, ' ');
+  return decodeHtmlEntities(stripped)
     .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F-\x9F]/g, ' ')
-    // Replace Wingdings/Symbol private-use bullet glyphs (, , etc.) with clean bullets
+    // Replace Wingdings/Symbol private-use bullet glyphs with clean bullets
     .replace(/[\uf000-\uf8ff]/g, '•')
     .replace(/\uFFFD/g, '')
     .replace(/\r\n/g, '\n')
@@ -26,9 +46,21 @@ function cleanExtractedSymbols(text) {
     .trim();
 }
 
-function structuredPage(index, title, text, blocks) {
+function structuredPage(index, title, text, blocks, meta = {}) {
   const safeText = cleanExtractedSymbols(text);
-  return { index, title: cleanExtractedSymbols(title || `Page ${index}`), text: safeText, blocks: blocks || safeText.split(/\n+/).filter(Boolean).map((line) => ({ type: 'paragraph', text: line })) };
+  return {
+    index,
+    title: cleanExtractedSymbols(title || `Page ${index}`),
+    text: safeText,
+    blocks: blocks || safeText.split(/\n+/).filter(Boolean).map((line) => ({ type: 'paragraph', text: line })),
+    ...(meta && Object.keys(meta).length ? {
+      quality: meta.quality || null,
+      sourceQuality: meta.sourceQuality || 'text_clean',
+      ocrLowQuality: meta.ocrLowQuality === true,
+      isOcr: meta.isOcr === true,
+      flags: Array.isArray(meta.flags) ? meta.flags : [],
+    } : {}),
+  };
 }
 
 class OcrService {
@@ -196,9 +228,66 @@ class OcrService {
 
   static async _extractDocx(filePath) {
     try {
-      const result = await mammoth.extractRawText({ path: filePath });
-      const text = cleanExtractedSymbols(result.value || '');
-      const blocks = (result.value || '').split(/\n+/).map((line) => cleanExtractedSymbols(line)).filter(Boolean).map((line) => ({ type: /^.{1,80}$/.test(line) ? 'paragraph' : 'paragraph', text: line }));
+      let blocks = [];
+      let text = '';
+      if (typeof mammoth.convertToHtml === 'function') {
+        try {
+          const htmlRes = await mammoth.convertToHtml({ path: filePath });
+          const html = String(htmlRes.value || '');
+          const parsedBlocks = [];
+          const textLines = [];
+          // Parse top-level tables, headings, list items, and paragraphs in document order
+          const tokenRx = /<(table)\b[^>]*>([\s\S]*?)<\/\1>|<(h[1-6])\b[^>]*>([\s\S]*?)<\/\3>|<(li)\b[^>]*>([\s\S]*?)<\/\5>|<(p|pre|blockquote)\b[^>]*>([\s\S]*?)<\/\7>/gi;
+          let m;
+          while ((m = tokenRx.exec(html)) !== null) {
+            if (m[1]) {
+              const rows = Array.from(m[2].matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)).map((tr) =>
+                Array.from(tr[1].matchAll(/<(?:th|td)\b[^>]*>([\s\S]*?)<\/(?:th|td)>/gi)).map((cell) =>
+                  cleanExtractedSymbols(cell[1].replace(/<br\s*\/?>/gi, ' '))
+                )
+              ).filter((r) => r.some(Boolean));
+              if (rows.length) {
+                const tableText = rows.map((r) => r.join(' | ')).join('\n');
+                parsedBlocks.push({ type: 'table', text: tableText, rows });
+                textLines.push(tableText);
+              }
+            } else if (m[3]) {
+              const heading = cleanExtractedSymbols(m[4].replace(/<br\s*\/?>/gi, ' '));
+              if (heading) {
+                parsedBlocks.push({ type: 'heading', text: heading });
+                textLines.push(heading);
+              }
+            } else if (m[5]) {
+              const bullet = cleanExtractedSymbols(m[6].replace(/<br\s*\/?>/gi, ' '));
+              if (bullet) {
+                parsedBlocks.push({ type: 'bullet', text: bullet });
+                textLines.push(`• ${bullet}`);
+              }
+            } else if (m[7]) {
+              const para = cleanExtractedSymbols(m[8].replace(/<br\s*\/?>/gi, '\n'));
+              if (para) {
+                parsedBlocks.push({ type: 'paragraph', text: para });
+                textLines.push(para);
+              }
+            }
+          }
+          if (textLines.length > 0) {
+            blocks = parsedBlocks;
+            text = textLines.join('\n');
+          }
+        } catch (_) {}
+      }
+
+      if (!text) {
+        const result = await mammoth.extractRawText({ path: filePath });
+        text = cleanExtractedSymbols(result.value || '');
+        blocks = (result.value || '')
+          .split(/\n+/)
+          .map((line) => cleanExtractedSymbols(line))
+          .filter(Boolean)
+          .map((line) => ({ type: 'paragraph', text: line }));
+      }
+
       return {
         text,
         confidence: 95,

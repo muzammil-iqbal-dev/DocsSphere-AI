@@ -4,42 +4,78 @@ const Document = require('../models/Document');
 const ChunkingService = require('./chunkingService');
 
 const cache = new Map();
+const catalogCache = new Map();
 const TTL = 60 * 1000;
 
 const tokenize = (text) =>
   (ChunkingService.normalizeText(text || '').toLowerCase().match(/[\p{L}\p{N}]+/gu) || []);
+
+async function getLibraryCatalog(userId) {
+  const key = String(userId);
+  const hit = catalogCache.get(key);
+  if (hit && Date.now() - hit.builtAt < TTL) return hit.docs;
+
+  const [docs, counts] = await Promise.all([
+    Document.find({ userId, hidden: false, deleted: false })
+      .select('_id name originalName type category status docVersion summary topics concepts entities subjectArea pageCount previewStatus processingError ocrConfidence createdAt expiry')
+      .sort({ createdAt: -1 })
+      .lean(),
+    Chunk.aggregate([
+      { $match: { userId: typeof userId === 'string' && /^[a-f0-9]{24}$/i.test(userId) ? new (require('mongoose').Types.ObjectId)(userId) : userId, hidden: false, deleted: false, chunkKind: { $ne: 'document_summary' }, sourceQuality: { $ne: 'ocr_low_quality' } } },
+      { $group: { _id: '$docId', count: { $sum: 1 } } },
+    ]),
+  ]);
+  const countMap = new Map(counts.map((c) => [String(c._id), c.count]));
+  const enriched = docs.map((d) => ({ ...d, chunkCount: countMap.get(String(d._id)) || 0 }));
+  catalogCache.set(key, { docs: enriched, builtAt: Date.now() });
+  return enriched;
+}
 
 async function getIndex(userId) {
   const key = String(userId);
   const hit = cache.get(key);
   if (hit && Date.now() - hit.builtAt < TTL) return hit;
 
-  const rows = await Chunk.find({ userId, hidden: false, deleted: false })
+  // Low-quality OCR chunks are excluded from BM25 to avoid false-positive keyword matches on garbage text.
+  const rows = await Chunk.find({
+    userId,
+    hidden: false,
+    deleted: false,
+    sourceQuality: { $ne: 'ocr_low_quality' },
+  })
     .select('-embedding')
     .lean();
   const docIds = Array.from(new Set(rows.map((row) => String(row.docId))));
   const docs = await Document.find({ _id: { $in: docIds }, userId, hidden: false, deleted: false })
-    .select('_id summary topics concepts subjectArea')
+    .select('_id summary topics concepts subjectArea docVersion')
     .lean();
   const metadataByDoc = new Map(docs.map((doc) => [String(doc._id), doc]));
 
+  // Keep only chunks matching the active document version
+  const freshRows = rows.filter((row) => {
+    const doc = metadataByDoc.get(String(row.docId));
+    if (!doc) return false;
+    return !doc.docVersion || !row.docVersion || Number(row.docVersion) === Number(doc.docVersion);
+  });
+
   const ms = new MiniSearch({
     idField: 'id',
-    fields: ['text', 'docName', 'summary', 'topics', 'concepts'],
+    fields: ['text', 'docName', 'headings', 'summary', 'topics', 'concepts'],
     tokenize,
     searchOptions: {
-      boost: { docName: 2, summary: 1.5, topics: 1.4, concepts: 1.6 },
+      boost: { docName: 3.0, headings: 2.0, summary: 1.5, topics: 1.4, concepts: 1.6 },
       fuzzy: 0.2,
       prefix: true,
     },
   });
 
-  ms.addAll(rows.map((row) => {
+  ms.addAll(freshRows.map((row) => {
     const metadata = metadataByDoc.get(String(row.docId)) || {};
     return {
       id: String(row._id),
-      text: [row.textNormalized || row.textOriginal || '', row.docName || '', metadata.summary || '', metadata.subjectArea || '', (metadata.topics || []).join(' '), (metadata.concepts || []).join(' ')].filter(Boolean).join(' '),
+      text: [row.textNormalized || row.textOriginal || '', row.docName || '', row.sectionTitle || row.parentSection || '', metadata.summary || '', metadata.subjectArea || '', (metadata.topics || []).join(' '), (metadata.concepts || []).join(' ')].filter(Boolean).join(' '),
       docName: row.docName || '',
+      headings: row.sectionTitle || row.parentSection || '',
       summary: metadata.summary || '',
       topics: Array.isArray(metadata.topics) ? metadata.topics.join(' ') : '',
       concepts: Array.isArray(metadata.concepts) ? metadata.concepts.join(' ') : '',
@@ -48,7 +84,7 @@ async function getIndex(userId) {
 
   const entry = {
     ms,
-    byId: new Map(rows.map((row) => [String(row._id), row])),
+    byId: new Map(freshRows.map((row) => [String(row._id), row])),
     builtAt: Date.now(),
   };
   cache.set(key, entry);
@@ -67,6 +103,10 @@ async function searchBM25(query, userId, limit = 25) {
 
 function invalidate(userId) {
   cache.delete(String(userId));
+  catalogCache.delete(String(userId));
+  try {
+    require('./assistant/queryCache').invalidateUserAnswers(userId);
+  } catch (_) {}
 }
 
-module.exports = { searchBM25, invalidate, tokenize };
+module.exports = { searchBM25, getLibraryCatalog, invalidate, tokenize };

@@ -1,0 +1,49 @@
+{
+  "generatedAt": "2026-12-25T22:02:40.565Z",
+  "fix": 2,
+  "title": "Deterministic rule router for high-frequency unambiguous intents + rule precedence over fast path",
+  "featureFlag": "RAG_RULE_ROUTER",
+  "files": [
+    "backend/src/services/assistant/queryUnderstanding.js",
+    "backend/src/services/assistant/orchestrator.js"
+  ],
+  "before": {
+    "routeAccuracyPct": 97.18,
+    "ruleCoveragePct": 19.72,
+    "ruleAccuracyOnHandledPct": 100,
+    "hybridDeltaPp": 2.82,
+    "intentAccuracyPct": 95.77,
+    "queriesFixed": [
+      "#11 summarize routed find_documents",
+      "#43 vague routed find_documents",
+      "#58 task routed find_documents"
+    ]
+  },
+  "after": {
+    "routeAccuracyPct": 100,
+    "ruleCoveragePct": 22.54,
+    "ruleAccuracyOnHandledPct": 100,
+    "intentAccuracyPct": 100,
+    "ruleRouterRouteCounts": {
+      "heuristic:fact_question": 12,
+      "rule_fast_path:find_documents": 17,
+      "rule:summarize_doc": 3,
+      "rule:compare_docs": 1,
+      "heuristic:find_documents": 23,
+      "rule:help": 2,
+      "rule:unclear": 2,
+      "rule:metadata_query": 5,
+      "rule:prepare_task": 3,
+      "rule_guard:out_of_scope": 3
+    }
+  },
+  "delta": {
+    "intentAccuracyPct": 4.23,
+    "ruleCoveragePct": 2.82
+  },
+  "evidence": [
+    "docs/diagnostics/intent_routing_quality_baseline.json",
+    "docs/diagnostics/intent_routing_quality.json",
+    "docs/diagnostics/final.json"
+  ]
+}

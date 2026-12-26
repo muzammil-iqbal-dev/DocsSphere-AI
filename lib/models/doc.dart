@@ -24,6 +24,7 @@ class Doc {
     this.previewStatus = 'pending',
     this.processingStage = '',
     this.processingError = '',
+    this.sourcePath = '',
   });
 
   String name;
@@ -49,6 +50,7 @@ class Doc {
   String previewStatus;
   String processingStage;
   String processingError;
+  String sourcePath;
 
   bool get isImage {
     if (mimeType.toLowerCase().startsWith('image/')) return true;
@@ -103,6 +105,7 @@ class Doc {
       previewStatus: (json['previewStatus'] ?? 'pending').toString(),
       processingStage: (json['processingStage'] ?? '').toString(),
       processingError: (json['processingError'] ?? '').toString(),
+      sourcePath: (json['sourcePath'] ?? '').toString(),
     );
   }
 
@@ -126,6 +129,7 @@ class Doc {
       'size': size,
       'originalName': originalName,
       'mimeType': mimeType,
+      'sourcePath': sourcePath,
     };
   }
 }

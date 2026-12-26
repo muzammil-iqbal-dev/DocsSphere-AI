@@ -54,7 +54,7 @@ class QdrantVectorStoreProvider extends VectorStoreProvider {
       }
       // Ensure indexes on both new and pre-existing collections.
       const indexes = [
-        ...['userId', 'docId', 'category', 'embeddingModel', 'chunkKind', 'language', 'subjectArea'].map((field_name) => ({ field_name, field_schema: 'keyword' })),
+        ...['userId', 'docId', 'category', 'embeddingModel', 'chunkKind', 'language', 'subjectArea', 'sourceQuality'].map((field_name) => ({ field_name, field_schema: 'keyword' })),
         ...['hidden', 'deleted'].map((field_name) => ({ field_name, field_schema: 'bool' })),
         { field_name: 'docVersion', field_schema: 'integer' },
         { field_name: 'embeddingDim', field_schema: 'integer' },
@@ -95,6 +95,9 @@ class QdrantVectorStoreProvider extends VectorStoreProvider {
         docVersion: c.docVersion || 1,
         chunkIndex: c.chunkIndex,
         pageNo: c.pageNo || 1,
+        pageNumber: c.pageNumber || c.pageNo || 1,
+        sectionTitle: c.sectionTitle || '',
+        sourceQuality: c.sourceQuality || 'text_clean',
         hidden: !!c.hidden,
         deleted: !!c.deleted,
         docName: c.docName,
@@ -154,12 +157,15 @@ class QdrantVectorStoreProvider extends VectorStoreProvider {
     }
     if (filter.embeddingModel) must.push({ key: 'embeddingModel', match: { value: filter.embeddingModel } });
     if (filter.embeddingDim) must.push({ key: 'embeddingDim', match: { value: filter.embeddingDim } });
+    if (filter.chunkKind) must.push({ key: 'chunkKind', match: { value: filter.chunkKind } });
+
+    const mustNot = [{ key: 'sourceQuality', match: { value: 'ocr_low_quality' } }];
 
     // @qdrant/js-client-rest v1.20+ uses .query() which returns { points: ScoredPoint[] }
     const res = await this.client.query(this.collection, {
       query: queryVector,
       limit: topK,
-      filter: { must },
+      filter: { must, must_not: mustNot },
       with_payload: true,
     });
     const hits = Array.isArray(res) ? res : (res && Array.isArray(res.points) ? res.points : []);
@@ -170,6 +176,8 @@ class QdrantVectorStoreProvider extends VectorStoreProvider {
         chunk: {
           _id: payload.mongoId || h.id,
           ...payload,
+          pageNo: payload.pageNumber || payload.pageNo || 1,
+          pageNumber: payload.pageNumber || payload.pageNo || 1,
         },
         score: Math.round((h.score || 0) * 10000) / 10000,
       };

@@ -29,6 +29,8 @@ function computeDocState(d) {
 }
 
 async function runMetadataQuery(understanding, userId) {
+  const includeOpenUrl = process.env.RAG_METADATA_OPENURL !== '0';
+  const openUrlFor = (d) => (includeOpenUrl ? { openUrl: `/api/documents/${d._id}/file` } : {});
   const kind = understanding.metadata_kind || 'count';
   const lang = understanding.language || 'en';
   const category = (understanding.entities && understanding.entities.category) || '';
@@ -65,6 +67,7 @@ async function runMetadataQuery(understanding, userId) {
         name: d.name,
         page: 1,
         quote: `Expiry: ${new Date(d.expiry).toISOString().split('T')[0]}`,
+        ...openUrlFor(d),
       })),
     };
   }
@@ -98,6 +101,7 @@ async function runMetadataQuery(understanding, userId) {
         name: d.name,
         page: 1,
         quote: `Expired: ${new Date(d.expiry).toISOString().split('T')[0]}`,
+        ...openUrlFor(d),
       })),
     };
   }
@@ -126,6 +130,7 @@ async function runMetadataQuery(understanding, userId) {
         name: d.name,
         page: 1,
         quote: d.summary || d.type || d.name,
+        ...openUrlFor(d),
       })),
     };
   }
@@ -150,6 +155,7 @@ async function runMetadataQuery(understanding, userId) {
         name: d.name,
         page: 1,
         quote: d.summary || d.name,
+        ...openUrlFor(d),
       })),
     };
   }
@@ -171,7 +177,7 @@ async function runMetadataQuery(understanding, userId) {
       type: 'metadata',
       message,
       items: docs.map((d) => formatDocCard(d)),
-      sources: docs.map((d) => ({ docId: String(d._id), name: d.name, page: 1, quote: d.name })),
+      sources: docs.map((d) => ({ docId: String(d._id), name: d.name, page: 1, quote: d.name, openUrl: `/api/documents/${d._id}/file` })),
     };
   }
 
@@ -192,7 +198,7 @@ async function runMetadataQuery(understanding, userId) {
       type: 'metadata',
       message,
       items: docs.map((d) => formatDocCard(d)),
-      sources: docs.map((d) => ({ docId: String(d._id), name: d.name, page: 1, quote: d.status })),
+      sources: docs.map((d) => ({ docId: String(d._id), name: d.name, page: 1, quote: d.status, openUrl: `/api/documents/${d._id}/file` })),
     };
   }
 
@@ -229,6 +235,7 @@ async function runMetadataQuery(understanding, userId) {
       name: d.name,
       page: 1,
       quote: `${d.category || 'Other'} · ${d.type || 'Document'}`,
+      ...openUrlFor(d),
     })),
   };
 }

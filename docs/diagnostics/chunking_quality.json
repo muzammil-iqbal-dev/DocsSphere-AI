@@ -1,0 +1,400 @@
+{
+  "generatedAt": "2026-12-25T21:05:42.665Z",
+  "golden": {
+    "docs": 12,
+    "totalChunks": 12,
+    "garbageChunks": 0,
+    "incompleteSentenceChunks": 0,
+    "exactDuplicateChunks": 0,
+    "nearDuplicateChunks": 0,
+    "avgSentenceCompleteness": 1,
+    "avgTextToGarbageRatio": 0.952
+  },
+  "gateTest": {
+    "chunksFromGoodPage": 1,
+    "chunksFromBadPage": 0,
+    "lowQualityPageExcluded": true,
+    "metadata": [
+      {
+        "pageNumber": 1,
+        "sectionTitle": "",
+        "sourceQuality": "ocr_clean"
+      }
+    ]
+  },
+  "samples": [],
+  "results": [
+    {
+      "docName": "Official Passport",
+      "chunks": 1,
+      "garbageChunks": 0,
+      "incompleteSentenceChunks": 0,
+      "exactDuplicateChunks": 0,
+      "nearDuplicateChunks": 0,
+      "duplicateRatio": 0,
+      "nearDuplicateRatio": 0,
+      "avgSentenceCompleteness": 1,
+      "avgTextToGarbageRatio": 0.955,
+      "chunkRows": [
+        {
+          "chunkIndex": 0,
+          "textLength": 152,
+          "pageNumber": 1,
+          "pageNo": 1,
+          "sectionTitle": "",
+          "sourceQuality": "text_clean",
+          "hasRequiredMetadata": true,
+          "sentenceCompleteness": 1,
+          "endsMidLine": false,
+          "textToGarbageRatio": 0.955,
+          "dictionaryHitRatio": 0.8333,
+          "alphaRatio": 0.8636,
+          "nearDuplicateMaxJaccard": 0,
+          "lowQuality": false,
+          "qualityReasons": []
+        }
+      ]
+    },
+    {
+      "docName": "Pakistan National Identity Card",
+      "chunks": 1,
+      "garbageChunks": 0,
+      "incompleteSentenceChunks": 0,
+      "exactDuplicateChunks": 0,
+      "nearDuplicateChunks": 0,
+      "duplicateRatio": 0,
+      "nearDuplicateRatio": 0,
+      "avgSentenceCompleteness": 1,
+      "avgTextToGarbageRatio": 0.916,
+      "chunkRows": [
+        {
+          "chunkIndex": 0,
+          "textLength": 191,
+          "pageNumber": 1,
+          "pageNo": 1,
+          "sectionTitle": "",
+          "sourceQuality": "text_clean",
+          "hasRequiredMetadata": true,
+          "sentenceCompleteness": 1,
+          "endsMidLine": false,
+          "textToGarbageRatio": 0.916,
+          "dictionaryHitRatio": 0.8261,
+          "alphaRatio": 0.741,
+          "nearDuplicateMaxJaccard": 0,
+          "lowQuality": false,
+          "qualityReasons": []
+        }
+      ]
+    },
+    {
+      "docName": "BSCS University Degree",
+      "chunks": 1,
+      "garbageChunks": 0,
+      "incompleteSentenceChunks": 0,
+      "exactDuplicateChunks": 0,
+      "nearDuplicateChunks": 0,
+      "duplicateRatio": 0,
+      "nearDuplicateRatio": 0,
+      "avgSentenceCompleteness": 1,
+      "avgTextToGarbageRatio": 0.967,
+      "chunkRows": [
+        {
+          "chunkIndex": 0,
+          "textLength": 142,
+          "pageNumber": 1,
+          "pageNo": 1,
+          "sectionTitle": "",
+          "sourceQuality": "text_clean",
+          "hasRequiredMetadata": true,
+          "sentenceCompleteness": 1,
+          "endsMidLine": false,
+          "textToGarbageRatio": 0.967,
+          "dictionaryHitRatio": 0.6316,
+          "alphaRatio": 0.918,
+          "nearDuplicateMaxJaccard": 0,
+          "lowQuality": false,
+          "qualityReasons": []
+        }
+      ]
+    },
+    {
+      "docName": "Degree Academic Transcript",
+      "chunks": 1,
+      "garbageChunks": 0,
+      "incompleteSentenceChunks": 0,
+      "exactDuplicateChunks": 0,
+      "nearDuplicateChunks": 0,
+      "duplicateRatio": 0,
+      "nearDuplicateRatio": 0,
+      "avgSentenceCompleteness": 1,
+      "avgTextToGarbageRatio": 0.944,
+      "chunkRows": [
+        {
+          "chunkIndex": 0,
+          "textLength": 144,
+          "pageNumber": 1,
+          "pageNo": 1,
+          "sectionTitle": "",
+          "sourceQuality": "text_clean",
+          "hasRequiredMetadata": true,
+          "sentenceCompleteness": 1,
+          "endsMidLine": false,
+          "textToGarbageRatio": 0.944,
+          "dictionaryHitRatio": 0.6111,
+          "alphaRatio": 0.9032,
+          "nearDuplicateMaxJaccard": 0,
+          "lowQuality": false,
+          "qualityReasons": []
+        }
+      ]
+    },
+    {
+      "docName": "Muhammad Ali CV",
+      "chunks": 1,
+      "garbageChunks": 0,
+      "incompleteSentenceChunks": 0,
+      "exactDuplicateChunks": 0,
+      "nearDuplicateChunks": 0,
+      "duplicateRatio": 0,
+      "nearDuplicateRatio": 0,
+      "avgSentenceCompleteness": 1,
+      "avgTextToGarbageRatio": 0.915,
+      "chunkRows": [
+        {
+          "chunkIndex": 0,
+          "textLength": 163,
+          "pageNumber": 1,
+          "pageNo": 1,
+          "sectionTitle": "",
+          "sourceQuality": "text_clean",
+          "hasRequiredMetadata": true,
+          "sentenceCompleteness": 1,
+          "endsMidLine": false,
+          "textToGarbageRatio": 0.915,
+          "dictionaryHitRatio": 0.2727,
+          "alphaRatio": 0.8873,
+          "nearDuplicateMaxJaccard": 0,
+          "lowQuality": false,
+          "qualityReasons": []
+        }
+      ]
+    },
+    {
+      "docName": "Monthly Bank Statement",
+      "chunks": 1,
+      "garbageChunks": 0,
+      "incompleteSentenceChunks": 0,
+      "exactDuplicateChunks": 0,
+      "nearDuplicateChunks": 0,
+      "duplicateRatio": 0,
+      "nearDuplicateRatio": 0,
+      "avgSentenceCompleteness": 1,
+      "avgTextToGarbageRatio": 0.959,
+      "chunkRows": [
+        {
+          "chunkIndex": 0,
+          "textLength": 113,
+          "pageNumber": 1,
+          "pageNo": 1,
+          "sectionTitle": "",
+          "sourceQuality": "text_clean",
+          "hasRequiredMetadata": true,
+          "sentenceCompleteness": 1,
+          "endsMidLine": false,
+          "textToGarbageRatio": 0.959,
+          "dictionaryHitRatio": 0.6923,
+          "alphaRatio": 0.732,
+          "nearDuplicateMaxJaccard": 0,
+          "lowQuality": false,
+          "qualityReasons": []
+        }
+      ]
+    },
+    {
+      "docName": "Computer Vision Research Paper",
+      "chunks": 1,
+      "garbageChunks": 0,
+      "incompleteSentenceChunks": 0,
+      "exactDuplicateChunks": 0,
+      "nearDuplicateChunks": 0,
+      "duplicateRatio": 0,
+      "nearDuplicateRatio": 0,
+      "avgSentenceCompleteness": 1,
+      "avgTextToGarbageRatio": 0.931,
+      "chunkRows": [
+        {
+          "chunkIndex": 0,
+          "textLength": 164,
+          "pageNumber": 1,
+          "pageNo": 1,
+          "sectionTitle": "",
+          "sourceQuality": "text_clean",
+          "hasRequiredMetadata": true,
+          "sentenceCompleteness": 1,
+          "endsMidLine": false,
+          "textToGarbageRatio": 0.931,
+          "dictionaryHitRatio": 0.35,
+          "alphaRatio": 0.875,
+          "nearDuplicateMaxJaccard": 0,
+          "lowQuality": false,
+          "qualityReasons": []
+        }
+      ]
+    },
+    {
+      "docName": "FYP Defense Slide Deck",
+      "chunks": 1,
+      "garbageChunks": 0,
+      "incompleteSentenceChunks": 0,
+      "exactDuplicateChunks": 0,
+      "nearDuplicateChunks": 0,
+      "duplicateRatio": 0,
+      "nearDuplicateRatio": 0,
+      "avgSentenceCompleteness": 1,
+      "avgTextToGarbageRatio": 0.95,
+      "chunkRows": [
+        {
+          "chunkIndex": 0,
+          "textLength": 164,
+          "pageNumber": 1,
+          "pageNo": 1,
+          "sectionTitle": "",
+          "sourceQuality": "text_clean",
+          "hasRequiredMetadata": true,
+          "sentenceCompleteness": 1,
+          "endsMidLine": false,
+          "textToGarbageRatio": 0.95,
+          "dictionaryHitRatio": 0.1818,
+          "alphaRatio": 0.922,
+          "nearDuplicateMaxJaccard": 0,
+          "lowQuality": false,
+          "qualityReasons": []
+        }
+      ]
+    },
+    {
+      "docName": "Driving Licence",
+      "chunks": 1,
+      "garbageChunks": 0,
+      "incompleteSentenceChunks": 0,
+      "exactDuplicateChunks": 0,
+      "nearDuplicateChunks": 0,
+      "duplicateRatio": 0,
+      "nearDuplicateRatio": 0,
+      "avgSentenceCompleteness": 1,
+      "avgTextToGarbageRatio": 0.955,
+      "chunkRows": [
+        {
+          "chunkIndex": 0,
+          "textLength": 103,
+          "pageNumber": 1,
+          "pageNo": 1,
+          "sectionTitle": "",
+          "sourceQuality": "text_clean",
+          "hasRequiredMetadata": true,
+          "sentenceCompleteness": 1,
+          "endsMidLine": false,
+          "textToGarbageRatio": 0.955,
+          "dictionaryHitRatio": 0.4286,
+          "alphaRatio": 0.8764,
+          "nearDuplicateMaxJaccard": 0,
+          "lowQuality": false,
+          "qualityReasons": []
+        }
+      ]
+    },
+    {
+      "docName": "Regular Languages Notes",
+      "chunks": 1,
+      "garbageChunks": 0,
+      "incompleteSentenceChunks": 0,
+      "exactDuplicateChunks": 0,
+      "nearDuplicateChunks": 0,
+      "duplicateRatio": 0,
+      "nearDuplicateRatio": 0,
+      "avgSentenceCompleteness": 1,
+      "avgTextToGarbageRatio": 0.971,
+      "chunkRows": [
+        {
+          "chunkIndex": 0,
+          "textLength": 234,
+          "pageNumber": 1,
+          "pageNo": 1,
+          "sectionTitle": "",
+          "sourceQuality": "text_clean",
+          "hasRequiredMetadata": true,
+          "sentenceCompleteness": 1,
+          "endsMidLine": false,
+          "textToGarbageRatio": 0.971,
+          "dictionaryHitRatio": 0.5,
+          "alphaRatio": 0.9709,
+          "nearDuplicateMaxJaccard": 0,
+          "lowQuality": false,
+          "qualityReasons": []
+        }
+      ]
+    },
+    {
+      "docName": "State Transition Notes",
+      "chunks": 1,
+      "garbageChunks": 0,
+      "incompleteSentenceChunks": 0,
+      "exactDuplicateChunks": 0,
+      "nearDuplicateChunks": 0,
+      "duplicateRatio": 0,
+      "nearDuplicateRatio": 0,
+      "avgSentenceCompleteness": 1,
+      "avgTextToGarbageRatio": 0.98,
+      "chunkRows": [
+        {
+          "chunkIndex": 0,
+          "textLength": 171,
+          "pageNumber": 1,
+          "pageNo": 1,
+          "sectionTitle": "",
+          "sourceQuality": "text_clean",
+          "hasRequiredMetadata": true,
+          "sentenceCompleteness": 1,
+          "endsMidLine": false,
+          "textToGarbageRatio": 0.98,
+          "dictionaryHitRatio": 0.5652,
+          "alphaRatio": 0.9797,
+          "nearDuplicateMaxJaccard": 0,
+          "lowQuality": false,
+          "qualityReasons": []
+        }
+      ]
+    },
+    {
+      "docName": "Hidden Private Note",
+      "chunks": 1,
+      "garbageChunks": 0,
+      "incompleteSentenceChunks": 0,
+      "exactDuplicateChunks": 0,
+      "nearDuplicateChunks": 0,
+      "duplicateRatio": 0,
+      "nearDuplicateRatio": 0,
+      "avgSentenceCompleteness": 1,
+      "avgTextToGarbageRatio": 0.98,
+      "chunkRows": [
+        {
+          "chunkIndex": 0,
+          "textLength": 58,
+          "pageNumber": 1,
+          "pageNo": 1,
+          "sectionTitle": "",
+          "sourceQuality": "text_clean",
+          "hasRequiredMetadata": true,
+          "sentenceCompleteness": 1,
+          "endsMidLine": false,
+          "textToGarbageRatio": 0.98,
+          "dictionaryHitRatio": 0.25,
+          "alphaRatio": 0.86,
+          "nearDuplicateMaxJaccard": 0,
+          "lowQuality": false,
+          "qualityReasons": []
+        }
+      ]
+    }
+  ]
+}

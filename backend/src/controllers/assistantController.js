@@ -1,5 +1,37 @@
 // Smart Assistant Controller (POST /api/assistant/ask)
 const { runAssistant } = require('../services/assistant/orchestrator');
+const PipelineTrace = require('../models/PipelineTrace');
+
+function escapeRegex(value) {
+  return String(value || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+// Owner-scoped debug trace lookup by traceId. Never exposes another user's trace.
+exports.getTrace = async (req, res) => {
+  try {
+    const traceId = String(req.params.traceId || '').trim();
+    if (!traceId) return res.status(400).json({ success: false, message: 'traceId is required.' });
+    const trace = await PipelineTrace.findOne({ traceId, userId: req.user.id }).lean();
+    if (!trace) return res.status(404).json({ success: false, message: 'Trace not found.' });
+    return res.json({ success: true, trace });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: 'Could not retrieve trace.' });
+  }
+};
+
+// Owner-scoped debug trace lookup by query text (latest matching first).
+exports.findTracesByQuery = async (req, res) => {
+  try {
+    const query = String(req.query.query || req.query.q || '').trim();
+    const limit = Math.max(1, Math.min(50, Number(req.query.limit) || 10));
+    const filter = { userId: req.user.id };
+    if (query) filter.question = { $regex: escapeRegex(query), $options: 'i' };
+    const traces = await PipelineTrace.find(filter).sort({ createdAt: -1 }).limit(limit).lean();
+    return res.json({ success: true, count: traces.length, traces });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: 'Could not retrieve traces.' });
+  }
+};
 
 exports.ask = async (req, res) => {
   try {

@@ -1,11 +1,27 @@
 const Document = require('../models/Document');
+const mongoose = require('mongoose');
 const ChunkingService = require('./chunkingService');
+const ClassifierService = require('./classifierService');
+const traceService = require('./traceService');
 const FactsService = require('./factsService');
 const { generateDocumentMetadata } = require('./semanticMetadataService');
 const { getEmbeddingProvider } = require('../providers/embeddingProvider');
 const { getVectorStoreProvider } = require('../providers/vectorStoreProvider');
 const bm25Index = require('./bm25Index');
 const crypto = require('crypto');
+
+const VALID_CATEGORIES = new Set([
+  'Academic',
+  'Research',
+  'Identity',
+  'Finance',
+  'Legal',
+  'Licence',
+  'Career',
+  'Presentations',
+  'Other',
+  'uncategorized',
+]);
 
 async function indexDocumentUnsafe(doc, options = {}) {
   const text = String(doc.text || '').trim();
@@ -56,17 +72,6 @@ async function indexDocumentUnsafe(doc, options = {}) {
         semanticStatus: 'Ready',
         contentHash,
       };
-      const VALID_CATEGORIES = new Set([
-        'Academic',
-        'Research',
-        'Identity',
-        'Finance',
-        'Legal',
-        'Licence',
-        'Career',
-        'Presentations',
-        'Other',
-      ]);
       if (!doc.manuallyClassified && metadata.category && VALID_CATEGORIES.has(metadata.category)) {
         metadataUpdate.category = metadata.category;
         doc.category = metadata.category;
@@ -79,8 +84,66 @@ async function indexDocumentUnsafe(doc, options = {}) {
     }
   }
 
+  // Ensemble classification + confidence threshold + cache per docVersion.
+  const currentDocVersion = doc.docVersion || 1;
+  const classificationReusable = !doc.manuallyClassified
+    && !!doc.category
+    && Number(doc.classificationDocVersion || 0) === currentDocVersion;
+  if (!doc.manuallyClassified && !classificationReusable) {
+    const ensemble = ClassifierService.ensembleAnalyze({
+      text: doc.text,
+      originalName: doc.originalName || doc.name,
+      name: doc.name,
+      llmCategory: (metadata && metadata.category) || doc.category || '',
+      llmConfidence: metadata && typeof metadata.classificationConfidence === 'number'
+        ? metadata.classificationConfidence
+        : (doc.classificationConfidence || 0),
+      llmEvidence: (metadata && metadata.classificationEvidence) || doc.classificationEvidence || [],
+    });
+    const finalCategory = VALID_CATEGORIES.has(ensemble.category) ? ensemble.category : 'uncategorized';
+    await Document.updateOne({ _id: doc._id }, {
+      $set: {
+        category: finalCategory,
+        classificationConfidence: ensemble.confidence,
+        classificationEvidence: ensemble.evidence,
+        classificationDocVersion: currentDocVersion,
+        classificationSource: ensemble.source,
+      },
+    });
+    doc.category = finalCategory;
+    doc.classificationConfidence = ensemble.confidence;
+    doc.classificationEvidence = ensemble.evidence;
+    doc.classificationDocVersion = currentDocVersion;
+    traceService.addEvent('classification', {
+      docId: String(doc._id),
+      category: finalCategory,
+      candidateCategory: ensemble.candidateCategory,
+      confidence: ensemble.confidence,
+      belowThreshold: ensemble.belowThreshold,
+      evidence: ensemble.evidence,
+      cached: false,
+      docVersion: currentDocVersion,
+    });
+    console.log(`[Classification] docId=${doc._id} category=${finalCategory} confidence=${ensemble.confidence} belowThreshold=${ensemble.belowThreshold}`);
+  } else if (classificationReusable) {
+    traceService.addEvent('classification', {
+      docId: String(doc._id),
+      category: doc.category,
+      cached: true,
+      docVersion: currentDocVersion,
+    });
+  }
+
   const pages = Array.isArray(doc.pages) && doc.pages.length
-    ? doc.pages.map((page) => ({ pageNo: page.index || 1, text: page.text || '' }))
+    ? doc.pages.map((page) => ({
+      pageNo: page.index || 1,
+      title: page.title || '',
+      text: page.text || '',
+      ocrLowQuality: page.ocrLowQuality === true || (Array.isArray(page.flags) && page.flags.includes('ocr_low_quality')),
+      sourceQuality: page.sourceQuality || (page.ocrLowQuality ? 'ocr_low_quality' : 'text_clean'),
+      isOcr: page.isOcr === true,
+      quality: page.quality || null,
+    }))
     : null;
   const chunks = ChunkingService.createChunks(doc, pages);
 
@@ -109,10 +172,12 @@ async function indexDocumentUnsafe(doc, options = {}) {
 
   if (docSummaryText) {
     chunks.push({
+      _id: new mongoose.Types.ObjectId(),
       userId: doc.userId, docId: doc._id, docVersion: doc.docVersion || 1,
       docName: doc.name, docType: doc.type || 'Document', category: doc.category || 'Other',
       hidden: doc.hidden || false, deleted: doc.deleted || false, chunkIndex: chunks.length,
-      pageNo: 1, charStart: 0, charEnd: docSummaryText.length,
+      pageNo: 1, pageNumber: 1, sectionTitle: doc.name || '', sourceQuality: 'text_clean',
+      charStart: 0, charEnd: docSummaryText.length,
       textOriginal: docSummaryText, textNormalized: ChunkingService.normalizeText(docSummaryText),
       contextHeader: '', language: ChunkingService.detectLanguage(docSummaryText),
       ocrConfidence: typeof doc.ocrConfidence === 'number' ? doc.ocrConfidence : 50,

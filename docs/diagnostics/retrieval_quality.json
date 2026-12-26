@@ -1,0 +1,46 @@
+{
+  "generatedAt": "2026-12-25T21:50:43.198Z",
+  "embeddingModel": {
+    "provider": "gemini",
+    "model": "gemini-embedding-2",
+    "dimension": 768
+  },
+  "queriesEvaluated": 56,
+  "recall": {
+    "kValues": [
+      3,
+      5,
+      10,
+      20
+    ],
+    "note": "Doc-level metric on golden corpus (11 active docs, 1 hidden). Recall@10/@20 equals recall@5 because the golden library has <=11 docs.",
+    "denseOnly": {
+      "recallAt5Pct": 100,
+      "recallAt3Pct": 98.21,
+      "top1AccuracyPct": 91.07
+    },
+    "bm25Only": {
+      "recallAt5Pct": 73.21,
+      "recallAt3Pct": 73.21,
+      "top1AccuracyPct": 69.64
+    },
+    "rrfFused": {
+      "recallAt5Pct": 100,
+      "recallAt3Pct": 96.43,
+      "top1AccuracyPct": 89.29
+    },
+    "rrfOutperformsBestSingleMethod": true,
+    "rrfRecommendation": "Keep RRF fusion (matches or beats dense-only and BM25-only)."
+  },
+  "qdrantMongoCrossCheck": {
+    "attempted": true,
+    "vectorStore": "qdrant",
+    "baselineHits": 2,
+    "hiddenStaleHitsLeaked": 0,
+    "deletedStaleHitsLeaked": 0,
+    "restoredHits": 2,
+    "qdrantMongoMismatchCount": 2,
+    "staleFlagLeakageRatePct": 0
+  },
+  "mismatchedQueries": []
+}

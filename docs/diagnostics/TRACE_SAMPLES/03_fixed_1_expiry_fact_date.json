@@ -1,0 +1,145 @@
+{
+  "anonymized": true,
+  "note": "Golden-dataset synthetic query/document names only. No user identifiers or document body text are stored in the trace; traceId belongs to a temporary eval user deleted after the run.",
+  "sampleType": "fixed",
+  "queryId": 1,
+  "question": "When does my passport expire?",
+  "category": "english",
+  "reason": "Baseline fast path misclassified \"expire\" (stem regex) and returned documents; stem exclusion + fact lookup with human-readable date now returns grounded answer containing \"April 18, 2029\".",
+  "baseline": {
+    "passed": false,
+    "actual_intent": "find_documents",
+    "actual_type": "documents",
+    "returned_docs": [
+      "Official Passport"
+    ],
+    "failure_reasons": [
+      "expected_answer_text_missing"
+    ],
+    "first_divergence": {
+      "stage": "stage5_compose",
+      "detail": "answer text missing expected substring \"April 18, 2029\""
+    },
+    "trace_id": "9c754e95-c8bc-4c83-b2d4-6576f6f120ed"
+  },
+  "final": {
+    "passed": true,
+    "actual_intent": "fact_question",
+    "actual_type": "answer",
+    "returned_docs": [
+      "Official Passport"
+    ],
+    "failure_reasons": [],
+    "first_divergence": null,
+    "trace_id": "8a43d56a-227a-4596-974b-fbde3b557ce6"
+  },
+  "finalTrace": {
+    "traceId": "8a43d56a-227a-4596-974b-fbde3b557ce6",
+    "question": "When does my passport expire?",
+    "intent": "fact_question",
+    "route": "fact_question",
+    "routingSource": "heuristic",
+    "routeAttempts": [
+      {
+        "at": "2026-12-25T21:53:43.933Z",
+        "route": "fact_question",
+        "source": "heuristic",
+        "outcome": "selected"
+      },
+      {
+        "at": "2026-12-25T21:53:46.017Z",
+        "route": "fact_lookup",
+        "factField": "expiry_date",
+        "outcome": "answered"
+      }
+    ],
+    "fallbacks": [
+      {
+        "at": "2026-12-25T21:53:43.933Z",
+        "stage": "query_understanding",
+        "type": "gemini",
+        "reason": "LLM offline (local_fallback)"
+      }
+    ],
+    "stages": [
+      {
+        "stage": "stage0_guard",
+        "at": "2026-12-25T21:53:43.104Z",
+        "ok": true,
+        "type": null,
+        "status": 200,
+        "language": "en"
+      },
+      {
+        "stage": "stage1_query_understanding",
+        "at": "2026-12-25T21:53:43.933Z",
+        "source": "heuristic",
+        "intent": "fact_question",
+        "resolved_query": "When does my passport expire?",
+        "search_variants": [
+          "When does my passport expire?",
+          "When does my passport expiry date Identity",
+          "passport",
+          "passport"
+        ],
+        "entities": {
+          "doc_types": [
+            "passport"
+          ],
+          "category": "Identity",
+          "fact_field": "expiry_date",
+          "person_or_org": "",
+          "date_from": "",
+          "date_to": ""
+        },
+        "confidence": 0.78
+      },
+      {
+        "stage": "stage1_route",
+        "at": "2026-12-25T21:53:43.933Z",
+        "intent": "fact_question",
+        "source": "heuristic",
+        "path": "intelligent",
+        "resolved_query": "When does my passport expire?",
+        "variants": [
+          "When does my passport expire?",
+          "When does my passport expiry date Identity",
+          "passport",
+          "passport"
+        ],
+        "entities": {
+          "doc_types": [
+            "passport"
+          ],
+          "category": "Identity",
+          "fact_field": "expiry_date",
+          "person_or_org": "",
+          "date_from": "",
+          "date_to": ""
+        },
+        "confidence": 0.78
+      },
+      {
+        "stage": "finalize",
+        "at": "2026-12-25T21:53:46.511Z",
+        "type": "answer",
+        "fallbackLevel": 0,
+        "verified": true,
+        "sources": 1,
+        "items": 1,
+        "latencyMs": 3416
+      }
+    ],
+    "events": [],
+    "verification": null,
+    "retrieval": null,
+    "result": {
+      "type": "answer",
+      "verified": true,
+      "confidence": 0.99,
+      "sources": 1
+    },
+    "latencyMs": 3417,
+    "createdAt": "2026-12-25T21:53:43.097Z"
+  }
+}

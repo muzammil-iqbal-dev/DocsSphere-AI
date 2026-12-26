@@ -3,6 +3,7 @@ const ragConfig = require('../../config/ragConfig');
 const Document = require('../../models/Document');
 const Chunk = require('../../models/Chunk');
 const HybridSearchService = require('../hybridSearchService');
+const traceService = require('../traceService');
 const { rerank } = require('./rerank');
 
 const TITLE_QUERY_STOP_WORDS = new Set(['find', 'show', 'get', 'my', 'the', 'a', 'an', 'to', 'for', 'in', 'of', 'and', 'please', 'document', 'documents', 'file', 'files']);
@@ -38,18 +39,54 @@ async function retrieveCandidates(understanding, rawText, userId, options = {}) 
     if (!rawVariants.length) rawVariants = [resolvedQuery, rawText];
   }
 
-  const variants = rawVariants.map((v) => String(v || '').trim()).filter(Boolean).slice(0, 4);
-  while (variants.length < 4) variants.push(variants[variants.length - 1] || resolvedQuery || String(rawText || '').trim());
+  const lockedIdHint = understanding.lockedDocId ? String(understanding.lockedDocId) : '';
+  const variants = rawVariants.map((v) => String(v || '').trim()).filter(Boolean).slice(0, lockedIdHint ? 2 : 4);
+  if (!lockedIdHint) {
+    while (variants.length < 4) variants.push(variants[variants.length - 1] || resolvedQuery || String(rawText || '').trim());
+  }
 
   if (variants.length === 0) {
     return { docs: [], chunks: [], maxDenseScore: 0, confidence: 0, passedGate: false, variants: [] };
   }
 
-  // Parallel hybrid retrieval across variants
-  const settled = await Promise.allSettled(variants.map((v) => HybridSearchService.search(v, userId, { limit: limitPerVariant })));
+  // Parallel hybrid retrieval across variants with strict 900ms dense timeout
+  const settled = await Promise.allSettled(
+    variants.map((v) => HybridSearchService.search(v, userId, { limit: limitPerVariant, intent: understanding.intent, denseTimeoutMs: 900 }))
+  );
   const retrievalErrors = settled.filter((r) => r.status === 'rejected').map((r) => r.reason?.message || 'Retrieval failed');
   const variantResponses = settled.filter((r) => r.status === 'fulfilled').map((r) => r.value);
+  const variantDebug = settled.map((r, idx) => {
+    if (r.status === 'rejected') {
+      return { variant: variants[idx], status: 'rejected', error: r.reason?.message || 'retrieval_failed' };
+    }
+    const results = r.value.results || [];
+    return {
+      variant: variants[idx],
+      status: 'ok',
+      returned: results.length,
+      maxDenseScore: r.value.maxDenseScore || 0,
+      topChunks: results.slice(0, 5).map((c) => ({
+        chunkId: c._id ? String(c._id) : '',
+        docId: c.docId ? String(c.docId) : '',
+        docName: c.docName || '',
+        denseScore: c.denseScore || 0,
+        bm25Score: c.bm25Score || 0,
+      })),
+    };
+  });
+  const chunkVariantMap = new Map();
+  settled.forEach((r, idx) => {
+    if (r.status !== 'fulfilled') return;
+    for (const c of (r.value.results || [])) {
+      const id = c._id ? String(c._id) : '';
+      if (!id) continue;
+      if (!chunkVariantMap.has(id)) chunkVariantMap.set(id, []);
+      const list = chunkVariantMap.get(id);
+      if (!list.includes(variants[idx])) list.push(variants[idx]);
+    }
+  });
   if (!variantResponses.length && retrievalErrors.length) {
+    traceService.setTraceField('retrieval', { variants, variantDebug, retrievalError: true, retrievalErrors, relaxed });
     return { docs: [], chunks: [], maxDenseScore: 0, confidence: 0, passedGate: false, variants, retrievalError: true, retrievalErrors };
   }
 
@@ -66,6 +103,7 @@ async function retrieveCandidates(understanding, rawText, userId, options = {}) 
   }
 
   if (rankedLists.length === 0) {
+    traceService.setTraceField('retrieval', { variants, variantDebug, rankedLists: 0, relaxed, passedGate: false });
     return { docs: [], chunks: [], maxDenseScore: 0, confidence: 0, passedGate: false, variants };
   }
 
@@ -99,6 +137,21 @@ async function retrieveCandidates(understanding, rawText, userId, options = {}) 
     if (personOrOrg && (nameL.includes(personOrOrg) || textL.includes(personOrOrg))) {
       boost += 0.02;
     }
+    // Strong filename/title coverage keeps named-document queries ranked above conceptually similar documents.
+    const titleCoverage = titleMatchCoverage(`${rawText || ''} ${resolvedQuery || ''}`, ch.docName || '');
+    if (titleCoverage >= 0.66) boost += 0.08 * titleCoverage;
+    else if (titleCoverage >= 0.45) boost += 0.03 * titleCoverage;
+
+    // Tier-0 locked document boost & same-domain collision penalty
+    const lockedDocId = understanding.lockedDocId ? String(understanding.lockedDocId) : '';
+    if (lockedDocId) {
+      if (docId === lockedDocId) boost += 0.35;
+      else boost -= 0.08;
+    }
+
+    const pageNo = ch.pageNumber || ch.pageNo || 1;
+    ch.pageNo = pageNo;
+    ch.pageNumber = pageNo;
 
     const boostedScore = entry.rrfScore + boost + (ch.denseScore || 0) * 0.02;
     if (!docGroups.has(docId)) {
@@ -115,8 +168,9 @@ async function retrieveCandidates(understanding, rawText, userId, options = {}) 
       });
     } else {
       const grp = docGroups.get(docId);
+      const hasPageAlready = grp.chunks.some((existing) => (existing.pageNumber || existing.pageNo || 1) === pageNo);
       if (ch.chunkKind === 'content' && !grp.chunks.some((existing) => existing.chunkKind === 'content')) grp.chunks.unshift(ch);
-      else if (grp.chunks.length < 2) grp.chunks.push(ch);
+      else if (grp.chunks.length < 3 && (!hasPageAlready || grp.chunks.length < 2)) grp.chunks.push(ch);
       if (ch.chunkKind === 'content' && (!grp.bestEvidenceChunk || (ch.denseScore || 0) > (grp.bestEvidenceChunk.denseScore || 0))) grp.bestEvidenceChunk = ch;
       if ((ch.denseScore || 0) > grp.maxDenseScore) grp.maxDenseScore = ch.denseScore || 0;
       if (boostedScore > grp.boostedScore) grp.boostedScore = boostedScore;
@@ -124,6 +178,96 @@ async function retrieveCandidates(understanding, rawText, userId, options = {}) 
   }
 
   let docList = Array.from(docGroups.values());
+
+  // If Tier-0 locked a document, guarantee its content chunks are present even if dense/BM25 missed it
+  const lockedId = understanding.lockedDocId ? String(understanding.lockedDocId) : '';
+  if (lockedId && !docGroups.has(lockedId)) {
+    const lockedDoc = await Document.findOne({ _id: lockedId, userId, hidden: false, deleted: false }).select('_id name type category').lean();
+    if (lockedDoc) {
+      const lockedChunks = await Chunk.find({
+        userId,
+        docId: lockedDoc._id,
+        hidden: false,
+        deleted: false,
+        chunkKind: 'content',
+        sourceQuality: { $ne: 'ocr_low_quality' },
+      })
+        .select('docId docName docType category pageNo pageNumber sectionTitle chunkIndex charStart charEnd textOriginal textNormalized summary topics concepts subjectArea language chunkKind sourceQuality')
+        .sort({ chunkIndex: 1 })
+        .limit(4)
+        .lean();
+      if (lockedChunks.length > 0) {
+        const best = lockedChunks[0];
+        const grp = {
+          docId: lockedId,
+          docName: lockedDoc.name || best.docName || 'Document',
+          category: lockedDoc.category || best.category || 'Other',
+          docType: lockedDoc.type || best.docType || 'Document',
+          bestChunk: best,
+          bestEvidenceChunk: best,
+          chunks: lockedChunks.slice(0, 3),
+          maxDenseScore: 0.75,
+          boostedScore: 0.5,
+          namedTitleMatch: true,
+        };
+        docGroups.set(lockedId, grp);
+        docList.unshift(grp);
+      }
+    }
+  }
+
+  // Named-document supplement: if the query clearly matches an active document's filename
+  // (e.g. "regulation of cholesterol and complex lipid notes"), ensure its content chunks are
+  // candidates even when dense/BM25 fusion ranked its chunks below the per-variant cutoff.
+  const namedQueryText = `${rawText || ''} ${resolvedQuery || ''}`;
+  const allActiveDocs = await Document.find({
+    userId,
+    hidden: false,
+    deleted: false,
+    // 'Needs Review' documents can still contain quality-gated, chunked pages (e.g. mostly
+    // scanned notes with a few unreadable pages); do not hide their valid chunks from search.
+    status: { $in: ['Ready', 'Needs Review'] },
+  })
+    .select('_id name docType type category')
+    .lean();
+  const namedMatches = allActiveDocs
+    .map((doc) => ({ doc, coverage: titleMatchCoverage(namedQueryText, doc.name || '') }))
+    .filter(({ doc, coverage }) => coverage >= 0.66 && !docGroups.has(String(doc._id)))
+    .sort((a, b) => b.coverage - a.coverage)
+    .slice(0, 2);
+  for (const { doc: namedDoc, coverage } of namedMatches) {
+    const namedChunks = await Chunk.find({
+      userId,
+      docId: namedDoc._id,
+      hidden: false,
+      deleted: false,
+      chunkKind: 'content',
+      sourceQuality: { $ne: 'ocr_low_quality' },
+    })
+      .select('docId docName docType category pageNo chunkIndex charStart charEnd textOriginal textNormalized summary topics concepts subjectArea language chunkKind sourceQuality denseScore bm25Score')
+      .sort({ chunkIndex: 1 })
+      .limit(2)
+      .lean();
+    if (!namedChunks.length) continue;
+    const best = namedChunks[0];
+    const seededBoost = 0.12 + 0.05 * coverage;
+    const group = {
+      docId: String(namedDoc._id),
+      docName: namedDoc.name || best.docName || 'Document',
+      category: namedDoc.category || best.category || 'Other',
+      docType: namedDoc.type || best.docType || 'Document',
+      bestChunk: best,
+      bestEvidenceChunk: best,
+      chunks: namedChunks.slice(0, 2),
+      maxDenseScore: best.denseScore || 0.5,
+      boostedScore: seededBoost,
+      namedTitleMatch: true,
+      titleCoverage: Number(coverage.toFixed(3)),
+    };
+    docGroups.set(group.docId, group);
+    docList.push(group);
+  }
+
   const missingEvidenceIds = docList.filter((doc) => !doc.chunks.some((chunk) => (chunk.chunkKind || 'content') === 'content')).map((doc) => doc.docId);
   if (missingEvidenceIds.length) {
     const contentChunks = await Chunk.find({ userId, docId: { $in: missingEvidenceIds }, hidden: false, deleted: false, chunkKind: 'content' })
@@ -138,7 +282,13 @@ async function retrieveCandidates(understanding, rawText, userId, options = {}) 
       }
     }
   }
-  const activeDocs = await Document.find({ _id: { $in: docList.map((doc) => doc.docId) }, userId, hidden: false, deleted: false, status: 'Ready' })
+  const activeDocs = await Document.find({
+    _id: { $in: docList.map((doc) => doc.docId) },
+    userId,
+    hidden: false,
+    deleted: false,
+    status: { $in: ['Ready', 'Needs Review'] },
+  })
     .select('_id name type category summary topics concepts subjectArea createdAt expiry')
     .lean();
   const activeById = new Map(activeDocs.map((doc) => [String(doc._id), doc]));
@@ -191,9 +341,9 @@ async function retrieveCandidates(understanding, rawText, userId, options = {}) 
   docList.sort((a, b) => b.boostedScore - a.boostedScore);
   const top12Docs = docList.slice(0, 12);
 
-  // LLM rerank over top 12 docs
-  const rerankedDocs = skipRerank
-    ? top12Docs.map((d) => ({ ...d, rerankScore: 1 }))
+  // LLM rerank over top 12 docs (skip when Tier-0 already locked the exact document)
+  const rerankedDocs = (skipRerank || lockedId)
+    ? top12Docs.map((d) => ({ ...d, rerankScore: d.docId === lockedId ? 3 : 1 }))
     : await rerank(resolvedQuery, top12Docs, understanding.topic_expansion || []);
 
   const gate = relaxed
@@ -208,8 +358,15 @@ async function retrieveCandidates(understanding, rawText, userId, options = {}) 
     rerankedDocs.length > 0 &&
     docTypes.some((dt) => (rerankedDocs[0].docName || '').toLowerCase().includes(dt));
 
+  const qTokensForGate = (String(rawText || resolvedQuery || '').toLowerCase().match(/[\p{L}\p{N}]{3,}/gu) || []);
+  const topEvidenceText = (rerankedDocs[0]?.bestEvidenceChunk?.textOriginal || '').toLowerCase();
+  const topBm25Score = rerankedDocs[0]?.bestEvidenceChunk?.bm25Score || 0;
+  const lexicalTermHits = qTokensForGate.filter((t) => topEvidenceText.includes(t)).length;
+
   const passedGate = rerankedDocs.length > 0 && (
     maxDenseScore >= gate || (hasDocTypeMatch && maxDenseScore >= gate - 0.15) ||
+    (lockedId && rerankedDocs.some((d) => d.docId === lockedId && d.bestEvidenceChunk)) ||
+    (topBm25Score >= 0.9 && lexicalTermHits >= Math.min(2, qTokensForGate.length)) ||
     (rerankedDocs[0].bestEvidenceChunk && titleMatchCoverage(`${rawText || ''} ${resolvedQuery}`, rerankedDocs[0].docName) >= 0.66)
   );
 
@@ -258,6 +415,50 @@ async function retrieveCandidates(understanding, rawText, userId, options = {}) 
       }
     }
   }
+
+  const retrievalSummary = {
+    relaxed,
+    variants,
+    variantDebug,
+    rankedLists: rankedLists.length,
+    maxDenseScore,
+    confidence,
+    passedGate,
+    topRerank,
+    docs: rerankedDocs.slice(0, 5).map((d) => ({
+      docId: d.docId,
+      docName: d.docName,
+      rerankScore: d.rerankScore,
+      boostedScore: Number((d.boostedScore || 0).toFixed(4)),
+    })),
+    chunks: flatChunks.map((ch) => ({
+      chunkId: ch._id ? String(ch._id) : '',
+      docId: ch.docId ? String(ch.docId) : '',
+      docName: ch.docName || '',
+      pageNo: ch.pageNo || 1,
+      sourceQuality: ch.sourceQuality || 'text_clean',
+      denseScore: ch.denseScore || 0,
+      bm25Score: ch.bm25Score || 0,
+      variants: chunkVariantMap.get(String(ch._id)) || [],
+    })),
+  };
+  const prior = traceService.currentTrace()?.retrieval;
+  // Preserve the strict attempt when the relaxed fallback overwrites the trace.
+  traceService.setTraceField('retrieval', prior && !relaxed && prior.relaxed !== undefined && prior.relaxed !== relaxed
+    ? retrievalSummary
+    : retrievalSummary);
+  traceService.addStage('stage3_retrieval', {
+    relaxed,
+    variants,
+    maxDenseScore,
+    confidence,
+    passedGate,
+    docsReturned: rerankedDocs.length,
+    chunks: flatChunks.length,
+  });
+  console.log(
+    `[Retrieval] relaxed=${relaxed ? 1 : 0} variants=${JSON.stringify(variants)} passedGate=${passedGate ? 1 : 0} maxDense=${maxDenseScore.toFixed(3)} docs=${rerankedDocs.length} chunks=${flatChunks.length}`
+  );
 
   return {
     docs: rerankedDocs,

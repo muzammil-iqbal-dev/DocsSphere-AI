@@ -4,6 +4,8 @@ const mongoose = require('mongoose');
 const Chunk = require('../models/Chunk');
 const ragConfig = require('../config/ragConfig');
 const bm25Index = require('../services/bm25Index');
+const metrics = require('../services/metricsService');
+const traceService = require('../services/traceService');
 
 // In-memory chunk cache — primary search path for small-to-medium collections
 // Key: `${userId}:${hidden}:${deleted}:${docVersion}`, Value: { timestamp, chunks }
@@ -107,13 +109,19 @@ class AtlasVectorStoreProvider extends VectorStoreProvider {
     for (const uid of uids) {
       invalidateUserCache(uid);
     }
-    const ops = chunks.map((c) => ({
-      updateOne: {
-        filter: { userId: c.userId, docId: c.docId, chunkIndex: c.chunkIndex, docVersion: c.docVersion },
-        update: { $set: c },
-        upsert: true,
-      },
-    }));
+    const ops = chunks.map((c) => {
+      const { _id, ...fields } = c;
+      const filter = _id
+        ? { _id }
+        : { userId: c.userId, docId: c.docId, chunkIndex: c.chunkIndex, docVersion: c.docVersion };
+      return {
+        updateOne: {
+          filter,
+          update: { $set: fields },
+          upsert: true,
+        },
+      };
+    });
     const result = await Chunk.bulkWrite(ops);
 
     // Clean obsolete Mongo chunk versions after successfully staging a document's new chunks.
@@ -295,6 +303,19 @@ let _cachedAtlasProvider = null;
 let _cachedQdrantProvider = null;
 let _cachedQdrantWrapper = null;
 let _warnedQdrantFallback = false;
+let _qdrantCircuitOpenUntil = 0;
+const QDRANT_CIRCUIT_COOLDOWN_MS = 60 * 1000;
+const QDRANT_FAST_TIMEOUT_MS = Number(process.env.QDRANT_FAST_TIMEOUT_MS) || 300;
+
+function withFastTimeout(promise, ms, label = 'Qdrant') {
+  let timer;
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => {
+      timer = setTimeout(() => reject(new Error(`${label} timed out after ${ms}ms`)), ms);
+    }),
+  ]).finally(() => clearTimeout(timer));
+}
 
 function _logQdrantWarningOnce(err) {
   if (!_warnedQdrantFallback) {
@@ -311,22 +332,113 @@ class ResilientQdrantProvider extends VectorStoreProvider {
   }
 
   async upsertChunks(chunks) {
+    if (Date.now() < _qdrantCircuitOpenUntil) {
+      return await this.atlas.upsertChunks(chunks);
+    }
     try {
-      return await this.qdrant.upsertChunks(chunks);
+      return await withFastTimeout(this.qdrant.upsertChunks(chunks), 2500, 'Qdrant upsert');
     } catch (err) {
       if (/invalid embedding|invalid dimension|embedding model|vector space|collection .* dimension/i.test(err.message || '')) throw err;
+      _qdrantCircuitOpenUntil = Date.now() + QDRANT_CIRCUIT_COOLDOWN_MS;
       _logQdrantWarningOnce(err);
+      metrics.incQdrantFallback(`upsert: ${err.message || 'error'}`);
+      traceService.addFallback({ stage: 'vector_upsert', type: 'qdrant', reason: err.message || 'error' });
       return await this.atlas.upsertChunks(chunks);
     }
   }
 
   async searchDense(queryVector, filter, topK = 10) {
-    try {
-      return await this.qdrant.searchDense(queryVector, filter, topK);
-    } catch (err) {
-      _logQdrantWarningOnce(err);
-      return await this.atlas.searchDense(queryVector, filter, topK);
+    if (Date.now() < _qdrantCircuitOpenUntil) {
+      const atlasHits = await this.atlas.searchDense(queryVector, filter, topK);
+      traceService.addEvent('dense_retrieval', { provider: 'atlas_circuit_open', returned: atlasHits.length });
+      return atlasHits;
     }
+    let hits;
+    try {
+      hits = await withFastTimeout(
+        this.qdrant.searchDense(queryVector, filter, topK),
+        QDRANT_FAST_TIMEOUT_MS,
+        'Qdrant searchDense'
+      );
+    } catch (err) {
+      _qdrantCircuitOpenUntil = Date.now() + QDRANT_CIRCUIT_COOLDOWN_MS;
+      _logQdrantWarningOnce(err);
+      metrics.incQdrantFallback(`search: ${err.message || 'error'}`);
+      traceService.addFallback({ stage: 'retrieval_dense', type: 'qdrant', reason: err.message || 'error' });
+      const atlasHits = await this.atlas.searchDense(queryVector, filter, topK);
+      traceService.addEvent('dense_retrieval', { provider: 'atlas', returned: atlasHits.length });
+      return atlasHits;
+    }
+
+    // Synchronous MongoDB cross-check: reject stale Qdrant hits that are missing,
+    // hidden, deleted, from a stale embedding model, or belong to another user.
+    const result = await this._crossCheckWithMongo(hits, filter);
+    traceService.addEvent('dense_retrieval', {
+      provider: 'qdrant',
+      returned: hits.length,
+      afterMongoCrossCheck: result.length,
+      dropped: hits.length - result.length,
+    });
+    return result;
+  }
+
+  async _crossCheckWithMongo(hits, filter = {}) {
+    if (!Array.isArray(hits) || hits.length === 0) return [];
+    const keyOr = [];
+    for (const h of hits) {
+      const payload = h.chunk || {};
+      const mongoId = payload.mongoId || (payload._id ? String(payload._id) : '');
+      if (mongoose.Types.ObjectId.isValid(mongoId)) {
+        keyOr.push({ _id: new mongoose.Types.ObjectId(mongoId) });
+      } else if (payload.docId && mongoose.Types.ObjectId.isValid(payload.docId)) {
+        // Legacy Qdrant points may lack mongoId; fall back to the natural chunk key.
+        keyOr.push({
+          docId: new mongoose.Types.ObjectId(payload.docId),
+          docVersion: Number(payload.docVersion || 1),
+          chunkIndex: Number(payload.chunkIndex || 0),
+        });
+      }
+    }
+    if (keyOr.length === 0) {
+      metrics.incQdrantMongoMismatch(`dropped=${hits.length} no_matching_key`);
+      return [];
+    }
+    const base = {
+      userId: filter.userId && mongoose.Types.ObjectId.isValid(filter.userId)
+        ? new mongoose.Types.ObjectId(filter.userId)
+        : filter.userId,
+      hidden: false,
+      deleted: false,
+    };
+    if (filter.embeddingModel) base.embeddingModel = filter.embeddingModel;
+    if (filter.embeddingDim) base.embeddingDim = filter.embeddingDim;
+    if (filter.docVersion !== undefined) base.docVersion = filter.docVersion;
+    const active = await Chunk.find({ $and: [base, { $or: keyOr }] })
+      .select('_id docId docVersion chunkIndex')
+      .lean();
+    const activeById = new Map(active.map((c) => [String(c._id), c]));
+    const activeByKey = new Map(active.map((c) => [`${String(c.docId)}:${Number(c.docVersion || 1)}:${Number(c.chunkIndex || 0)}`, c]));
+
+    const kept = [];
+    for (const h of hits) {
+      const payload = h.chunk || {};
+      const mongoId = payload.mongoId || (payload._id ? String(payload._id) : '');
+      let match = activeById.get(String(mongoId));
+      if (!match && payload.docId) {
+        match = activeByKey.get(`${String(payload.docId)}:${Number(payload.docVersion || 1)}:${Number(payload.chunkIndex || 0)}`);
+      }
+      if (!match) continue;
+      // Repair the chunk id with the authoritative Mongo id (used by verifier and citations).
+      h.chunk = { ...payload, _id: match._id, mongoId: String(match._id) };
+      kept.push(h);
+    }
+    if (kept.length !== hits.length) {
+      metrics.incQdrantMongoMismatch(`dropped=${hits.length - kept.length}`);
+    } else if (kept.length > 0) {
+      // Count cross-checked queries without stale leakage for visibility.
+      traceService.addEvent('mongo_cross_check', { checked: kept.length, dropped: 0 });
+    }
+    return kept;
   }
 
   async deleteDocumentChunks(docId, userId) {
@@ -334,6 +446,7 @@ class ResilientQdrantProvider extends VectorStoreProvider {
       return await this.qdrant.deleteDocumentChunks(docId, userId);
     } catch (err) {
       _logQdrantWarningOnce(err);
+      metrics.incQdrantFallback(`delete: ${err.message || 'error'}`);
       return await this.atlas.deleteDocumentChunks(docId, userId);
     }
   }
@@ -343,6 +456,7 @@ class ResilientQdrantProvider extends VectorStoreProvider {
       await this.qdrant.setDocumentFlags(docId, userId, flags);
     } catch (err) {
       _logQdrantWarningOnce(err);
+      metrics.incQdrantFallback(`set_flags: ${err.message || 'error'}`);
     }
   }
 
@@ -378,6 +492,7 @@ function resetVectorStoreProviderCache() {
   _cachedQdrantProvider = null;
   _cachedQdrantWrapper = null;
   _warnedQdrantFallback = false;
+  _qdrantCircuitOpenUntil = 0;
 }
 
 module.exports = {

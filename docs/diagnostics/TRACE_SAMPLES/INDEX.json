@@ -1,0 +1,71 @@
+{
+  "generatedAt": "2026-12-25T22:02:40.641Z",
+  "counts": {
+    "fixed": 3,
+    "stillFailingOrResidualDegraded": 3,
+    "passed": 4
+  },
+  "note": "Final offline evaluation has 1 hard assertion failure (#66) and 2 residual degraded documents-only answers (#23, #67) that pass type assertions. See FINAL_REPORT.md.",
+  "files": [
+    {
+      "file": "01_fixed_11_summarize_rule_router.json",
+      "id": 11,
+      "outcome": "fixed",
+      "reason": "Baseline routed summarize_doc as find_documents via LLM/fast-path; deterministic rule router + rule precedence now returns summarize_doc/summary."
+    },
+    {
+      "file": "02_fixed_51_metadata_source_link.json",
+      "id": 51,
+      "outcome": "fixed",
+      "reason": "Baseline metadata sources omitted openUrl; metadataQueryService now emits owner-scoped openUrl for every source."
+    },
+    {
+      "file": "03_fixed_1_expiry_fact_date.json",
+      "id": 1,
+      "outcome": "fixed",
+      "reason": "Baseline fast path misclassified \"expire\" (stem regex) and returned documents; stem exclusion + fact lookup with human-readable date now returns grounded answer containing \"April 18, 2029\"."
+    },
+    {
+      "file": "04_still_failing_66_conceptual_answer_text.json",
+      "id": 66,
+      "outcome": "still_failing",
+      "reason": "Hard assertion failure in offline mode: expected answer text \"not explicitly\" requires generative LLM phrasing; documents retrieved correctly (Regular Languages Notes, State Transition Notes) but Gemini quota was exhausted."
+    },
+    {
+      "file": "05_residual_23_fact_degraded_documents.json",
+      "id": 23,
+      "outcome": "residual_degraded",
+      "reason": "Passes golden assertion as type=documents, but in offline/degraded mode no direct answer was generated; LLM compose is required for a grounded sentence about the expiry wording."
+    },
+    {
+      "file": "06_residual_67_roman_urdu_degraded_documents.json",
+      "id": 67,
+      "outcome": "residual_degraded",
+      "reason": "Previously failed strict doc-type filtering; now retrieves Regular Languages Notes and returns documents. Passes answer_or_docs assertion but no direct grounded answer in offline mode."
+    },
+    {
+      "file": "07_passed_14_roman_urdu_fact.json",
+      "id": 14,
+      "outcome": "passed",
+      "reason": "Roman Urdu fact query answered deterministically from verified DocumentFact lookup."
+    },
+    {
+      "file": "08_passed_25_urdu_script_retrieval.json",
+      "id": 25,
+      "outcome": "passed",
+      "reason": "Urdu-script query retrieves the expected degree document and returns documents."
+    },
+    {
+      "file": "09_passed_64_hidden_note_not_found.json",
+      "id": 64,
+      "outcome": "passed",
+      "reason": "Hidden document stays excluded and strengthened meaningful-match filtering abstains instead of returning unrelated docs (privacy/no-leakage)."
+    },
+    {
+      "file": "10_passed_52_metadata_count.json",
+      "id": 52,
+      "outcome": "passed",
+      "reason": "Deterministic metadata count query routes to metadata_query and returns library counts without LLM dependence."
+    }
+  ]
+}

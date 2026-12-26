@@ -36,6 +36,29 @@ test('conceptual rerank needs a reason anchored by an exact content quote', asyn
   } finally { setLlmProviderOverride(null); }
 });
 
+test('reranker accepts OCR chunk when evidence quote tokens match despite OCR line-break/format noise', async () => {
+  const ocrEvidence = {
+    _id: 'chunk-ocr', docId: 'doc-ocr', docName: 'LDL Cholesterol.pdf', chunkKind: 'content', sourceQuality: 'ocr_clean',
+    textOriginal: 'LDL cholesterol carries cholesterol from liver to peripheral tissues.\nHigh LDL levels increase cardiovascular risk.',
+  };
+  const ocrCandidate = {
+    docId: 'doc-ocr', docName: 'LDL Cholesterol.pdf', category: 'Academic',
+    bestChunk: ocrEvidence, bestEvidenceChunk: ocrEvidence, chunks: [ocrEvidence],
+    docMetadata: { summary: 'LDL cholesterol notes.' }, boostedScore: 0.5,
+  };
+  setLlmProviderOverride({
+    getModelInfo: () => ({ provider: 'mock', model: 'mock' }),
+    generateStructuredJson: async () => ({
+      scores: [{ id: 'doc-ocr', relevance: 3, reason: 'Explains LDL cholesterol transport and risk.', evidence_quote: 'LDL cholesterol carries cholesterol from liver to peripheral tissues high LDL levels increase cardiovascular risk' }],
+    }),
+  });
+  try {
+    const ranked = await rerank('LDL cholesterol ke bare me batao', [ocrCandidate]);
+    assert.equal(ranked.length, 1);
+    assert.equal(ranked[0].rerankGrounded, true);
+  } finally { setLlmProviderOverride(null); }
+});
+
 test('reranker discards a relevance reason whose quote is absent from the source chunk', async () => {
   setLlmProviderOverride({
     getModelInfo: () => ({ provider: 'mock', model: 'mock' }),

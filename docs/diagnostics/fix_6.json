@@ -1,0 +1,48 @@
+{
+  "generatedAt": "2026-12-25T22:02:40.579Z",
+  "fix": 6,
+  "title": "Chunk quality filter + pageNumber/sectionTitle/sourceQuality metadata + low-quality page exclusion",
+  "featureFlag": "assessChunkQuality thresholds",
+  "files": [
+    "backend/src/services/chunkingService.js",
+    "backend/src/services/pageQuality.js",
+    "backend/src/models/Chunk.js",
+    "backend/src/services/semanticIndexService.js"
+  ],
+  "before": {
+    "goldenDocs": 12,
+    "totalChunks": 12,
+    "garbageChunksBeforeFilter": "not measured before filter"
+  },
+  "after": {
+    "docs": 12,
+    "totalChunks": 12,
+    "garbageChunks": 0,
+    "incompleteSentenceChunks": 0,
+    "exactDuplicateChunks": 0,
+    "nearDuplicateChunks": 0,
+    "avgSentenceCompleteness": 1,
+    "avgTextToGarbageRatio": 0.952,
+    "gateTest": {
+      "chunksFromGoodPage": 1,
+      "chunksFromBadPage": 0,
+      "lowQualityPageExcluded": true,
+      "metadata": [
+        {
+          "pageNumber": 1,
+          "sectionTitle": "",
+          "sourceQuality": "ocr_clean"
+        }
+      ]
+    },
+    "ocrRunDiscardedLowQualityChunks": 4
+  },
+  "delta": {
+    "garbageChunks": 0,
+    "nearDuplicateChunks": 0,
+    "avgSentenceCompleteness": 1
+  },
+  "evidence": [
+    "docs/diagnostics/chunking_quality.json"
+  ]
+}

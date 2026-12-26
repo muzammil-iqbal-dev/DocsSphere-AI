@@ -1,0 +1,127 @@
+{
+  "anonymized": true,
+  "note": "Golden-dataset synthetic query/document names only. No user identifiers or document body text are stored in the trace; traceId belongs to a temporary eval user deleted after the run.",
+  "sampleType": "passed",
+  "queryId": 52,
+  "question": "mere kitne documents hain",
+  "category": "metadata",
+  "reason": "Deterministic metadata count query routes to metadata_query and returns library counts without LLM dependence.",
+  "baseline": {
+    "passed": true,
+    "actual_intent": "metadata_query",
+    "actual_type": "metadata",
+    "returned_docs": [
+      "State Transition Notes",
+      "Regular Languages Notes",
+      "Driving Licence",
+      "FYP Defense Slide Deck",
+      "Computer Vision Research Paper",
+      "Monthly Bank Statement",
+      "Muhammad Ali CV",
+      "Degree Academic Transcript"
+    ],
+    "failure_reasons": [],
+    "first_divergence": null,
+    "trace_id": "df272e16-3d07-48d4-ad4c-b3f184aa2127"
+  },
+  "final": {
+    "passed": true,
+    "actual_intent": "metadata_query",
+    "actual_type": "metadata",
+    "returned_docs": [
+      "State Transition Notes",
+      "Regular Languages Notes",
+      "Driving Licence",
+      "FYP Defense Slide Deck",
+      "Computer Vision Research Paper",
+      "Monthly Bank Statement",
+      "Muhammad Ali CV",
+      "Degree Academic Transcript"
+    ],
+    "failure_reasons": [],
+    "first_divergence": null,
+    "trace_id": "912d2d61-263a-41e4-aa95-4ba93fb106fd"
+  },
+  "finalTrace": {
+    "traceId": "912d2d61-263a-41e4-aa95-4ba93fb106fd",
+    "question": "mere kitne documents hain",
+    "intent": "metadata_query",
+    "route": "metadata_query",
+    "routingSource": "rule",
+    "routeAttempts": [
+      {
+        "at": "2026-12-25T21:55:35.302Z",
+        "route": "metadata_query",
+        "source": "rule",
+        "outcome": "selected"
+      }
+    ],
+    "fallbacks": [],
+    "stages": [
+      {
+        "stage": "stage0_guard",
+        "at": "2026-12-25T21:55:35.185Z",
+        "ok": true,
+        "type": null,
+        "status": 200,
+        "language": "roman_ur"
+      },
+      {
+        "stage": "stage1_query_understanding",
+        "at": "2026-12-25T21:55:35.301Z",
+        "source": "rule",
+        "intent": "metadata_query",
+        "resolved_query": "Document count by category",
+        "search_variants": [],
+        "entities": {
+          "doc_types": [],
+          "category": "",
+          "fact_field": "",
+          "person_or_org": "",
+          "date_from": "",
+          "date_to": ""
+        },
+        "confidence": 0.9
+      },
+      {
+        "stage": "stage1_route",
+        "at": "2026-12-25T21:55:35.302Z",
+        "intent": "metadata_query",
+        "source": "rule",
+        "path": "intelligent",
+        "resolved_query": "Document count by category",
+        "variants": [],
+        "entities": {
+          "doc_types": [],
+          "category": "",
+          "fact_field": "",
+          "person_or_org": "",
+          "date_from": "",
+          "date_to": ""
+        },
+        "confidence": 0.9
+      },
+      {
+        "stage": "finalize",
+        "at": "2026-12-25T21:55:35.538Z",
+        "type": "metadata",
+        "fallbackLevel": 0,
+        "verified": true,
+        "sources": 5,
+        "items": 8,
+        "latencyMs": 353
+      }
+    ],
+    "events": [],
+    "verification": null,
+    "retrieval": null,
+    "result": {
+      "type": "metadata",
+      "verified": true,
+      "confidence": 1,
+      "sources": 5
+    },
+    "latencyMs": 353,
+    "createdAt": "2026-12-25T21:55:35.185Z"
+  }
+}

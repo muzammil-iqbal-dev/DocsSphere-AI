@@ -52,6 +52,20 @@ const chunkSchema = new mongoose.Schema(
       type: Number,
       default: 1,
     },
+    pageNumber: {
+      type: Number,
+      default: 1,
+    },
+    sectionTitle: {
+      type: String,
+      default: '',
+    },
+    sourceQuality: {
+      type: String,
+      enum: ['text_clean', 'ocr_clean', 'ocr_low_quality'],
+      default: 'text_clean',
+      index: true,
+    },
     charStart: {
       type: Number,
       default: 0,

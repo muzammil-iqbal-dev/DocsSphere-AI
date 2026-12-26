@@ -414,6 +414,11 @@ class DocumentDetailScreen extends StatelessWidget {
           icon: const Icon(Icons.arrow_back, size: 16),
           label: const Text('Back to Library'),
         ),
+        OutlinedButton.icon(
+          onPressed: () => c.revealDocLocation(d.id, doc: d),
+          icon: const Icon(Icons.folder_open_outlined, size: 16),
+          label: const Text('Show in Folder'),
+        ),
         FilledButton.icon(
           onPressed: () => onEditDoc?.call(d),
           icon: const Icon(Icons.edit, size: 16),

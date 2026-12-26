@@ -1,4 +1,7 @@
 const ragConfig = require('../config/ragConfig');
+const mongoose = require('mongoose');
+const { assessChunkQuality, normalizeOcrText } = require('./pageQuality');
+const traceService = require('./traceService');
 
 class ChunkingService {
   static normalizeText(text) {
@@ -25,8 +28,8 @@ class ChunkingService {
     return Math.max(Math.ceil(words * 1.3), charEst);
   }
 
-  static createChunks(doc, pages = null) {
-    if (!String(doc.text || '').trim()) return [];
+  static createChunks(doc, pages = null, options = {}) {
+    if (!String(doc.text || '').trim() && !(Array.isArray(pages) && pages.length)) return [];
     const cfg = ragConfig.chunking;
     const targetTokens = Math.max(350, Math.min(700, Number(cfg.targetTokens) || 450));
     const maxTokens = Math.max(targetTokens, Math.min(800, Number(cfg.maxTokens) || 700));
@@ -39,9 +42,21 @@ class ChunkingService {
     const sourcePages = pages?.length ? pages : [{ pageNo: 1, text: doc.text }];
     const chunks = [];
     let chunkIndex = 0;
+    let discardedChunks = 0;
+    const skippedPages = [];
 
     for (const page of sourcePages) {
-      const text = String(page.text || '');
+      const lowQualityPage = page.ocrLowQuality === true || (Array.isArray(page.flags) && page.flags.includes('ocr_low_quality'));
+      if (lowQualityPage) {
+        skippedPages.push(page.pageNo || 1);
+        traceService.addEvent('chunk_page_excluded', { pageNo: page.pageNo || 1, reason: 'ocr_low_quality' });
+        continue;
+      }
+      const pageSourceQuality = page.sourceQuality || 'text_clean';
+      let text = String(page.text || '');
+      if (page.isOcr || pageSourceQuality.startsWith('ocr')) {
+        text = normalizeOcrText(text);
+      }
       if (!text.trim()) continue;
       // Preserve headings, table rows, and paragraph boundaries as block boundaries.
       const blocks = [];
@@ -68,11 +83,23 @@ class ChunkingService {
         if (!body.trim()) { group = []; return; }
         prevEnd = end;
         const heading = group.find((g) => g.heading)?.heading || '';
+        const sourceQuality = pageSourceQuality === 'ocr_low_quality' ? 'ocr_low_quality' : pageSourceQuality;
+        const chunkQuality = assessChunkQuality(body, { ocrConfidence: effectiveConfidence, sourceQuality });
+        if (chunkQuality.lowQuality) {
+          discardedChunks++;
+          traceService.addEvent('chunk_discarded', { pageNo: page.pageNo || 1, reasons: chunkQuality.reasons });
+          group = [];
+          return;
+        }
         chunks.push({
+          _id: new mongoose.Types.ObjectId(),
           userId: doc.userId, docId: doc._id, docVersion: doc.docVersion || 1,
           docName: doc.name, docType: doc.type || 'Document', category: doc.category || 'General',
           hidden: doc.hidden || false, deleted: doc.deleted || false, chunkIndex: chunkIndex++,
-          pageNo: page.pageNo || 1, charStart: start, charEnd: end,
+          pageNo: page.pageNo || 1, pageNumber: page.pageNo || 1,
+          sectionTitle: heading || page.title || '',
+          sourceQuality,
+          charStart: start, charEnd: end,
           parentSection: heading,
           textOriginal: body, textNormalized: this.normalizeText(body),
           contextHeader: `[Document: "${doc.name}" | Type: ${doc.type || 'Document'} | Category: ${doc.category || 'General'} | Page: ${page.pageNo || 1}${heading ? ` | Section: ${heading}` : ''}]`,
@@ -131,6 +158,16 @@ class ChunkingService {
         }
       }
       emit();
+    }
+    if (skippedPages.length || discardedChunks) {
+      console.log(`[Chunking] docId=${doc._id || 'n/a'} skippedLowQualityPages=${skippedPages.join(',') || 'none'} discardedLowQualityChunks=${discardedChunks}`);
+    }
+    if (options && typeof options === 'object') {
+      options.stats = {
+        created: chunks.length,
+        discardedChunks,
+        skippedLowQualityPages: skippedPages,
+      };
     }
     return chunks;
   }

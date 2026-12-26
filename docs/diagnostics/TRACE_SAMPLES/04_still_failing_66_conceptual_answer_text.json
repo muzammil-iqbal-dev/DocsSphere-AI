@@ -1,0 +1,491 @@
+{
+  "anonymized": true,
+  "note": "Golden-dataset synthetic query/document names only. No user identifiers or document body text are stored in the trace; traceId belongs to a temporary eval user deleted after the run.",
+  "sampleType": "still_failing",
+  "queryId": 66,
+  "question": "Did I upload any document related to Theory of Automata?",
+  "category": "conceptual",
+  "reason": "Hard assertion failure in offline mode: expected answer text \"not explicitly\" requires generative LLM phrasing; documents retrieved correctly (Regular Languages Notes, State Transition Notes) but Gemini quota was exhausted.",
+  "baseline": {
+    "passed": false,
+    "actual_intent": "find_documents",
+    "actual_type": "not_found",
+    "returned_docs": [],
+    "failure_reasons": [
+      "expected_docs_not_retrieved",
+      "expected_answer_text_missing",
+      "answer_type_mismatch"
+    ],
+    "first_divergence": {
+      "stage": "stage3_retrieval",
+      "detail": "expected docs [\"Regular Languages Notes\",\"State Transition Notes\"] not in returned results"
+    },
+    "trace_id": "e72ac127-a855-4b29-98ee-2e01a1aa8120"
+  },
+  "final": {
+    "passed": false,
+    "actual_intent": "find_documents",
+    "actual_type": "documents",
+    "returned_docs": [
+      "Regular Languages Notes",
+      "State Transition Notes"
+    ],
+    "failure_reasons": [
+      "expected_answer_text_missing"
+    ],
+    "first_divergence": {
+      "stage": "stage5_compose",
+      "detail": "answer text missing expected substring \"not explicitly\""
+    },
+    "trace_id": "28994378-be6f-45e0-aae3-439683bbab89"
+  },
+  "finalTrace": {
+    "traceId": "28994378-be6f-45e0-aae3-439683bbab89",
+    "question": "Did I upload any document related to Theory of Automata?",
+    "intent": "find_documents",
+    "route": "find_documents",
+    "routingSource": "heuristic",
+    "routeAttempts": [
+      {
+        "at": "2026-12-25T21:56:33.737Z",
+        "route": "find_documents",
+        "source": "heuristic",
+        "outcome": "selected"
+      },
+      {
+        "at": "2026-12-25T21:56:33.737Z",
+        "route": "find_documents",
+        "stage": "strict_retrieval",
+        "outcome": "attempted"
+      },
+      {
+        "at": "2026-12-25T21:56:41.511Z",
+        "route": "find_documents",
+        "stage": "strict_retrieval",
+        "outcome": "answered"
+      }
+    ],
+    "fallbacks": [
+      {
+        "at": "2026-12-25T21:56:33.057Z",
+        "stage": "compose",
+        "type": "gemini",
+        "reason": "LLM offline (local_fallback)"
+      },
+      {
+        "at": "2026-12-25T21:56:33.737Z",
+        "stage": "query_understanding",
+        "type": "gemini",
+        "reason": "LLM offline (local_fallback)"
+      },
+      {
+        "at": "2026-12-25T21:56:41.103Z",
+        "stage": "rerank",
+        "type": "gemini",
+        "reason": "LLM offline (local_fallback)"
+      },
+      {
+        "at": "2026-12-25T21:56:41.244Z",
+        "stage": "compose",
+        "type": "gemini",
+        "reason": "LLM offline (local_fallback)"
+      }
+    ],
+    "stages": [
+      {
+        "stage": "stage0_guard",
+        "at": "2026-12-25T21:56:30.066Z",
+        "ok": true,
+        "type": null,
+        "status": 200,
+        "language": "en"
+      },
+      {
+        "stage": "stage5_compose",
+        "at": "2026-12-25T21:56:33.057Z",
+        "source": "fallback_documents",
+        "outcome": "abstained",
+        "chunks": 5
+      },
+      {
+        "stage": "stage1_query_understanding",
+        "at": "2026-12-25T21:56:33.737Z",
+        "source": "heuristic",
+        "intent": "find_documents",
+        "resolved_query": "Did I upload any document related to Theory of Automata?",
+        "search_variants": [
+          "Did I upload any document related to Theory of Automata?",
+          "Did I upload any document related to Theory of automata theory formal languages notes finite-state recognizers state transitions regular",
+          "automata theory formal languages finite-state recognizers state transitions regular languages",
+          "automata theory formal languages finite-state recognizers state transitions regular languages"
+        ],
+        "entities": {
+          "doc_types": [],
+          "category": "",
+          "fact_field": "",
+          "person_or_org": "",
+          "date_from": "",
+          "date_to": ""
+        },
+        "confidence": 0.78
+      },
+      {
+        "stage": "stage1_route",
+        "at": "2026-12-25T21:56:33.737Z",
+        "intent": "find_documents",
+        "source": "heuristic",
+        "path": "intelligent",
+        "resolved_query": "Did I upload any document related to Theory of Automata?",
+        "variants": [
+          "Did I upload any document related to Theory of Automata?",
+          "Did I upload any document related to Theory of automata theory formal languages notes finite-state recognizers state transitions regular",
+          "automata theory formal languages finite-state recognizers state transitions regular languages",
+          "automata theory formal languages finite-state recognizers state transitions regular languages"
+        ],
+        "entities": {
+          "doc_types": [],
+          "category": "",
+          "fact_field": "",
+          "person_or_org": "",
+          "date_from": "",
+          "date_to": ""
+        },
+        "confidence": 0.78
+      },
+      {
+        "stage": "stage3_rerank",
+        "at": "2026-12-25T21:56:41.103Z",
+        "source": "fallback_rrf_order",
+        "candidates": 11,
+        "kept": 11
+      },
+      {
+        "stage": "stage3_retrieval",
+        "at": "2026-12-25T21:56:41.244Z",
+        "relaxed": false,
+        "variants": [
+          "Did I upload any document related to Theory of Automata?",
+          "Did I upload any document related to Theory of automata theory formal languages notes finite-state recognizers state transitions regular",
+          "automata theory formal languages finite-state recognizers state transitions regular languages",
+          "automata theory formal languages finite-state recognizers state transitions regular languages"
+        ],
+        "maxDenseScore": 0.723,
+        "confidence": 0.61,
+        "passedGate": true,
+        "docsReturned": 11,
+        "chunks": 5
+      },
+      {
+        "stage": "stage5_compose",
+        "at": "2026-12-25T21:56:41.511Z",
+        "source": "fallback_documents",
+        "outcome": "documents",
+        "chunks": 5,
+        "items": 2
+      },
+      {
+        "stage": "finalize",
+        "at": "2026-12-25T21:56:41.651Z",
+        "type": "documents",
+        "fallbackLevel": 0,
+        "verified": true,
+        "sources": 2,
+        "items": 2,
+        "latencyMs": 11585
+      }
+    ],
+    "events": [
+      {
+        "kind": "mongo_cross_check",
+        "at": "2026-12-25T21:56:31.636Z",
+        "checked": 10,
+        "dropped": 0
+      },
+      {
+        "kind": "dense_retrieval",
+        "at": "2026-12-25T21:56:31.636Z",
+        "provider": "qdrant",
+        "returned": 10,
+        "afterMongoCrossCheck": 10,
+        "dropped": 0
+      },
+      {
+        "kind": "mongo_cross_check",
+        "at": "2026-12-25T21:56:32.397Z",
+        "checked": 11,
+        "dropped": 0
+      },
+      {
+        "kind": "dense_retrieval",
+        "at": "2026-12-25T21:56:32.397Z",
+        "provider": "qdrant",
+        "returned": 11,
+        "afterMongoCrossCheck": 11,
+        "dropped": 0
+      },
+      {
+        "kind": "mongo_cross_check",
+        "at": "2026-12-25T21:56:34.213Z",
+        "checked": 11,
+        "dropped": 0
+      },
+      {
+        "kind": "dense_retrieval",
+        "at": "2026-12-25T21:56:34.213Z",
+        "provider": "qdrant",
+        "returned": 11,
+        "afterMongoCrossCheck": 11,
+        "dropped": 0
+      },
+      {
+        "kind": "mongo_cross_check",
+        "at": "2026-12-25T21:56:34.223Z",
+        "checked": 10,
+        "dropped": 0
+      },
+      {
+        "kind": "dense_retrieval",
+        "at": "2026-12-25T21:56:34.223Z",
+        "provider": "qdrant",
+        "returned": 10,
+        "afterMongoCrossCheck": 10,
+        "dropped": 0
+      },
+      {
+        "kind": "mongo_cross_check",
+        "at": "2026-12-25T21:56:35.322Z",
+        "checked": 10,
+        "dropped": 0
+      },
+      {
+        "kind": "dense_retrieval",
+        "at": "2026-12-25T21:56:35.322Z",
+        "provider": "qdrant",
+        "returned": 10,
+        "afterMongoCrossCheck": 10,
+        "dropped": 0
+      },
+      {
+        "kind": "mongo_cross_check",
+        "at": "2026-12-25T21:56:35.658Z",
+        "checked": 11,
+        "dropped": 0
+      },
+      {
+        "kind": "dense_retrieval",
+        "at": "2026-12-25T21:56:35.658Z",
+        "provider": "qdrant",
+        "returned": 11,
+        "afterMongoCrossCheck": 11,
+        "dropped": 0
+      },
+      {
+        "kind": "mongo_cross_check",
+        "at": "2026-12-25T21:56:35.912Z",
+        "checked": 10,
+        "dropped": 0
+      },
+      {
+        "kind": "dense_retrieval",
+        "at": "2026-12-25T21:56:35.912Z",
+        "provider": "qdrant",
+        "returned": 10,
+        "afterMongoCrossCheck": 10,
+        "dropped": 0
+      },
+      {
+        "kind": "mongo_cross_check",
+        "at": "2026-12-25T21:56:36.357Z",
+        "checked": 10,
+        "dropped": 0
+      },
+      {
+        "kind": "dense_retrieval",
+        "at": "2026-12-25T21:56:36.357Z",
+        "provider": "qdrant",
+        "returned": 10,
+        "afterMongoCrossCheck": 10,
+        "dropped": 0
+      },
+      {
+        "kind": "mongo_cross_check",
+        "at": "2026-12-25T21:56:36.627Z",
+        "checked": 11,
+        "dropped": 0
+      },
+      {
+        "kind": "dense_retrieval",
+        "at": "2026-12-25T21:56:36.627Z",
+        "provider": "qdrant",
+        "returned": 11,
+        "afterMongoCrossCheck": 11,
+        "dropped": 0
+      },
+      {
+        "kind": "mongo_cross_check",
+        "at": "2026-12-25T21:56:40.037Z",
+        "checked": 11,
+        "dropped": 0
+      },
+      {
+        "kind": "dense_retrieval",
+        "at": "2026-12-25T21:56:40.037Z",
+        "provider": "qdrant",
+        "returned": 11,
+        "afterMongoCrossCheck": 11,
+        "dropped": 0
+      }
+    ],
+    "verification": null,
+    "retrieval": {
+      "relaxed": false,
+      "variants": [
+        "Did I upload any document related to Theory of Automata?",
+        "Did I upload any document related to Theory of automata theory formal languages notes finite-state recognizers state transitions regular",
+        "automata theory formal languages finite-state recognizers state transitions regular languages",
+        "automata theory formal languages finite-state recognizers state transitions regular languages"
+      ],
+      "maxDenseScore": 0.723,
+      "confidence": 0.61,
+      "passedGate": true,
+      "docs": [
+        {
+          "docId": "6b2ee5d779ab38474b0f55e1",
+          "docName": "Regular Languages Notes",
+          "rerankScore": 1,
+          "boostedScore": 0.0798
+        },
+        {
+          "docId": "6b2ee5d879ab38474b0f55e5",
+          "docName": "State Transition Notes",
+          "rerankScore": 1,
+          "boostedScore": 0.0783
+        },
+        {
+          "docId": "6b2ee5d679ab38474b0f55d7",
+          "docName": "FYP Defense Slide Deck",
+          "rerankScore": 1,
+          "boostedScore": 0.0757
+        },
+        {
+          "docId": "6b2ee5d679ab38474b0f55d3",
+          "docName": "Computer Vision Research Paper",
+          "rerankScore": 1,
+          "boostedScore": 0.0734
+        },
+        {
+          "docId": "6b2ee5d479ab38474b0f55c0",
+          "docName": "Degree Academic Transcript",
+          "rerankScore": 1,
+          "boostedScore": 0.0733
+        }
+      ],
+      "chunks": [
+        {
+          "chunkId": "6b2ee5d779ab38474b0f55e3",
+          "docId": "6b2ee5d779ab38474b0f55e1",
+          "docName": "Regular Languages Notes",
+          "pageNo": 1,
+          "sourceQuality": "text_clean",
+          "denseScore": 0.723,
+          "bm25Score": 1,
+          "variants": [
+            "Did I upload any document related to Theory of Automata?",
+            "Did I upload any document related to Theory of automata theory formal languages notes finite-state recognizers state transitions regular",
+            "automata theory formal languages finite-state recognizers state transitions regular languages"
+          ]
+        },
+        {
+          "chunkId": "6b2ee5d879ab38474b0f55e7",
+          "docId": "6b2ee5d879ab38474b0f55e5",
+          "docName": "State Transition Notes",
+          "pageNo": 1,
+          "sourceQuality": "text_clean",
+          "denseScore": 0.7129,
+          "bm25Score": 0.5220183882720839,
+          "variants": [
+            "Did I upload any document related to Theory of Automata?",
+            "Did I upload any document related to Theory of automata theory formal languages notes finite-state recognizers state transitions regular",
+            "automata theory formal languages finite-state recognizers state transitions regular languages"
+          ]
+        },
+        {
+          "chunkId": "6b2ee5d679ab38474b0f55d9",
+          "docId": "6b2ee5d679ab38474b0f55d7",
+          "docName": "FYP Defense Slide Deck",
+          "pageNo": 1,
+          "sourceQuality": "text_clean",
+          "denseScore": 0.6344,
+          "bm25Score": 0.02452634319773109,
+          "variants": [
+            "Did I upload any document related to Theory of Automata?",
+            "Did I upload any document related to Theory of automata theory formal languages notes finite-state recognizers state transitions regular",
+            "automata theory formal languages finite-state recognizers state transitions regular languages"
+          ]
+        },
+        {
+          "chunkId": "6b2ee5d679ab38474b0f55d5",
+          "docId": "6b2ee5d679ab38474b0f55d3",
+          "docName": "Computer Vision Research Paper",
+          "pageNo": 1,
+          "sourceQuality": "text_clean",
+          "denseScore": 0.579,
+          "bm25Score": 0.3280837184564354,
+          "variants": [
+            "Did I upload any document related to Theory of Automata?",
+            "Did I upload any document related to Theory of automata theory formal languages notes finite-state recognizers state transitions regular",
+            "automata theory formal languages finite-state recognizers state transitions regular languages"
+          ]
+        },
+        {
+          "chunkId": "6b2ee5d479ab38474b0f55c2",
+          "docId": "6b2ee5d479ab38474b0f55c0",
+          "docName": "Degree Academic Transcript",
+          "pageNo": 1,
+          "sourceQuality": "text_clean",
+          "denseScore": 0.6083,
+          "bm25Score": 0.6988643580241356,
+          "variants": [
+            "Did I upload any document related to Theory of Automata?",
+            "Did I upload any document related to Theory of automata theory formal languages notes finite-state recognizers state transitions regular",
+            "automata theory formal languages finite-state recognizers state transitions regular languages"
+          ]
+        }
+      ],
+      "variantDebug": [
+        {
+          "variant": "Did I upload any document related to Theory of Automata?",
+          "status": "ok",
+          "returned": 11,
+          "maxDenseScore": 0.6344
+        },
+        {
+          "variant": "Did I upload any document related to Theory of automata theory formal languages notes finite-state recognizers state transitions regular",
+          "status": "ok",
+          "returned": 11,
+          "maxDenseScore": 0.6801
+        },
+        {
+          "variant": "automata theory formal languages finite-state recognizers state transitions regular languages",
+          "status": "ok",
+          "returned": 11,
+          "maxDenseScore": 0.723
+        },
+        {
+          "variant": "automata theory formal languages finite-state recognizers state transitions regular languages",
+          "status": "ok",
+          "returned": 11,
+          "maxDenseScore": 0.723
+        }
+      ]
+    },
+    "result": {
+      "type": "documents",
+      "verified": true,
+      "confidence": 0.61,
+      "sources": 2
+    },
+    "latencyMs": 11585,
+    "createdAt": "2026-12-25T21:56:30.066Z"
+  }
+}

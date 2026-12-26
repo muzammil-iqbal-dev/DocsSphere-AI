@@ -1,0 +1,415 @@
+{
+  "anonymized": true,
+  "note": "Golden-dataset synthetic query/document names only. No user identifiers or document body text are stored in the trace; traceId belongs to a temporary eval user deleted after the run.",
+  "sampleType": "fixed",
+  "queryId": 11,
+  "question": "Summarize my computer vision research paper",
+  "category": "english",
+  "reason": "Baseline routed summarize_doc as find_documents via LLM/fast-path; deterministic rule router + rule precedence now returns summarize_doc/summary.",
+  "baseline": {
+    "passed": false,
+    "actual_intent": "find_documents",
+    "actual_type": "documents",
+    "returned_docs": [
+      "Computer Vision Research Paper"
+    ],
+    "failure_reasons": [
+      "intent_mismatch",
+      "answer_type_mismatch"
+    ],
+    "first_divergence": {
+      "stage": "stage1_intent_routing",
+      "detail": "expected=summarize_doc actual=find_documents"
+    },
+    "trace_id": "8b602b32-9336-4f56-9d09-5a0613226601"
+  },
+  "final": {
+    "passed": true,
+    "actual_intent": "summarize_doc",
+    "actual_type": "summary",
+    "returned_docs": [
+      "Computer Vision Research Paper"
+    ],
+    "failure_reasons": [],
+    "first_divergence": null,
+    "trace_id": "f8301c36-b264-46a8-bcb1-0acb7afca374"
+  },
+  "finalTrace": {
+    "traceId": "f8301c36-b264-46a8-bcb1-0acb7afca374",
+    "question": "Summarize my computer vision research paper",
+    "intent": "summarize_doc",
+    "route": "summarize_doc",
+    "routingSource": "rule",
+    "routeAttempts": [
+      {
+        "at": "2026-12-25T21:54:18.477Z",
+        "route": "summarize_doc",
+        "source": "rule",
+        "outcome": "selected"
+      }
+    ],
+    "fallbacks": [
+      {
+        "at": "2026-12-25T21:54:20.387Z",
+        "stage": "rerank",
+        "type": "gemini",
+        "reason": "LLM offline (local_fallback)"
+      }
+    ],
+    "stages": [
+      {
+        "stage": "stage0_guard",
+        "at": "2026-12-25T21:54:18.360Z",
+        "ok": true,
+        "type": null,
+        "status": 200,
+        "language": "en"
+      },
+      {
+        "stage": "stage1_query_understanding",
+        "at": "2026-12-25T21:54:18.477Z",
+        "source": "rule",
+        "intent": "summarize_doc",
+        "resolved_query": "Summarize my computer vision research paper",
+        "search_variants": [
+          "Summarize my computer vision research paper",
+          "summarize summary my computer vision research paper",
+          "research paper"
+        ],
+        "entities": {
+          "doc_types": [
+            "research paper"
+          ],
+          "category": "Research",
+          "fact_field": "",
+          "person_or_org": "",
+          "date_from": "",
+          "date_to": ""
+        },
+        "confidence": 0.85
+      },
+      {
+        "stage": "stage1_route",
+        "at": "2026-12-25T21:54:18.477Z",
+        "intent": "summarize_doc",
+        "source": "rule",
+        "path": "intelligent",
+        "resolved_query": "Summarize my computer vision research paper",
+        "variants": [
+          "Summarize my computer vision research paper",
+          "summarize summary my computer vision research paper",
+          "research paper"
+        ],
+        "entities": {
+          "doc_types": [
+            "research paper"
+          ],
+          "category": "Research",
+          "fact_field": "",
+          "person_or_org": "",
+          "date_from": "",
+          "date_to": ""
+        },
+        "confidence": 0.85
+      },
+      {
+        "stage": "stage3_rerank",
+        "at": "2026-12-25T21:54:20.387Z",
+        "source": "fallback_rrf_order",
+        "candidates": 11,
+        "kept": 11
+      },
+      {
+        "stage": "stage3_retrieval",
+        "at": "2026-12-25T21:54:20.514Z",
+        "relaxed": false,
+        "variants": [
+          "Summarize my computer vision research paper",
+          "summarize summary my computer vision research paper",
+          "research paper",
+          "research paper"
+        ],
+        "maxDenseScore": 0.7761,
+        "confidence": 0.64,
+        "passedGate": true,
+        "docsReturned": 11,
+        "chunks": 5
+      },
+      {
+        "stage": "finalize",
+        "at": "2026-12-25T21:54:21.104Z",
+        "type": "summary",
+        "fallbackLevel": 0,
+        "verified": true,
+        "sources": 1,
+        "items": 1,
+        "latencyMs": 2744
+      }
+    ],
+    "events": [
+      {
+        "kind": "mongo_cross_check",
+        "at": "2026-12-25T21:54:18.778Z",
+        "checked": 11,
+        "dropped": 0
+      },
+      {
+        "kind": "dense_retrieval",
+        "at": "2026-12-25T21:54:18.778Z",
+        "provider": "qdrant",
+        "returned": 11,
+        "afterMongoCrossCheck": 11,
+        "dropped": 0
+      },
+      {
+        "kind": "mongo_cross_check",
+        "at": "2026-12-25T21:54:18.780Z",
+        "checked": 10,
+        "dropped": 0
+      },
+      {
+        "kind": "dense_retrieval",
+        "at": "2026-12-25T21:54:18.780Z",
+        "provider": "qdrant",
+        "returned": 10,
+        "afterMongoCrossCheck": 10,
+        "dropped": 0
+      },
+      {
+        "kind": "mongo_cross_check",
+        "at": "2026-12-25T21:54:19.316Z",
+        "checked": 11,
+        "dropped": 0
+      },
+      {
+        "kind": "dense_retrieval",
+        "at": "2026-12-25T21:54:19.316Z",
+        "provider": "qdrant",
+        "returned": 11,
+        "afterMongoCrossCheck": 11,
+        "dropped": 0
+      },
+      {
+        "kind": "mongo_cross_check",
+        "at": "2026-12-25T21:54:19.693Z",
+        "checked": 10,
+        "dropped": 0
+      },
+      {
+        "kind": "dense_retrieval",
+        "at": "2026-12-25T21:54:19.693Z",
+        "provider": "qdrant",
+        "returned": 10,
+        "afterMongoCrossCheck": 10,
+        "dropped": 0
+      },
+      {
+        "kind": "mongo_cross_check",
+        "at": "2026-12-25T21:54:20.026Z",
+        "checked": 11,
+        "dropped": 0
+      },
+      {
+        "kind": "dense_retrieval",
+        "at": "2026-12-25T21:54:20.026Z",
+        "provider": "qdrant",
+        "returned": 11,
+        "afterMongoCrossCheck": 11,
+        "dropped": 0
+      },
+      {
+        "kind": "mongo_cross_check",
+        "at": "2026-12-25T21:54:20.037Z",
+        "checked": 10,
+        "dropped": 0
+      },
+      {
+        "kind": "dense_retrieval",
+        "at": "2026-12-25T21:54:20.037Z",
+        "provider": "qdrant",
+        "returned": 10,
+        "afterMongoCrossCheck": 10,
+        "dropped": 0
+      },
+      {
+        "kind": "mongo_cross_check",
+        "at": "2026-12-25T21:54:20.040Z",
+        "checked": 10,
+        "dropped": 0
+      },
+      {
+        "kind": "dense_retrieval",
+        "at": "2026-12-25T21:54:20.040Z",
+        "provider": "qdrant",
+        "returned": 10,
+        "afterMongoCrossCheck": 10,
+        "dropped": 0
+      },
+      {
+        "kind": "mongo_cross_check",
+        "at": "2026-12-25T21:54:20.262Z",
+        "checked": 11,
+        "dropped": 0
+      },
+      {
+        "kind": "dense_retrieval",
+        "at": "2026-12-25T21:54:20.262Z",
+        "provider": "qdrant",
+        "returned": 11,
+        "afterMongoCrossCheck": 11,
+        "dropped": 0
+      }
+    ],
+    "verification": null,
+    "retrieval": {
+      "relaxed": false,
+      "variants": [
+        "Summarize my computer vision research paper",
+        "summarize summary my computer vision research paper",
+        "research paper",
+        "research paper"
+      ],
+      "maxDenseScore": 0.7761,
+      "confidence": 0.64,
+      "passedGate": true,
+      "docs": [
+        {
+          "docId": "6b2ee5d679ab38474b0f55d3",
+          "docName": "Computer Vision Research Paper",
+          "rerankScore": 1,
+          "boostedScore": 0.1161
+        },
+        {
+          "docId": "6b2ee5d679ab38474b0f55d7",
+          "docName": "FYP Defense Slide Deck",
+          "rerankScore": 1,
+          "boostedScore": 0.0773
+        },
+        {
+          "docId": "6b2ee5d779ab38474b0f55e1",
+          "docName": "Regular Languages Notes",
+          "rerankScore": 1,
+          "boostedScore": 0.0751
+        },
+        {
+          "docId": "6b2ee5d879ab38474b0f55e5",
+          "docName": "State Transition Notes",
+          "rerankScore": 1,
+          "boostedScore": 0.0749
+        },
+        {
+          "docId": "6b2ee5d479ab38474b0f55c0",
+          "docName": "Degree Academic Transcript",
+          "rerankScore": 1,
+          "boostedScore": 0.0749
+        }
+      ],
+      "chunks": [
+        {
+          "chunkId": "6b2ee5d679ab38474b0f55d5",
+          "docId": "6b2ee5d679ab38474b0f55d3",
+          "docName": "Computer Vision Research Paper",
+          "pageNo": 1,
+          "sourceQuality": "text_clean",
+          "denseScore": 0.7761,
+          "bm25Score": 1,
+          "variants": [
+            "Summarize my computer vision research paper",
+            "summarize summary my computer vision research paper",
+            "research paper"
+          ]
+        },
+        {
+          "chunkId": "6b2ee5d679ab38474b0f55d9",
+          "docId": "6b2ee5d679ab38474b0f55d7",
+          "docName": "FYP Defense Slide Deck",
+          "pageNo": 1,
+          "sourceQuality": "text_clean",
+          "denseScore": 0.6397,
+          "bm25Score": 0.03290973069858663,
+          "variants": [
+            "Summarize my computer vision research paper",
+            "summarize summary my computer vision research paper",
+            "research paper"
+          ]
+        },
+        {
+          "chunkId": "6b2ee5d779ab38474b0f55e3",
+          "docId": "6b2ee5d779ab38474b0f55e1",
+          "docName": "Regular Languages Notes",
+          "pageNo": 1,
+          "sourceQuality": "text_clean",
+          "denseScore": 0.6289,
+          "bm25Score": 0,
+          "variants": [
+            "Summarize my computer vision research paper",
+            "summarize summary my computer vision research paper",
+            "research paper"
+          ]
+        },
+        {
+          "chunkId": "6b2ee5d879ab38474b0f55e7",
+          "docId": "6b2ee5d879ab38474b0f55e5",
+          "docName": "State Transition Notes",
+          "pageNo": 1,
+          "sourceQuality": "text_clean",
+          "denseScore": 0.6209,
+          "bm25Score": 0,
+          "variants": [
+            "Summarize my computer vision research paper",
+            "summarize summary my computer vision research paper",
+            "research paper"
+          ]
+        },
+        {
+          "chunkId": "6b2ee5d479ab38474b0f55c2",
+          "docId": "6b2ee5d479ab38474b0f55c0",
+          "docName": "Degree Academic Transcript",
+          "pageNo": 1,
+          "sourceQuality": "text_clean",
+          "denseScore": 0.6194,
+          "bm25Score": 0.04193428751561303,
+          "variants": [
+            "Summarize my computer vision research paper",
+            "summarize summary my computer vision research paper",
+            "research paper"
+          ]
+        }
+      ],
+      "variantDebug": [
+        {
+          "variant": "Summarize my computer vision research paper",
+          "status": "ok",
+          "returned": 11,
+          "maxDenseScore": 0.7761
+        },
+        {
+          "variant": "summarize summary my computer vision research paper",
+          "status": "ok",
+          "returned": 11,
+          "maxDenseScore": 0.7688
+        },
+        {
+          "variant": "research paper",
+          "status": "ok",
+          "returned": 11,
+          "maxDenseScore": 0.6592
+        },
+        {
+          "variant": "research paper",
+          "status": "ok",
+          "returned": 11,
+          "maxDenseScore": 0.6592
+        }
+      ]
+    },
+    "result": {
+      "type": "summary",
+      "verified": true,
+      "confidence": 0.85,
+      "sources": 1
+    },
+    "latencyMs": 2744,
+    "createdAt": "2026-12-25T21:54:18.360Z"
+  }
+}

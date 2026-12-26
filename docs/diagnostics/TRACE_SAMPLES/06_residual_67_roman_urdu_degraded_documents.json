@@ -1,0 +1,445 @@
+{
+  "anonymized": true,
+  "note": "Golden-dataset synthetic query/document names only. No user identifiers or document body text are stored in the trace; traceId belongs to a temporary eval user deleted after the run.",
+  "sampleType": "residual_degraded",
+  "queryId": 67,
+  "question": "meri automata theory wali file dikhao",
+  "category": "roman_urdu",
+  "reason": "Previously failed strict doc-type filtering; now retrieves Regular Languages Notes and returns documents. Passes answer_or_docs assertion but no direct grounded answer in offline mode.",
+  "baseline": {
+    "passed": false,
+    "actual_intent": "find_documents",
+    "actual_type": "not_found",
+    "returned_docs": [],
+    "failure_reasons": [
+      "expected_docs_not_retrieved",
+      "answer_type_mismatch"
+    ],
+    "first_divergence": {
+      "stage": "stage3_retrieval",
+      "detail": "expected docs [\"Regular Languages Notes\"] not in returned results"
+    },
+    "trace_id": "65df2c63-b417-49d0-b351-58f263aec777"
+  },
+  "final": {
+    "passed": true,
+    "actual_intent": "find_documents",
+    "actual_type": "documents",
+    "returned_docs": [
+      "Regular Languages Notes",
+      "State Transition Notes",
+      "Monthly Bank Statement"
+    ],
+    "failure_reasons": [],
+    "first_divergence": null,
+    "trace_id": "f6175433-1e63-40af-8697-4745a3ac5b32"
+  },
+  "finalTrace": {
+    "traceId": "f6175433-1e63-40af-8697-4745a3ac5b32",
+    "question": "meri automata theory wali file dikhao",
+    "intent": "find_documents",
+    "route": "find_documents",
+    "routingSource": "heuristic",
+    "routeAttempts": [
+      {
+        "at": "2026-12-25T21:56:43.521Z",
+        "route": "find_documents",
+        "source": "heuristic",
+        "outcome": "selected"
+      },
+      {
+        "at": "2026-12-25T21:56:43.521Z",
+        "route": "find_documents",
+        "stage": "strict_retrieval",
+        "outcome": "attempted"
+      },
+      {
+        "at": "2026-12-25T21:56:46.855Z",
+        "route": "find_documents",
+        "stage": "strict_retrieval",
+        "outcome": "answered"
+      }
+    ],
+    "fallbacks": [
+      {
+        "at": "2026-12-25T21:56:43.520Z",
+        "stage": "query_understanding",
+        "type": "gemini",
+        "reason": "LLM offline (local_fallback)"
+      },
+      {
+        "at": "2026-12-25T21:56:46.026Z",
+        "stage": "rerank",
+        "type": "gemini",
+        "reason": "LLM offline (local_fallback)"
+      },
+      {
+        "at": "2026-12-25T21:56:46.165Z",
+        "stage": "compose",
+        "type": "gemini",
+        "reason": "LLM offline (local_fallback)"
+      }
+    ],
+    "stages": [
+      {
+        "stage": "stage0_guard",
+        "at": "2026-12-25T21:56:42.744Z",
+        "ok": true,
+        "type": null,
+        "status": 200,
+        "language": "roman_ur"
+      },
+      {
+        "stage": "stage1_query_understanding",
+        "at": "2026-12-25T21:56:43.521Z",
+        "source": "heuristic",
+        "intent": "find_documents",
+        "resolved_query": "meri automata theory wali file dikhao",
+        "search_variants": [
+          "meri automata theory wali file dikhao",
+          "automata theory formal languages notes file show finite-state recognizers state transitions regular",
+          "automata theory formal languages finite-state recognizers state transitions regular languages",
+          "automata theory formal languages finite-state recognizers state transitions regular languages"
+        ],
+        "entities": {
+          "doc_types": [],
+          "category": "",
+          "fact_field": "",
+          "person_or_org": "",
+          "date_from": "",
+          "date_to": ""
+        },
+        "confidence": 0.78
+      },
+      {
+        "stage": "stage1_route",
+        "at": "2026-12-25T21:56:43.521Z",
+        "intent": "find_documents",
+        "source": "heuristic",
+        "path": "intelligent",
+        "resolved_query": "meri automata theory wali file dikhao",
+        "variants": [
+          "meri automata theory wali file dikhao",
+          "automata theory formal languages notes file show finite-state recognizers state transitions regular",
+          "automata theory formal languages finite-state recognizers state transitions regular languages",
+          "automata theory formal languages finite-state recognizers state transitions regular languages"
+        ],
+        "entities": {
+          "doc_types": [],
+          "category": "",
+          "fact_field": "",
+          "person_or_org": "",
+          "date_from": "",
+          "date_to": ""
+        },
+        "confidence": 0.78
+      },
+      {
+        "stage": "stage3_rerank",
+        "at": "2026-12-25T21:56:46.026Z",
+        "source": "fallback_rrf_order",
+        "candidates": 11,
+        "kept": 11
+      },
+      {
+        "stage": "stage3_retrieval",
+        "at": "2026-12-25T21:56:46.164Z",
+        "relaxed": false,
+        "variants": [
+          "meri automata theory wali file dikhao",
+          "automata theory formal languages notes file show finite-state recognizers state transitions regular",
+          "automata theory formal languages finite-state recognizers state transitions regular languages",
+          "automata theory formal languages finite-state recognizers state transitions regular languages"
+        ],
+        "maxDenseScore": 0.7779,
+        "confidence": 0.64,
+        "passedGate": true,
+        "docsReturned": 11,
+        "chunks": 5
+      },
+      {
+        "stage": "stage5_compose",
+        "at": "2026-12-25T21:56:46.855Z",
+        "source": "fallback_documents",
+        "outcome": "documents",
+        "chunks": 5,
+        "items": 3
+      },
+      {
+        "stage": "finalize",
+        "at": "2026-12-25T21:56:46.998Z",
+        "type": "documents",
+        "fallbackLevel": 0,
+        "verified": true,
+        "sources": 3,
+        "items": 3,
+        "latencyMs": 4254
+      }
+    ],
+    "events": [
+      {
+        "kind": "mongo_cross_check",
+        "at": "2026-12-25T21:56:43.832Z",
+        "checked": 10,
+        "dropped": 0
+      },
+      {
+        "kind": "dense_retrieval",
+        "at": "2026-12-25T21:56:43.832Z",
+        "provider": "qdrant",
+        "returned": 10,
+        "afterMongoCrossCheck": 10,
+        "dropped": 0
+      },
+      {
+        "kind": "mongo_cross_check",
+        "at": "2026-12-25T21:56:43.856Z",
+        "checked": 10,
+        "dropped": 0
+      },
+      {
+        "kind": "dense_retrieval",
+        "at": "2026-12-25T21:56:43.856Z",
+        "provider": "qdrant",
+        "returned": 10,
+        "afterMongoCrossCheck": 10,
+        "dropped": 0
+      },
+      {
+        "kind": "mongo_cross_check",
+        "at": "2026-12-25T21:56:43.862Z",
+        "checked": 10,
+        "dropped": 0
+      },
+      {
+        "kind": "dense_retrieval",
+        "at": "2026-12-25T21:56:43.862Z",
+        "provider": "qdrant",
+        "returned": 10,
+        "afterMongoCrossCheck": 10,
+        "dropped": 0
+      },
+      {
+        "kind": "mongo_cross_check",
+        "at": "2026-12-25T21:56:44.027Z",
+        "checked": 11,
+        "dropped": 0
+      },
+      {
+        "kind": "dense_retrieval",
+        "at": "2026-12-25T21:56:44.027Z",
+        "provider": "qdrant",
+        "returned": 11,
+        "afterMongoCrossCheck": 11,
+        "dropped": 0
+      },
+      {
+        "kind": "mongo_cross_check",
+        "at": "2026-12-25T21:56:44.386Z",
+        "checked": 11,
+        "dropped": 0
+      },
+      {
+        "kind": "dense_retrieval",
+        "at": "2026-12-25T21:56:44.386Z",
+        "provider": "qdrant",
+        "returned": 11,
+        "afterMongoCrossCheck": 11,
+        "dropped": 0
+      },
+      {
+        "kind": "mongo_cross_check",
+        "at": "2026-12-25T21:56:44.563Z",
+        "checked": 11,
+        "dropped": 0
+      },
+      {
+        "kind": "dense_retrieval",
+        "at": "2026-12-25T21:56:44.563Z",
+        "provider": "qdrant",
+        "returned": 11,
+        "afterMongoCrossCheck": 11,
+        "dropped": 0
+      },
+      {
+        "kind": "mongo_cross_check",
+        "at": "2026-12-25T21:56:44.912Z",
+        "checked": 11,
+        "dropped": 0
+      },
+      {
+        "kind": "dense_retrieval",
+        "at": "2026-12-25T21:56:44.912Z",
+        "provider": "qdrant",
+        "returned": 11,
+        "afterMongoCrossCheck": 11,
+        "dropped": 0
+      },
+      {
+        "kind": "mongo_cross_check",
+        "at": "2026-12-25T21:56:45.765Z",
+        "checked": 10,
+        "dropped": 0
+      },
+      {
+        "kind": "dense_retrieval",
+        "at": "2026-12-25T21:56:45.765Z",
+        "provider": "qdrant",
+        "returned": 10,
+        "afterMongoCrossCheck": 10,
+        "dropped": 0
+      }
+    ],
+    "verification": null,
+    "retrieval": {
+      "relaxed": false,
+      "variants": [
+        "meri automata theory wali file dikhao",
+        "automata theory formal languages notes file show finite-state recognizers state transitions regular",
+        "automata theory formal languages finite-state recognizers state transitions regular languages",
+        "automata theory formal languages finite-state recognizers state transitions regular languages"
+      ],
+      "maxDenseScore": 0.7779,
+      "confidence": 0.64,
+      "passedGate": true,
+      "docs": [
+        {
+          "docId": "6b2ee5d779ab38474b0f55e1",
+          "docName": "Regular Languages Notes",
+          "rerankScore": 1,
+          "boostedScore": 0.0811
+        },
+        {
+          "docId": "6b2ee5d879ab38474b0f55e5",
+          "docName": "State Transition Notes",
+          "rerankScore": 1,
+          "boostedScore": 0.0796
+        },
+        {
+          "docId": "6b2ee5d579ab38474b0f55cd",
+          "docName": "Monthly Bank Statement",
+          "rerankScore": 1,
+          "boostedScore": 0.0741
+        },
+        {
+          "docId": "6b2ee5d679ab38474b0f55db",
+          "docName": "Driving Licence",
+          "rerankScore": 1,
+          "boostedScore": 0.0731
+        },
+        {
+          "docId": "6b2ee5d679ab38474b0f55d7",
+          "docName": "FYP Defense Slide Deck",
+          "rerankScore": 1,
+          "boostedScore": 0.0729
+        }
+      ],
+      "chunks": [
+        {
+          "chunkId": "6b2ee5d779ab38474b0f55e3",
+          "docId": "6b2ee5d779ab38474b0f55e1",
+          "docName": "Regular Languages Notes",
+          "pageNo": 1,
+          "sourceQuality": "text_clean",
+          "denseScore": 0.7779,
+          "bm25Score": 1,
+          "variants": [
+            "meri automata theory wali file dikhao",
+            "automata theory formal languages notes file show finite-state recognizers state transitions regular",
+            "automata theory formal languages finite-state recognizers state transitions regular languages"
+          ]
+        },
+        {
+          "chunkId": "6b2ee5d879ab38474b0f55e7",
+          "docId": "6b2ee5d879ab38474b0f55e5",
+          "docName": "State Transition Notes",
+          "pageNo": 1,
+          "sourceQuality": "text_clean",
+          "denseScore": 0.7558,
+          "bm25Score": 0.42825945551822764,
+          "variants": [
+            "meri automata theory wali file dikhao",
+            "automata theory formal languages notes file show finite-state recognizers state transitions regular",
+            "automata theory formal languages finite-state recognizers state transitions regular languages"
+          ]
+        },
+        {
+          "chunkId": "6b2ee5d579ab38474b0f55cf",
+          "docId": "6b2ee5d579ab38474b0f55cd",
+          "docName": "Monthly Bank Statement",
+          "pageNo": 1,
+          "sourceQuality": "text_clean",
+          "denseScore": 0.591,
+          "bm25Score": 0.04467299390221695,
+          "variants": [
+            "meri automata theory wali file dikhao",
+            "automata theory formal languages notes file show finite-state recognizers state transitions regular",
+            "automata theory formal languages finite-state recognizers state transitions regular languages"
+          ]
+        },
+        {
+          "chunkId": "6b2ee5d679ab38474b0f55dd",
+          "docId": "6b2ee5d679ab38474b0f55db",
+          "docName": "Driving Licence",
+          "pageNo": 1,
+          "sourceQuality": "text_clean",
+          "denseScore": 0.6023,
+          "bm25Score": 0,
+          "variants": [
+            "meri automata theory wali file dikhao",
+            "automata theory formal languages notes file show finite-state recognizers state transitions regular",
+            "automata theory formal languages finite-state recognizers state transitions regular languages"
+          ]
+        },
+        {
+          "chunkId": "6b2ee5d679ab38474b0f55d9",
+          "docId": "6b2ee5d679ab38474b0f55d7",
+          "docName": "FYP Defense Slide Deck",
+          "pageNo": 1,
+          "sourceQuality": "text_clean",
+          "denseScore": 0.5906,
+          "bm25Score": 0,
+          "variants": [
+            "meri automata theory wali file dikhao",
+            "automata theory formal languages notes file show finite-state recognizers state transitions regular",
+            "automata theory formal languages finite-state recognizers state transitions regular languages"
+          ]
+        }
+      ],
+      "variantDebug": [
+        {
+          "variant": "meri automata theory wali file dikhao",
+          "status": "ok",
+          "returned": 11,
+          "maxDenseScore": 0.6586
+        },
+        {
+          "variant": "automata theory formal languages notes file show finite-state recognizers state transitions regular",
+          "status": "ok",
+          "returned": 11,
+          "maxDenseScore": 0.7779
+        },
+        {
+          "variant": "automata theory formal languages finite-state recognizers state transitions regular languages",
+          "status": "ok",
+          "returned": 11,
+          "maxDenseScore": 0.723
+        },
+        {
+          "variant": "automata theory formal languages finite-state recognizers state transitions regular languages",
+          "status": "ok",
+          "returned": 11,
+          "maxDenseScore": 0.723
+        }
+      ]
+    },
+    "result": {
+      "type": "documents",
+      "verified": true,
+      "confidence": 0.64,
+      "sources": 3
+    },
+    "latencyMs": 4254,
+    "createdAt": "2026-12-25T21:56:42.744Z"
+  }
+}

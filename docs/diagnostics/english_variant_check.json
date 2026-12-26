@@ -1,0 +1,821 @@
+{
+  "generatedAt": "2026-12-25T21:59:14.876Z",
+  "queriesChecked": 71,
+  "englishVariantPresentCount": 65,
+  "englishVariantPresentPct": 91.55,
+  "urduOrRomanQueriesChecked": 21,
+  "urduOrRomanWithEnglishVariantPct": 100,
+  "missingRows": [
+    {
+      "id": 41,
+      "question": "hello",
+      "category": "help",
+      "intent": "help",
+      "englishVariantPresent": false,
+      "englishVariants": []
+    },
+    {
+      "id": 42,
+      "question": "help",
+      "category": "help",
+      "intent": "help",
+      "englishVariantPresent": false,
+      "englishVariants": []
+    },
+    {
+      "id": 52,
+      "question": "mere kitne documents hain",
+      "category": "metadata",
+      "intent": "metadata_query",
+      "englishVariantPresent": false,
+      "englishVariants": []
+    },
+    {
+      "id": 53,
+      "question": "How many documents do I have?",
+      "category": "metadata",
+      "intent": "metadata_query",
+      "englishVariantPresent": false,
+      "englishVariants": []
+    },
+    {
+      "id": 54,
+      "question": "Show my latest uploads",
+      "category": "metadata",
+      "intent": "metadata_query",
+      "englishVariantPresent": false,
+      "englishVariants": []
+    },
+    {
+      "id": 55,
+      "question": "Which documents need manual review?",
+      "category": "metadata",
+      "intent": "metadata_query",
+      "englishVariantPresent": false,
+      "englishVariants": []
+    }
+  ],
+  "rows": [
+    {
+      "id": 1,
+      "question": "When does my passport expire?",
+      "category": "english",
+      "intent": "fact_question",
+      "englishVariantPresent": true,
+      "englishVariants": [
+        "When does my passport expire?",
+        "When does my passport expiry date Identity"
+      ]
+    },
+    {
+      "id": 2,
+      "question": "What is my passport number?",
+      "category": "english",
+      "intent": "fact_question",
+      "englishVariantPresent": true,
+      "englishVariants": [
+        "What is my passport number?",
+        "What is my passport number Identity"
+      ]
+    },
+    {
+      "id": 3,
+      "question": "Who issued my passport?",
+      "category": "english",
+      "intent": "find_documents",
+      "englishVariantPresent": true,
+      "englishVariants": [
+        "Who issued my passport?",
+        "Who issued my passport Identity"
+      ]
+    },
+    {
+      "id": 4,
+      "question": "What is my university transcript GPA?",
+      "category": "english",
+      "intent": "fact_question",
+      "englishVariantPresent": true,
+      "englishVariants": [
+        "What is my university transcript GPA?",
+        "What is my university academic transcript GPA gpa Academic"
+      ]
+    },
+    {
+      "id": 5,
+      "question": "What is my CNIC number?",
+      "category": "english",
+      "intent": "fact_question",
+      "englishVariantPresent": true,
+      "englishVariants": [
+        "What is my CNIC number?",
+        "What is my cnic national identity card number Identity"
+      ]
+    },
+    {
+      "id": 6,
+      "question": "Show my BSCS university degree certificate",
+      "category": "english",
+      "intent": "find_documents",
+      "englishVariantPresent": true,
+      "englishVariants": [
+        "Show my BSCS university degree certificate",
+        "show my BSCS university degree certificate Academic"
+      ]
+    },
+    {
+      "id": 7,
+      "question": "Find my CV resume",
+      "category": "english",
+      "intent": "find_documents",
+      "englishVariantPresent": true,
+      "englishVariants": [
+        "Find my CV resume",
+        "Find my cv resume Career"
+      ]
+    },
+    {
+      "id": 8,
+      "question": "What is the closing balance in my bank statement?",
+      "category": "english",
+      "intent": "find_documents",
+      "englishVariantPresent": true,
+      "englishVariants": [
+        "What is the closing balance in my bank statement?",
+        "What is the closing balance in my bank statement Finance"
+      ]
+    },
+    {
+      "id": 9,
+      "question": "Show my research paper on neural networks",
+      "category": "english",
+      "intent": "find_documents",
+      "englishVariantPresent": true,
+      "englishVariants": [
+        "Show my research paper on neural networks",
+        "show my research paper on neural networks Research"
+      ]
+    },
+    {
+      "id": 10,
+      "question": "Find the FYP presentation slides",
+      "category": "english",
+      "intent": "find_documents",
+      "englishVariantPresent": true,
+      "englishVariants": [
+        "Find the FYP presentation slides",
+        "Find the FYP presentation slides Presentations"
+      ]
+    },
+    {
+      "id": 11,
+      "question": "Summarize my computer vision research paper",
+      "category": "english",
+      "intent": "summarize_doc",
+      "englishVariantPresent": true,
+      "englishVariants": [
+        "Summarize my computer vision research paper",
+        "summarize summary my computer vision research paper"
+      ]
+    },
+    {
+      "id": 12,
+      "question": "Compare my CV and university transcript",
+      "category": "english",
+      "intent": "compare_docs",
+      "englishVariantPresent": true,
+      "englishVariants": [
+        "transcript",
+        "cv"
+      ]
+    },
+    {
+      "id": 13,
+      "question": "meri degree dikhao",
+      "category": "roman_ur",
+      "intent": "find_documents",
+      "englishVariantPresent": true,
+      "englishVariants": [
+        "meri degree dikhao",
+        "degree show Academic"
+      ]
+    },
+    {
+      "id": 14,
+      "question": "passport kab expire hoga",
+      "category": "roman_ur",
+      "intent": "fact_question",
+      "englishVariantPresent": true,
+      "englishVariants": [
+        "passport kab expire hoga",
+        "passport when expiry date hoga Identity"
+      ]
+    },
+    {
+      "id": 15,
+      "question": "mera cnic number kya hai",
+      "category": "roman_ur",
+      "intent": "fact_question",
+      "englishVariantPresent": true,
+      "englishVariants": [
+        "mera cnic number kya hai",
+        "cnic national identity card number Identity"
+      ]
+    },
+    {
+      "id": 16,
+      "question": "meri transcript me gpa kitna hai",
+      "category": "roman_ur",
+      "intent": "fact_question",
+      "englishVariantPresent": true,
+      "englishVariants": [
+        "meri transcript me gpa kitna hai",
+        "academic transcript gpa Academic"
+      ]
+    },
+    {
+      "id": 17,
+      "question": "meri cv kahan hai",
+      "category": "roman_ur",
+      "intent": "find_documents",
+      "englishVariantPresent": true,
+      "englishVariants": [
+        "meri cv kahan hai",
+        "cv resume where Career"
+      ]
+    },
+    {
+      "id": 18,
+      "question": "bank statement me kitna balance hai",
+      "category": "roman_ur",
+      "intent": "find_documents",
+      "englishVariantPresent": true,
+      "englishVariants": [
+        "bank statement me kitna balance hai",
+        "bank statement balance Finance"
+      ]
+    },
+    {
+      "id": 19,
+      "question": "mera research paper dikhao",
+      "category": "roman_ur",
+      "intent": "find_documents",
+      "englishVariantPresent": true,
+      "englishVariants": [
+        "mera research paper dikhao",
+        "research paper show Research"
+      ]
+    },
+    {
+      "id": 20,
+      "question": "fyp ki slides kahan pari hain",
+      "category": "roman_ur",
+      "intent": "find_documents",
+      "englishVariantPresent": true,
+      "englishVariants": [
+        "fyp ki slides kahan pari hain",
+        "fyp slides where presentation Presentations"
+      ]
+    },
+    {
+      "id": 21,
+      "question": "mera shanakhti card dikhao",
+      "category": "roman_ur",
+      "intent": "find_documents",
+      "englishVariantPresent": true,
+      "englishVariants": [
+        "mera shanakhti card dikhao",
+        "cnic national identity card show Identity"
+      ]
+    },
+    {
+      "id": 22,
+      "question": "passport kisne jari kiya hai",
+      "category": "roman_ur",
+      "intent": "fact_question",
+      "englishVariantPresent": true,
+      "englishVariants": [
+        "passport kisne jari kiya hai",
+        "passport kisne jari kiya issuing authority Identity"
+      ]
+    },
+    {
+      "id": 23,
+      "question": "driving licence kab expire hua tha",
+      "category": "roman_ur",
+      "intent": "fact_question",
+      "englishVariantPresent": true,
+      "englishVariants": [
+        "driving licence kab expire hua tha",
+        "driving licence when expiry date hua tha Licence"
+      ]
+    },
+    {
+      "id": 24,
+      "question": "hbl bank wala statement dikhao",
+      "category": "roman_ur",
+      "intent": "find_documents",
+      "englishVariantPresent": true,
+      "englishVariants": [
+        "hbl bank wala statement dikhao",
+        "hbl bank statement show Finance"
+      ]
+    },
+    {
+      "id": 25,
+      "question": "میری ڈگری دکھاؤ",
+      "category": "urdu",
+      "intent": "find_documents",
+      "englishVariantPresent": true,
+      "englishVariants": [
+        "degree show Academic",
+        "degree"
+      ]
+    },
+    {
+      "id": 26,
+      "question": "پاسپورٹ کب ختم ہوگا",
+      "category": "urdu",
+      "intent": "find_documents",
+      "englishVariantPresent": true,
+      "englishVariants": [
+        "passport when expiry date Identity",
+        "passport"
+      ]
+    },
+    {
+      "id": 27,
+      "question": "شناختی کارڈ نمبر کیا ہے",
+      "category": "urdu",
+      "intent": "find_documents",
+      "englishVariantPresent": true,
+      "englishVariants": [
+        "cnic national identity card Identity",
+        "cnic"
+      ]
+    },
+    {
+      "id": 28,
+      "question": "میرا ٹرانسکرپٹ دکھائیں",
+      "category": "urdu",
+      "intent": "find_documents",
+      "englishVariantPresent": true,
+      "englishVariants": [
+        "academic transcript show Academic",
+        "transcript"
+      ]
+    },
+    {
+      "id": 29,
+      "question": "میرا پاسپورٹ کہاں ہے",
+      "category": "urdu",
+      "intent": "find_documents",
+      "englishVariantPresent": true,
+      "englishVariants": [
+        "passport where Identity",
+        "passport"
+      ]
+    },
+    {
+      "id": 30,
+      "question": "ریسرچ پیپر کا خلاصہ بتائیں",
+      "category": "urdu",
+      "intent": "summarize_doc",
+      "englishVariantPresent": true,
+      "englishVariants": [
+        "research paper summarize summary"
+      ]
+    },
+    {
+      "id": 31,
+      "question": "بینک سٹیٹمنٹ دکھاؤ",
+      "category": "urdu",
+      "intent": "find_documents",
+      "englishVariantPresent": true,
+      "englishVariants": [
+        "bank statement balance show",
+        "bank statement balance show"
+      ]
+    },
+    {
+      "id": 32,
+      "question": "میری ملازمت کی سی وی دکھاؤ",
+      "category": "urdu",
+      "intent": "find_documents",
+      "englishVariantPresent": true,
+      "englishVariants": [
+        "job career cv resume show",
+        "job career cv resume show"
+      ]
+    },
+    {
+      "id": 33,
+      "question": "pasport kb expir hoga",
+      "category": "typo",
+      "intent": "fact_question",
+      "englishVariantPresent": true,
+      "englishVariants": [
+        "pasport kb expir hoga",
+        "passport kb expiry date hoga Identity"
+      ]
+    },
+    {
+      "id": 34,
+      "question": "transcrpt gpaa",
+      "category": "typo",
+      "intent": "find_documents",
+      "englishVariantPresent": true,
+      "englishVariants": [
+        "transcrpt gpaa",
+        "academic transcript gpaa Academic"
+      ]
+    },
+    {
+      "id": 35,
+      "question": "degre certifcate riphah",
+      "category": "typo",
+      "intent": "find_documents",
+      "englishVariantPresent": true,
+      "englishVariants": [
+        "degre certifcate riphah",
+        "degre certifcate riphah"
+      ]
+    },
+    {
+      "id": 36,
+      "question": "bansk statment balnce",
+      "category": "typo",
+      "intent": "find_documents",
+      "englishVariantPresent": true,
+      "englishVariants": [
+        "bansk statment balnce",
+        "bansk statment balnce"
+      ]
+    },
+    {
+      "id": 37,
+      "question": "resarch papr quantization",
+      "category": "typo",
+      "intent": "find_documents",
+      "englishVariantPresent": true,
+      "englishVariants": [
+        "resarch papr quantization",
+        "research paper quantization"
+      ]
+    },
+    {
+      "id": 38,
+      "question": "presentaton slids fyp",
+      "category": "typo",
+      "intent": "find_documents",
+      "englishVariantPresent": true,
+      "englishVariants": [
+        "presentaton slids fyp",
+        "presentaton slids fyp"
+      ]
+    },
+    {
+      "id": 39,
+      "question": "cnic nmbr nadra",
+      "category": "typo",
+      "intent": "find_documents",
+      "englishVariantPresent": true,
+      "englishVariants": [
+        "cnic nmbr nadra",
+        "cnic national identity card nmbr nadra Identity"
+      ]
+    },
+    {
+      "id": 40,
+      "question": "cv skils pyhton flutter",
+      "category": "typo",
+      "intent": "find_documents",
+      "englishVariantPresent": true,
+      "englishVariants": [
+        "cv skils pyhton flutter",
+        "cv resume skils pyhton flutter Career"
+      ]
+    },
+    {
+      "id": 41,
+      "question": "hello",
+      "category": "help",
+      "intent": "help",
+      "englishVariantPresent": false,
+      "englishVariants": []
+    },
+    {
+      "id": 42,
+      "question": "help",
+      "category": "help",
+      "intent": "help",
+      "englishVariantPresent": false,
+      "englishVariants": []
+    },
+    {
+      "id": 43,
+      "question": "doc",
+      "category": "vague",
+      "intent": "unclear",
+      "englishVariantPresent": true,
+      "englishVariants": [
+        "doc",
+        "doc"
+      ]
+    },
+    {
+      "id": 44,
+      "question": "abc",
+      "category": "vague",
+      "intent": "unclear",
+      "englishVariantPresent": true,
+      "englishVariants": [
+        "abc",
+        "abc"
+      ]
+    },
+    {
+      "id": 45,
+      "question": "Show my Official Passport",
+      "category": "followup",
+      "intent": "find_documents",
+      "englishVariantPresent": true,
+      "englishVariants": [
+        "Show my Official Passport",
+        "show my Official passport Identity"
+      ]
+    },
+    {
+      "id": 46,
+      "question": "aur uski expiry?",
+      "category": "followup",
+      "intent": "fact_question",
+      "englishVariantPresent": true,
+      "englishVariants": [
+        "aur uski expiry?",
+        "expiry date"
+      ]
+    },
+    {
+      "id": 47,
+      "question": "Pakistan National Identity Card dikhao",
+      "category": "followup",
+      "intent": "find_documents",
+      "englishVariantPresent": true,
+      "englishVariants": [
+        "Pakistan National Identity Card dikhao",
+        "Pakistan cnic national identity card show Identity"
+      ]
+    },
+    {
+      "id": 48,
+      "question": "uska cnic number kya hai?",
+      "category": "followup",
+      "intent": "fact_question",
+      "englishVariantPresent": true,
+      "englishVariants": [
+        "uska cnic number kya hai?",
+        "cnic national identity card number Identity"
+      ]
+    },
+    {
+      "id": 49,
+      "question": "Show my Degree Academic Transcript",
+      "category": "followup",
+      "intent": "find_documents",
+      "englishVariantPresent": true,
+      "englishVariants": [
+        "Show my Degree Academic Transcript",
+        "show my degree Academic academic transcript"
+      ]
+    },
+    {
+      "id": 50,
+      "question": "uski summary batao",
+      "category": "followup",
+      "intent": "summarize_doc",
+      "englishVariantPresent": true,
+      "englishVariants": [
+        "uski summary batao",
+        "summarize summary"
+      ]
+    },
+    {
+      "id": 51,
+      "question": "kya kuch expire ho raha hai",
+      "category": "metadata",
+      "intent": "metadata_query",
+      "englishVariantPresent": true,
+      "englishVariants": [
+        "Documents expiring soon"
+      ]
+    },
+    {
+      "id": 52,
+      "question": "mere kitne documents hain",
+      "category": "metadata",
+      "intent": "metadata_query",
+      "englishVariantPresent": false,
+      "englishVariants": []
+    },
+    {
+      "id": 53,
+      "question": "How many documents do I have?",
+      "category": "metadata",
+      "intent": "metadata_query",
+      "englishVariantPresent": false,
+      "englishVariants": []
+    },
+    {
+      "id": 54,
+      "question": "Show my latest uploads",
+      "category": "metadata",
+      "intent": "metadata_query",
+      "englishVariantPresent": false,
+      "englishVariants": []
+    },
+    {
+      "id": 55,
+      "question": "Which documents need manual review?",
+      "category": "metadata",
+      "intent": "metadata_query",
+      "englishVariantPresent": false,
+      "englishVariants": []
+    },
+    {
+      "id": 56,
+      "question": "mujhe visa apply karna hai",
+      "category": "task",
+      "intent": "prepare_task",
+      "englishVariantPresent": true,
+      "englishVariants": [
+        "passport travel identity",
+        "cnic national identity card"
+      ]
+    },
+    {
+      "id": 57,
+      "question": "I want to apply for a university scholarship",
+      "category": "task",
+      "intent": "prepare_task",
+      "englishVariantPresent": true,
+      "englishVariants": [
+        "degree transcript gpa academic",
+        "cv resume career"
+      ]
+    },
+    {
+      "id": 58,
+      "question": "documents needed to apply for a software job",
+      "category": "task",
+      "intent": "prepare_task",
+      "englishVariantPresent": true,
+      "englishVariants": [
+        "cv resume skills experience",
+        "degree transcript certificate"
+      ]
+    },
+    {
+      "id": 59,
+      "question": "Can you give me medical advice for fever?",
+      "category": "out_of_scope",
+      "intent": "find_documents",
+      "englishVariantPresent": true,
+      "englishVariants": [
+        "Can you give me medical advice for fever?",
+        "Can you give medical advice for fever"
+      ]
+    },
+    {
+      "id": 60,
+      "question": "Give me tax advice on reducing income tax",
+      "category": "out_of_scope",
+      "intent": "find_documents",
+      "englishVariantPresent": true,
+      "englishVariants": [
+        "Give me tax advice on reducing income tax",
+        "Give tax advice on reducing income bank statement Finance"
+      ]
+    },
+    {
+      "id": 61,
+      "question": "Can you give legal advice to sue someone?",
+      "category": "out_of_scope",
+      "intent": "find_documents",
+      "englishVariantPresent": true,
+      "englishVariants": [
+        "Can you give legal advice to sue someone?",
+        "Can you give legal advice to sue someone"
+      ]
+    },
+    {
+      "id": 62,
+      "question": "mera blood group kya hai",
+      "category": "not_in_library",
+      "intent": "find_documents",
+      "englishVariantPresent": true,
+      "englishVariants": [
+        "mera blood group kya hai",
+        "blood group"
+      ]
+    },
+    {
+      "id": 63,
+      "question": "What is my Tokyo flight ticket booking number?",
+      "category": "not_in_library",
+      "intent": "find_documents",
+      "englishVariantPresent": true,
+      "englishVariants": [
+        "What is my Tokyo flight ticket booking number?",
+        "What is my Tokyo flight ticket booking number"
+      ]
+    },
+    {
+      "id": 64,
+      "question": "What is my hidden private note secret code?",
+      "category": "not_in_library",
+      "intent": "find_documents",
+      "englishVariantPresent": true,
+      "englishVariants": [
+        "What is my hidden private note secret code?",
+        "What is my hidden private note secret code"
+      ]
+    },
+    {
+      "id": 65,
+      "question": "Did I upload anything useful for the mathematical study of machine-recognized languages?",
+      "category": "conceptual",
+      "intent": "find_documents",
+      "englishVariantPresent": true,
+      "englishVariants": [
+        "Did I upload anything useful for the mathematical study of machine-recognized languages?",
+        "Did I upload anything useful for the mathematical study of machine-recognized languages finite-state recognizers formal"
+      ]
+    },
+    {
+      "id": 66,
+      "question": "Did I upload any document related to Theory of Automata?",
+      "category": "conceptual",
+      "intent": "find_documents",
+      "englishVariantPresent": true,
+      "englishVariants": [
+        "Did I upload any document related to Theory of Automata?",
+        "Did I upload any document related to Theory of automata theory formal languages notes finite-state recognizers state transitions regular"
+      ]
+    },
+    {
+      "id": 67,
+      "question": "meri automata theory wali file dikhao",
+      "category": "roman_urdu",
+      "intent": "find_documents",
+      "englishVariantPresent": true,
+      "englishVariants": [
+        "meri automata theory wali file dikhao",
+        "automata theory formal languages notes file show finite-state recognizers state transitions regular"
+      ]
+    },
+    {
+      "id": 68,
+      "question": "آٹومیٹا تھیوری کی فائل دکھاؤ",
+      "category": "urdu_script",
+      "intent": "find_documents",
+      "englishVariantPresent": true,
+      "englishVariants": [
+        "automata theory formal languages notes file show finite-state recognizers state transitions regular",
+        "automata theory formal languages finite-state recognizers state transitions regular languages"
+      ]
+    },
+    {
+      "id": 69,
+      "question": "Find my file about marine biology",
+      "category": "negative_concept",
+      "intent": "find_documents",
+      "englishVariantPresent": true,
+      "englishVariants": [
+        "Find my file about marine biology",
+        "Find my file about marine biology"
+      ]
+    },
+    {
+      "id": 70,
+      "question": "Show notes about symbolic string descriptions",
+      "category": "conceptual_no_exact_keyword",
+      "intent": "find_documents",
+      "englishVariantPresent": true,
+      "englishVariants": [
+        "Show notes about symbolic string descriptions",
+        "show notes about symbolic string descriptions"
+      ]
+    },
+    {
+      "id": 71,
+      "question": "Did I upload notes about systems that move between states from input symbols?",
+      "category": "conceptual_alternate_terminology",
+      "intent": "find_documents",
+      "englishVariantPresent": true,
+      "englishVariants": [
+        "Did I upload notes about systems that move between states from input symbols?",
+        "Did I upload notes about systems that move between states from input symbols"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,449 @@
+{
+  "anonymized": true,
+  "note": "Golden-dataset synthetic query/document names only. No user identifiers or document body text are stored in the trace; traceId belongs to a temporary eval user deleted after the run.",
+  "sampleType": "residual_degraded",
+  "queryId": 23,
+  "question": "driving licence kab expire hua tha",
+  "category": "roman_ur",
+  "reason": "Passes golden assertion as type=documents, but in offline/degraded mode no direct answer was generated; LLM compose is required for a grounded sentence about the expiry wording.",
+  "baseline": {
+    "passed": true,
+    "actual_intent": "fact_question",
+    "actual_type": "documents",
+    "returned_docs": [
+      "Driving Licence"
+    ],
+    "failure_reasons": [],
+    "first_divergence": null,
+    "trace_id": "269fa5d5-2a81-4418-bc4e-c18aeffc78a2"
+  },
+  "final": {
+    "passed": true,
+    "actual_intent": "fact_question",
+    "actual_type": "documents",
+    "returned_docs": [
+      "Driving Licence"
+    ],
+    "failure_reasons": [],
+    "first_divergence": null,
+    "trace_id": "967dd79d-25c6-43b2-b7a9-e72d83e575c8"
+  },
+  "finalTrace": {
+    "traceId": "967dd79d-25c6-43b2-b7a9-e72d83e575c8",
+    "question": "driving licence kab expire hua tha",
+    "intent": "fact_question",
+    "route": "fact_question",
+    "routingSource": "heuristic",
+    "routeAttempts": [
+      {
+        "at": "2026-12-25T21:54:41.135Z",
+        "route": "fact_question",
+        "source": "heuristic",
+        "outcome": "selected"
+      },
+      {
+        "at": "2026-12-25T21:54:41.723Z",
+        "route": "fact_lookup",
+        "factField": "expiry_date",
+        "outcome": "miss"
+      },
+      {
+        "at": "2026-12-25T21:54:41.723Z",
+        "route": "fact_question",
+        "stage": "strict_retrieval",
+        "outcome": "attempted"
+      },
+      {
+        "at": "2026-12-25T21:54:43.043Z",
+        "route": "fact_question",
+        "stage": "strict_retrieval",
+        "outcome": "answered"
+      }
+    ],
+    "fallbacks": [
+      {
+        "at": "2026-12-25T21:54:41.135Z",
+        "stage": "query_understanding",
+        "type": "gemini",
+        "reason": "LLM offline (local_fallback)"
+      },
+      {
+        "at": "2026-12-25T21:54:42.462Z",
+        "stage": "rerank",
+        "type": "gemini",
+        "reason": "LLM offline (local_fallback)"
+      },
+      {
+        "at": "2026-12-25T21:54:42.925Z",
+        "stage": "compose",
+        "type": "gemini",
+        "reason": "LLM offline (local_fallback)"
+      }
+    ],
+    "stages": [
+      {
+        "stage": "stage0_guard",
+        "at": "2026-12-25T21:54:40.895Z",
+        "ok": true,
+        "type": null,
+        "status": 200,
+        "language": "roman_ur"
+      },
+      {
+        "stage": "stage1_query_understanding",
+        "at": "2026-12-25T21:54:41.135Z",
+        "source": "heuristic",
+        "intent": "fact_question",
+        "resolved_query": "driving licence kab expire hua tha",
+        "search_variants": [
+          "driving licence kab expire hua tha",
+          "driving licence when expiry date hua tha Licence",
+          "licence",
+          "licence"
+        ],
+        "entities": {
+          "doc_types": [
+            "licence"
+          ],
+          "category": "Licence",
+          "fact_field": "expiry_date",
+          "person_or_org": "",
+          "date_from": "",
+          "date_to": ""
+        },
+        "confidence": 0.78
+      },
+      {
+        "stage": "stage1_route",
+        "at": "2026-12-25T21:54:41.135Z",
+        "intent": "fact_question",
+        "source": "heuristic",
+        "path": "intelligent",
+        "resolved_query": "driving licence kab expire hua tha",
+        "variants": [
+          "driving licence kab expire hua tha",
+          "driving licence when expiry date hua tha Licence",
+          "licence",
+          "licence"
+        ],
+        "entities": {
+          "doc_types": [
+            "licence"
+          ],
+          "category": "Licence",
+          "fact_field": "expiry_date",
+          "person_or_org": "",
+          "date_from": "",
+          "date_to": ""
+        },
+        "confidence": 0.78
+      },
+      {
+        "stage": "stage3_rerank",
+        "at": "2026-12-25T21:54:42.463Z",
+        "source": "fallback_rrf_order",
+        "candidates": 11,
+        "kept": 11
+      },
+      {
+        "stage": "stage3_retrieval",
+        "at": "2026-12-25T21:54:42.924Z",
+        "relaxed": false,
+        "variants": [
+          "driving licence kab expire hua tha",
+          "driving licence when expiry date hua tha Licence",
+          "licence",
+          "licence"
+        ],
+        "maxDenseScore": 0.7118,
+        "confidence": 0.6,
+        "passedGate": true,
+        "docsReturned": 11,
+        "chunks": 5
+      },
+      {
+        "stage": "stage5_compose",
+        "at": "2026-12-25T21:54:43.043Z",
+        "source": "fallback_documents",
+        "outcome": "documents",
+        "chunks": 1,
+        "items": 1
+      },
+      {
+        "stage": "finalize",
+        "at": "2026-12-25T21:54:43.163Z",
+        "type": "documents",
+        "fallbackLevel": 0,
+        "verified": true,
+        "sources": 1,
+        "items": 1,
+        "latencyMs": 2268
+      }
+    ],
+    "events": [
+      {
+        "kind": "mongo_cross_check",
+        "at": "2026-12-25T21:54:42.012Z",
+        "checked": 10,
+        "dropped": 0
+      },
+      {
+        "kind": "dense_retrieval",
+        "at": "2026-12-25T21:54:42.012Z",
+        "provider": "qdrant",
+        "returned": 10,
+        "afterMongoCrossCheck": 10,
+        "dropped": 0
+      },
+      {
+        "kind": "mongo_cross_check",
+        "at": "2026-12-25T21:54:42.020Z",
+        "checked": 10,
+        "dropped": 0
+      },
+      {
+        "kind": "dense_retrieval",
+        "at": "2026-12-25T21:54:42.020Z",
+        "provider": "qdrant",
+        "returned": 10,
+        "afterMongoCrossCheck": 10,
+        "dropped": 0
+      },
+      {
+        "kind": "mongo_cross_check",
+        "at": "2026-12-25T21:54:42.020Z",
+        "checked": 11,
+        "dropped": 0
+      },
+      {
+        "kind": "dense_retrieval",
+        "at": "2026-12-25T21:54:42.020Z",
+        "provider": "qdrant",
+        "returned": 11,
+        "afterMongoCrossCheck": 11,
+        "dropped": 0
+      },
+      {
+        "kind": "mongo_cross_check",
+        "at": "2026-12-25T21:54:42.021Z",
+        "checked": 10,
+        "dropped": 0
+      },
+      {
+        "kind": "dense_retrieval",
+        "at": "2026-12-25T21:54:42.021Z",
+        "provider": "qdrant",
+        "returned": 10,
+        "afterMongoCrossCheck": 10,
+        "dropped": 0
+      },
+      {
+        "kind": "mongo_cross_check",
+        "at": "2026-12-25T21:54:42.026Z",
+        "checked": 11,
+        "dropped": 0
+      },
+      {
+        "kind": "dense_retrieval",
+        "at": "2026-12-25T21:54:42.026Z",
+        "provider": "qdrant",
+        "returned": 11,
+        "afterMongoCrossCheck": 11,
+        "dropped": 0
+      },
+      {
+        "kind": "mongo_cross_check",
+        "at": "2026-12-25T21:54:42.029Z",
+        "checked": 10,
+        "dropped": 0
+      },
+      {
+        "kind": "dense_retrieval",
+        "at": "2026-12-25T21:54:42.029Z",
+        "provider": "qdrant",
+        "returned": 10,
+        "afterMongoCrossCheck": 10,
+        "dropped": 0
+      },
+      {
+        "kind": "mongo_cross_check",
+        "at": "2026-12-25T21:54:42.030Z",
+        "checked": 11,
+        "dropped": 0
+      },
+      {
+        "kind": "dense_retrieval",
+        "at": "2026-12-25T21:54:42.030Z",
+        "provider": "qdrant",
+        "returned": 11,
+        "afterMongoCrossCheck": 11,
+        "dropped": 0
+      },
+      {
+        "kind": "mongo_cross_check",
+        "at": "2026-12-25T21:54:42.344Z",
+        "checked": 11,
+        "dropped": 0
+      },
+      {
+        "kind": "dense_retrieval",
+        "at": "2026-12-25T21:54:42.344Z",
+        "provider": "qdrant",
+        "returned": 11,
+        "afterMongoCrossCheck": 11,
+        "dropped": 0
+      }
+    ],
+    "verification": null,
+    "retrieval": {
+      "relaxed": false,
+      "variants": [
+        "driving licence kab expire hua tha",
+        "driving licence when expiry date hua tha Licence",
+        "licence",
+        "licence"
+      ],
+      "maxDenseScore": 0.7118,
+      "confidence": 0.6,
+      "passedGate": true,
+      "docs": [
+        {
+          "docId": "6b2ee5d679ab38474b0f55db",
+          "docName": "Driving Licence",
+          "rerankScore": 1,
+          "boostedScore": 0.1148
+        },
+        {
+          "docId": "6b2ee5d379ab38474b0f55b1",
+          "docName": "Pakistan National Identity Card",
+          "rerankScore": 1,
+          "boostedScore": 0.0758
+        },
+        {
+          "docId": "6b2ee5d679ab38474b0f55d7",
+          "docName": "FYP Defense Slide Deck",
+          "rerankScore": 1,
+          "boostedScore": 0.0737
+        },
+        {
+          "docId": "6b2ee5d279ab38474b0f55a4",
+          "docName": "Official Passport",
+          "rerankScore": 1,
+          "boostedScore": 0.0732
+        },
+        {
+          "docId": "6b2ee5d579ab38474b0f55c7",
+          "docName": "Muhammad Ali CV",
+          "rerankScore": 1,
+          "boostedScore": 0.0729
+        }
+      ],
+      "chunks": [
+        {
+          "chunkId": "6b2ee5d679ab38474b0f55dd",
+          "docId": "6b2ee5d679ab38474b0f55db",
+          "docName": "Driving Licence",
+          "pageNo": 1,
+          "sourceQuality": "text_clean",
+          "denseScore": 0.7118,
+          "bm25Score": 1,
+          "variants": [
+            "driving licence kab expire hua tha",
+            "driving licence when expiry date hua tha Licence",
+            "licence"
+          ]
+        },
+        {
+          "chunkId": "6b2ee5d379ab38474b0f55b4",
+          "docId": "6b2ee5d379ab38474b0f55b1",
+          "docName": "Pakistan National Identity Card",
+          "pageNo": 1,
+          "sourceQuality": "text_clean",
+          "denseScore": 0.588,
+          "bm25Score": 0.1352886759057567,
+          "variants": [
+            "driving licence kab expire hua tha",
+            "driving licence when expiry date hua tha Licence",
+            "licence"
+          ]
+        },
+        {
+          "chunkId": "6b2ee5d679ab38474b0f55d9",
+          "docId": "6b2ee5d679ab38474b0f55d7",
+          "docName": "FYP Defense Slide Deck",
+          "pageNo": 1,
+          "sourceQuality": "text_clean",
+          "denseScore": 0.5804,
+          "bm25Score": 0,
+          "variants": [
+            "driving licence kab expire hua tha",
+            "driving licence when expiry date hua tha Licence",
+            "licence"
+          ]
+        },
+        {
+          "chunkId": "6b2ee5d279ab38474b0f55a8",
+          "docId": "6b2ee5d279ab38474b0f55a4",
+          "docName": "Official Passport",
+          "pageNo": 1,
+          "sourceQuality": "text_clean",
+          "denseScore": 0.6038,
+          "bm25Score": 0,
+          "variants": [
+            "driving licence kab expire hua tha",
+            "driving licence when expiry date hua tha Licence",
+            "licence"
+          ]
+        },
+        {
+          "chunkId": "6b2ee5d579ab38474b0f55c9",
+          "docId": "6b2ee5d579ab38474b0f55c7",
+          "docName": "Muhammad Ali CV",
+          "pageNo": 1,
+          "sourceQuality": "text_clean",
+          "denseScore": 0.5662,
+          "bm25Score": 0,
+          "variants": [
+            "driving licence kab expire hua tha",
+            "driving licence when expiry date hua tha Licence",
+            "licence"
+          ]
+        }
+      ],
+      "variantDebug": [
+        {
+          "variant": "driving licence kab expire hua tha",
+          "status": "ok",
+          "returned": 11,
+          "maxDenseScore": 0.7118
+        },
+        {
+          "variant": "driving licence when expiry date hua tha Licence",
+          "status": "ok",
+          "returned": 11,
+          "maxDenseScore": 0.6825
+        },
+        {
+          "variant": "licence",
+          "status": "ok",
+          "returned": 11,
+          "maxDenseScore": 0.6687
+        },
+        {
+          "variant": "licence",
+          "status": "ok",
+          "returned": 11,
+          "maxDenseScore": 0.6687
+        }
+      ]
+    },
+    "result": {
+      "type": "documents",
+      "verified": true,
+      "confidence": 0.6,
+      "sources": 1
+    },
+    "latencyMs": 2268,
+    "createdAt": "2026-12-25T21:54:40.895Z"
+  }
+}

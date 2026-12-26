@@ -1,0 +1,2407 @@
+{
+  "generatedAt": "2026-12-25T22:31:28.424Z",
+  "directory": "backend/testdata/real_samples",
+  "fileCount": 9,
+  "totalBytes": 80700065,
+  "totalPages": 226,
+  "textLayerPages": 92,
+  "ocrPages": 134,
+  "largestFile": "compiler complete notes .pdf",
+  "docs": [
+    {
+      "file": "compiler complete notes .pdf",
+      "sizeBytes": 37857220,
+      "pages": 78,
+      "textLayerPages": 0,
+      "ocrPages": 78,
+      "totalChars": 936,
+      "urduPages": 0,
+      "latinPages": 78,
+      "mixedPages": 0,
+      "pageDetails": [
+        {
+          "pageNo": 1,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 2,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 3,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 4,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 5,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 6,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 7,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 8,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 9,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 10,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 11,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 12,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 13,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 14,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 15,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 16,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 17,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 18,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 19,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 20,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 21,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 22,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 23,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 24,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 25,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 26,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 27,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 28,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 29,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 30,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 31,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 32,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 33,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 34,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 35,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 36,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 37,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 38,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 39,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 40,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 41,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 42,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 43,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 44,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 45,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 46,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 47,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 48,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 49,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 50,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 51,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 52,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 53,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 54,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 55,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 56,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 57,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 58,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 59,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 60,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 61,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 62,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 63,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 64,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 65,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 66,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 67,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 68,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 69,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 70,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 71,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 72,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 73,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 74,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 75,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 76,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 77,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 78,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        }
+      ],
+      "extractionMode": "ocr_required",
+      "inspectMs": 403
+    },
+    {
+      "file": "Glycolipids.pdf",
+      "sizeBytes": 14427695,
+      "pages": 21,
+      "textLayerPages": 0,
+      "ocrPages": 21,
+      "totalChars": 0,
+      "urduPages": 0,
+      "latinPages": 0,
+      "mixedPages": 0,
+      "pageDetails": [
+        {
+          "pageNo": 1,
+          "chars": 0,
+          "letters": 0,
+          "urdu": 0,
+          "latin": 0,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 2,
+          "chars": 0,
+          "letters": 0,
+          "urdu": 0,
+          "latin": 0,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 3,
+          "chars": 0,
+          "letters": 0,
+          "urdu": 0,
+          "latin": 0,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 4,
+          "chars": 0,
+          "letters": 0,
+          "urdu": 0,
+          "latin": 0,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 5,
+          "chars": 0,
+          "letters": 0,
+          "urdu": 0,
+          "latin": 0,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 6,
+          "chars": 0,
+          "letters": 0,
+          "urdu": 0,
+          "latin": 0,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 7,
+          "chars": 0,
+          "letters": 0,
+          "urdu": 0,
+          "latin": 0,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 8,
+          "chars": 0,
+          "letters": 0,
+          "urdu": 0,
+          "latin": 0,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 9,
+          "chars": 0,
+          "letters": 0,
+          "urdu": 0,
+          "latin": 0,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 10,
+          "chars": 0,
+          "letters": 0,
+          "urdu": 0,
+          "latin": 0,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 11,
+          "chars": 0,
+          "letters": 0,
+          "urdu": 0,
+          "latin": 0,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 12,
+          "chars": 0,
+          "letters": 0,
+          "urdu": 0,
+          "latin": 0,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 13,
+          "chars": 0,
+          "letters": 0,
+          "urdu": 0,
+          "latin": 0,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 14,
+          "chars": 0,
+          "letters": 0,
+          "urdu": 0,
+          "latin": 0,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 15,
+          "chars": 0,
+          "letters": 0,
+          "urdu": 0,
+          "latin": 0,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 16,
+          "chars": 0,
+          "letters": 0,
+          "urdu": 0,
+          "latin": 0,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 17,
+          "chars": 0,
+          "letters": 0,
+          "urdu": 0,
+          "latin": 0,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 18,
+          "chars": 0,
+          "letters": 0,
+          "urdu": 0,
+          "latin": 0,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 19,
+          "chars": 0,
+          "letters": 0,
+          "urdu": 0,
+          "latin": 0,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 20,
+          "chars": 0,
+          "letters": 0,
+          "urdu": 0,
+          "latin": 0,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 21,
+          "chars": 0,
+          "letters": 0,
+          "urdu": 0,
+          "latin": 0,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        }
+      ],
+      "extractionMode": "ocr_required",
+      "inspectMs": 195
+    },
+    {
+      "file": "regulation of cholesterol+ complex lipid.pdf",
+      "sizeBytes": 8069648,
+      "pages": 20,
+      "textLayerPages": 0,
+      "ocrPages": 20,
+      "totalChars": 240,
+      "urduPages": 0,
+      "latinPages": 20,
+      "mixedPages": 0,
+      "pageDetails": [
+        {
+          "pageNo": 1,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 2,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 3,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 4,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 5,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 6,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 7,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 8,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 9,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 10,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 11,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 12,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 13,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 14,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 15,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 16,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 17,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 18,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 19,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 20,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        }
+      ],
+      "extractionMode": "ocr_required",
+      "inspectMs": 78
+    },
+    {
+      "file": "feed cycle.pdf",
+      "sizeBytes": 6895736,
+      "pages": 15,
+      "textLayerPages": 0,
+      "ocrPages": 15,
+      "totalChars": 180,
+      "urduPages": 0,
+      "latinPages": 15,
+      "mixedPages": 0,
+      "pageDetails": [
+        {
+          "pageNo": 1,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 2,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 3,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 4,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 5,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 6,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 7,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 8,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 9,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 10,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 11,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 12,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 13,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 14,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 15,
+          "chars": 12,
+          "letters": 10,
+          "urdu": 0,
+          "latin": 10,
+          "digits": 0,
+          "hasTextLayer": false,
+          "urduRatio": 0
+        }
+      ],
+      "extractionMode": "ocr_required",
+      "inspectMs": 70
+    },
+    {
+      "file": "LDL Cholesterol.pdf",
+      "sizeBytes": 3582623,
+      "pages": 25,
+      "textLayerPages": 25,
+      "ocrPages": 0,
+      "totalChars": 625,
+      "urduPages": 0,
+      "latinPages": 25,
+      "mixedPages": 0,
+      "pageDetails": [
+        {
+          "pageNo": 1,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 2,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 3,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 4,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 5,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 6,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 7,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 8,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 9,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 10,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 11,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 12,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 13,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 14,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 15,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 16,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 17,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 18,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 19,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 20,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 21,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 22,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 23,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 24,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 25,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        }
+      ],
+      "extractionMode": "text_layer",
+      "inspectMs": 72
+    },
+    {
+      "file": "HDL, VLDL.pdf",
+      "sizeBytes": 3397993,
+      "pages": 22,
+      "textLayerPages": 22,
+      "ocrPages": 0,
+      "totalChars": 550,
+      "urduPages": 0,
+      "latinPages": 22,
+      "mixedPages": 0,
+      "pageDetails": [
+        {
+          "pageNo": 1,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 2,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 3,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 4,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 5,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 6,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 7,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 8,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 9,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 10,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 11,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 12,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 13,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 14,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 15,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 16,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 17,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 18,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 19,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 20,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 21,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 22,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        }
+      ],
+      "extractionMode": "text_layer",
+      "inspectMs": 76
+    },
+    {
+      "file": "Ketone Bodies.pdf",
+      "sizeBytes": 3384798,
+      "pages": 23,
+      "textLayerPages": 23,
+      "ocrPages": 0,
+      "totalChars": 575,
+      "urduPages": 0,
+      "latinPages": 23,
+      "mixedPages": 0,
+      "pageDetails": [
+        {
+          "pageNo": 1,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 2,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 3,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 4,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 5,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 6,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 7,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 8,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 9,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 10,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 11,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 12,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 13,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 14,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 15,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 16,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 17,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 18,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 19,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 20,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 21,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 22,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 23,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        }
+      ],
+      "extractionMode": "text_layer",
+      "inspectMs": 57
+    },
+    {
+      "file": "Fatty Acid Oxi 2.pdf",
+      "sizeBytes": 3027561,
+      "pages": 18,
+      "textLayerPages": 18,
+      "ocrPages": 0,
+      "totalChars": 450,
+      "urduPages": 0,
+      "latinPages": 18,
+      "mixedPages": 0,
+      "pageDetails": [
+        {
+          "pageNo": 1,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 2,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 3,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 4,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 5,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 6,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 7,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 8,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 9,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 10,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 11,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 12,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 13,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 14,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 15,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 16,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 17,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        },
+        {
+          "pageNo": 18,
+          "chars": 25,
+          "letters": 21,
+          "urdu": 0,
+          "latin": 21,
+          "digits": 0,
+          "hasTextLayer": true,
+          "urduRatio": 0
+        }
+      ],
+      "extractionMode": "text_layer",
+      "inspectMs": 312
+    },
+    {
+      "file": "urdu_semantic_search_test.pdf",
+      "sizeBytes": 56791,
+      "pages": 4,
+      "textLayerPages": 4,
+      "ocrPages": 0,
+      "totalChars": 4330,
+      "urduPages": 4,
+      "latinPages": 3,
+      "mixedPages": 3,
+      "pageDetails": [
+        {
+          "pageNo": 1,
+          "chars": 1615,
+          "letters": 1107,
+          "urdu": 1068,
+          "latin": 43,
+          "digits": 8,
+          "hasTextLayer": true,
+          "urduRatio": 0.965
+        },
+        {
+          "pageNo": 2,
+          "chars": 259,
+          "letters": 185,
+          "urdu": 187,
+          "latin": 0,
+          "digits": 1,
+          "hasTextLayer": true,
+          "urduRatio": 1.011
+        },
+        {
+          "pageNo": 3,
+          "chars": 1443,
+          "letters": 955,
+          "urdu": 950,
+          "latin": 21,
+          "digits": 19,
+          "hasTextLayer": true,
+          "urduRatio": 0.995
+        },
+        {
+          "pageNo": 4,
+          "chars": 1013,
+          "letters": 695,
+          "urdu": 641,
+          "latin": 62,
+          "digits": 17,
+          "hasTextLayer": true,
+          "urduRatio": 0.922
+        }
+      ],
+      "extractionMode": "text_layer",
+      "inspectMs": 72
+    }
+  ]
+}

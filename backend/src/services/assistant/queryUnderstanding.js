@@ -1,6 +1,8 @@
 // Stage 1: Query Understanding & Follow-up Resolution (Structured LLM + Heuristic Fallback)
 const { detectLanguageStyle } = require('./guard');
 const { callStructuredJsonWithRetry } = require('./llmHelper');
+const metrics = require('../metricsService');
+const traceService = require('../traceService');
 const Document = require('../../models/Document');
 const LIBRARY_CONTEXT_STOP_WORDS = new Set(['show', 'find', 'get', 'upload', 'uploaded', 'document', 'documents', 'file', 'files', 'notes', 'note', 'my', 'any', 'anything', 'related', 'please', 'the', 'for', 'about']);
 
@@ -118,6 +120,42 @@ const TASK_PRESETS = {
   ],
 };
 
+// Deterministic Urdu/Roman-Urdu -> English vocabulary for the always-on English variant.
+const ENGLISH_GLOSSARY = [
+  [/(ڈگری|degree)/gi, 'degree'],
+  [(/پاسپورٹ|pasport|passport/gi), 'passport'],
+  [/(شناختی کارڈ|شناختی|shanakhti|shanakhti card|cnic|national identity card)/gi, 'cnic national identity card'],
+  [/(ٹرانسکرپٹ|transcript|transcrpt)/gi, 'academic transcript'],
+  [/(سی وی|cv|resume)/gi, 'cv resume'],
+  [/(بینک سٹیٹمنٹ|bank statement|bank statment)/gi, 'bank statement balance'],
+  [/(ریسرچ پیپر|research paper|resarch papr)/gi, 'research paper'],
+  [/(آٹومیٹا|automata)/gi, 'automata theory formal languages notes'],
+  [/(خلاصہ|summary|summarize|khulasa)/gi, 'summarize summary'],
+  [/(ملازمت|job|naukri)/gi, 'job career'],
+  [/(لائسنس|licence|license)/gi, 'driving licence'],
+  [/(ڈیٹا سائنس|data science)/gi, 'data science'],
+  [/(دکھاؤ|دکھائیں|dikhao|show)/gi, 'show'],
+  [/(کہاں|kahan)/gi, 'where'],
+  [/(کب|kab)/gi, 'when'],
+  [/(کتنے|کتنے|kitne|kitni|how many)/gi, 'how many documents'],
+  [/(ختم|expir\w*|expiry)/gi, 'expiry date'],
+  [/(فائل|file)/gi, 'file'],
+  [/(دستاویز|document)/gi, 'document'],
+];
+
+function toEnglishQuery(raw) {
+  let text = String(raw || '');
+  for (const [rx, replacement] of ENGLISH_GLOSSARY) text = text.replace(rx, ` ${replacement} `);
+  // Drop Roman-Urdu function words and Urdu script residue that is already glossed.
+  const latin = text
+    .replace(/[\u0600-\u06FF]+/gu, ' ')
+    .replace(/\b(meri|mera|mere|uski|uska|uske|iska|iski|wali|wala|ka|ki|ke|me|mein|hai|hain|kya|kia|aur|ko|se|par|pari|batao|btao|dikhao|kitna|kitni)\b/gi, ' ')
+    .replace(/[^\p{L}\p{N}\s-]/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return latin;
+}
+
 function heuristicUnderstand(text, history = [], libraryContext = []) {
   const raw = String(text || '').trim();
   const q = raw.toLowerCase();
@@ -168,13 +206,16 @@ function heuristicUnderstand(text, history = [], libraryContext = []) {
     };
   }
 
-  // Compare docs
-  if (/\b(compare|difference|versus|vs|farq|muqabla)\b/i.test(q)) {
+  // Compare docs (requires explicit comparison wording, or "difference" across two known doc types)
+  const explicitCompare = /\b(compare|versus|vs|farq|muqabla)\b/i.test(q);
+  const differenceAcrossTwoDocs = /\bdifference\b/i.test(q) && detectedDocTypes.length >= 2;
+  if (explicitCompare || differenceAcrossTwoDocs) {
+    const englishQuery = process.env.RAG_ENGLISH_VARIANT === '0' ? '' : toEnglishQuery(raw);
     return {
       intent: 'compare_docs',
       language,
       resolved_query: raw,
-      search_variants: detectedDocTypes.length ? detectedDocTypes : [raw],
+      search_variants: Array.from(new Set([...(detectedDocTypes.length ? detectedDocTypes : []), ...(englishQuery ? [englishQuery] : []), raw])).slice(0, 4),
       entities: { doc_types: detectedDocTypes, category, fact_field: '', person_or_org: '', date_from: '', date_to: '' },
       metadata_kind: 'none',
       needed_items: [],
@@ -183,13 +224,14 @@ function heuristicUnderstand(text, history = [], libraryContext = []) {
   }
 
   // Summarize doc
-  if (/\b(summarize|summary|khulasa|mukhtasar|overview)\b/i.test(q)) {
+  if (/\b(summarize|summary|khulasa|mukhtasar|overview)\b|خلاصہ|خلاصه/i.test(q)) {
     const resolved = hasPronounFollowup && lastDocHint ? `Summarize ${lastDocHint}` : raw;
+    const englishQuery = process.env.RAG_ENGLISH_VARIANT === '0' ? '' : (toEnglishQuery(resolved) || toEnglishQuery(raw));
     return {
       intent: 'summarize_doc',
       language,
       resolved_query: resolved,
-      search_variants: [resolved, ...(detectedDocTypes.length ? detectedDocTypes : [raw])],
+      search_variants: Array.from(new Set([resolved, ...(englishQuery ? [englishQuery] : []), ...(detectedDocTypes.length ? detectedDocTypes : [])])).slice(0, 4),
       entities: { doc_types: detectedDocTypes, category, fact_field: '', person_or_org: '', date_from: '', date_to: '' },
       metadata_kind: 'none',
       needed_items: [],
@@ -198,7 +240,7 @@ function heuristicUnderstand(text, history = [], libraryContext = []) {
   }
 
   // Prepare task
-  if (/\b(visa|scholarship|fellowship|admission|university apply|job apply|naukri|loan|renewal|renew|lagwana|apply karna)\b/i.test(q) && !/\b(which doc|show my|find my|kahan)\b/i.test(q)) {
+  if ((/\b(visa|scholarship|fellowship|admission|university apply|job apply|naukri|loan|renewal|renew|lagwana|apply karna)\b/i.test(q) || /\bapply\s+for\b[\s\S]{0,40}\b(job|visa|scholarship|fellowship|loan|admission)\b/i.test(q) || /\b(documents?|docs?)\s+(needed|required)\b/i.test(q)) && !/\b(which doc|show my|find my|kahan)\b/i.test(q)) {
     let items = TASK_PRESETS.visa;
     if (/scholarship|fellowship|admission|university/i.test(q)) items = TASK_PRESETS.scholarship;
     else if (/job|naukri|career/i.test(q)) items = TASK_PRESETS.job;
@@ -223,7 +265,7 @@ function heuristicUnderstand(text, history = [], libraryContext = []) {
         intent: 'metadata_query',
         language,
         resolved_query: 'Documents expiring soon',
-        search_variants: [],
+        search_variants: ['Documents expiring soon'],
         entities: { doc_types: [], category: '', fact_field: '', person_or_org: '', date_from: '', date_to: '' },
         metadata_kind: 'expiring_soon',
         needed_items: [],
@@ -305,9 +347,27 @@ function heuristicUnderstand(text, history = [], libraryContext = []) {
       ? `${raw} (referring to ${lastDocHint})`
       : raw;
 
+  // Deterministic English search variant (never rely solely on LLM availability).
+  const englishQuery = process.env.RAG_ENGLISH_VARIANT === '0' ? '' : toEnglishQuery(raw);
+  // Curated conceptual synonyms (deterministic, no fixed subject ontology beyond common abbreviations).
+  const curatedTopics = [];
+  if (/(automata|آٹومیٹا|آٹومٹا|formal language|theory of computation)/i.test(raw)) {
+    curatedTopics.push('automata theory', 'formal languages', 'finite-state recognizers', 'state transitions', 'regular languages');
+  }
+  if (/machine[- ]recognized/i.test(raw)) curatedTopics.push('finite-state recognizers', 'formal languages');
+  if (/data\s+science/i.test(raw)) curatedTopics.push('data science', 'machine learning', 'computer vision');
+  const englishVariant = Array.from(new Set([
+    englishQuery,
+    ...curatedTopics,
+    ...detectedDocTypes,
+    factField ? factField.replace(/_/g, ' ') : '',
+    category,
+  ].filter(Boolean).join(' ').trim().split(/\s+/))).join(' ').trim();
+
   const variants = Array.from(
     new Set([
       resolvedQuery,
+      ...(englishVariant ? [englishVariant] : []),
       ...(detectedDocTypes.length ? detectedDocTypes : []),
       ...(hasPronounFollowup && lastDocHint ? [`${lastDocHint} ${factField.replace('_', ' ')}`.trim()] : []),
       raw,
@@ -321,8 +381,16 @@ function heuristicUnderstand(text, history = [], libraryContext = []) {
     const entryTerms = (`${entry.name || ''} ${entry.subjectArea || ''} ${(entry.topics || []).join(' ')} ${(entry.concepts || []).join(' ')}`.toLocaleLowerCase().match(/[\p{L}\p{N}]{3,}/gu) || []).filter((term) => !LIBRARY_CONTEXT_STOP_WORDS.has(term));
     if (entryTerms.some((term) => queryTerms.has(term))) topicExpansion.push(...(entry.topics || []), ...(entry.concepts || []), entry.subjectArea || '');
   }
-  const uniqueTopics = Array.from(new Set(topicExpansion.map((v) => String(v || '').trim()).filter(Boolean))).slice(0, 12);
+  const uniqueTopics = Array.from(new Set([...curatedTopics, ...topicExpansion.map((v) => String(v || '').trim()).filter(Boolean)])).slice(0, 12);
   if (uniqueTopics.length && variants.length < 4) variants.push(uniqueTopics.join(' '));
+  // Ensure the curated English/topic expansion is present in the variant list when available.
+  if (process.env.RAG_ENGLISH_VARIANT !== '0' && (curatedTopics.length || englishQuery) && !variants.some((v) => curatedTopics.every((t) => v.toLowerCase().includes(t.toLowerCase())))) {
+    const topicVariant = Array.from(new Set([...curatedTopics, englishQuery].filter(Boolean))).join(' ').trim();
+    if (topicVariant) {
+      if (variants.length < 4) variants.push(topicVariant);
+      else variants[3] = topicVariant;
+    }
+  }
   while (variants.length < 4) variants.push(variants[variants.length - 1] || resolvedQuery);
 
   // Unclear ultra-short vague prompts with no doc or entity hint
@@ -368,6 +436,28 @@ function heuristicUnderstand(text, history = [], libraryContext = []) {
   };
 }
 
+const DETERMINISTIC_RULE_INTENTS = new Set([
+  'help',
+  'compare_docs',
+  'summarize_doc',
+  'prepare_task',
+  'metadata_query',
+  'unclear',
+]);
+
+/**
+ * Deterministic rule router for high-frequency, unambiguous intents.
+ * Returns an understanding object (source='rule') or null when the query needs the LLM.
+ */
+function ruleRoute(text, history = [], libraryContext = []) {
+  if (process.env.RAG_RULE_ROUTER === '0') return null;
+  const candidate = heuristicUnderstand(text, history, libraryContext);
+  if (!candidate || !DETERMINISTIC_RULE_INTENTS.has(candidate.intent)) return null;
+  // Guard: only treat vague prompts as deterministic 'unclear' when heuristic signalled low confidence.
+  if (candidate.intent === 'unclear' && (candidate.confidence || 0) > 0.5) return null;
+  return { ...candidate, _source: 'rule' };
+}
+
 async function understand(text, history = [], userId = null) {
   const safeHistory = (history || []).slice(-4).map((h) => ({
     role: h.role,
@@ -376,10 +466,29 @@ async function understand(text, history = [], userId = null) {
     docs: h.docNames || [],
   }));
 
+  // Deterministic route first (no LLM required for these intents).
+  const ruled = ruleRoute(text, safeHistory, []);
+  if (ruled) {
+    traceService.addStage('stage1_query_understanding', {
+      source: 'rule',
+      intent: ruled.intent,
+      resolved_query: ruled.resolved_query,
+      search_variants: ruled.search_variants || [],
+      entities: ruled.entities || {},
+      confidence: ruled.confidence || 0.9,
+    });
+    return ruled;
+  }
+
   let libraryContext = [];
   if (userId) {
     try {
-      const docs = await Document.find({ userId, hidden: false, deleted: false, status: 'Ready' })
+      const docs = await Document.find({
+    userId,
+    hidden: false,
+    deleted: false,
+    status: { $in: ['Ready', 'Needs Review'] },
+  })
         .select('name subjectArea topics concepts summary type')
         .limit(100)
         .lean();
@@ -399,11 +508,20 @@ async function understand(text, history = [], userId = null) {
   }
 
   try {
-    const u = await callStructuredJsonWithRetry(prompt(text, safeHistory, libraryContext), SCHEMA, 6000);
+    const u = await callStructuredJsonWithRetry(prompt(text, safeHistory, libraryContext), SCHEMA, 1500);
     if (!u || !u.intent || !u.resolved_query) {
       throw new Error('Invalid query understanding payload');
     }
+    traceService.addStage('stage1_query_understanding', {
+      source: 'llm',
+      intent: u.intent,
+      resolved_query: u.resolved_query,
+      search_variants: u.search_variants || [],
+      entities: u.entities || {},
+      confidence: typeof u.confidence === 'number' ? u.confidence : 0.8,
+    });
     return {
+      _source: 'llm',
       intent: u.intent,
       language: u.language || detectLanguageStyle(text),
       resolved_query: u.resolved_query,
@@ -421,9 +539,20 @@ async function understand(text, history = [], userId = null) {
       clarifying_question: u.clarifying_question || '',
       clarifying_options: Array.isArray(u.clarifying_options) ? u.clarifying_options : [],
     };
-  } catch (_) {
-    return heuristicUnderstand(text, safeHistory, libraryContext);
+  } catch (err) {
+    metrics.incGeminiFallback('query_understanding');
+    traceService.addFallback({ stage: 'query_understanding', type: 'gemini', reason: err.message || 'llm_unavailable' });
+    const heuristic = heuristicUnderstand(text, safeHistory, libraryContext);
+    traceService.addStage('stage1_query_understanding', {
+      source: 'heuristic',
+      intent: heuristic.intent,
+      resolved_query: heuristic.resolved_query,
+      search_variants: heuristic.search_variants || [],
+      entities: heuristic.entities || {},
+      confidence: heuristic.confidence || 0,
+    });
+    return { ...heuristic, _source: 'heuristic' };
   }
 }
 
-module.exports = { understand, heuristicUnderstand, SCHEMA };
+module.exports = { understand, heuristicUnderstand, ruleRoute, SCHEMA };

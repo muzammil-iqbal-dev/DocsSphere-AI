@@ -1,0 +1,563 @@
+{
+  "generatedAt": "2026-12-25T21:12:23.194Z",
+  "embeddingModel": {
+    "provider": "gemini",
+    "model": "gemini-embedding-2",
+    "dimension": 768
+  },
+  "chunkCount": 12,
+  "queryCount": 71,
+  "similarityDistributions": {
+    "correctPairs": {
+      "count": 56,
+      "mean": 0.7022,
+      "p10": 0.6173,
+      "median": 0.7066,
+      "p90": 0.7766,
+      "min": 0.5666,
+      "max": 0.8266
+    },
+    "wrongPairs": {
+      "count": 56,
+      "mean": 0.6245,
+      "p10": 0.5656,
+      "median": 0.6194,
+      "p90": 0.6818,
+      "min": 0.513,
+      "max": 0.7438
+    },
+    "meanSeparation": 0.0778,
+    "pairsWhereCorrectBeatsWrongPct": 91.07,
+    "top1DocAccuracyPct": 19.64,
+    "weakestPairs": [
+      {
+        "id": 46,
+        "correct": 0.6489,
+        "wrong": 0.6712,
+        "margin": -0.0223
+      },
+      {
+        "id": 67,
+        "correct": 0.6252,
+        "wrong": 0.6395,
+        "margin": -0.0142
+      },
+      {
+        "id": 57,
+        "correct": 0.6173,
+        "wrong": 0.6313,
+        "margin": -0.0139
+      },
+      {
+        "id": 68,
+        "correct": 0.5666,
+        "wrong": 0.5755,
+        "margin": -0.0089
+      },
+      {
+        "id": 50,
+        "correct": 0.5723,
+        "wrong": 0.5781,
+        "margin": -0.0057
+      }
+    ]
+  },
+  "languageMismatch": {
+    "urduOrRomanQueries": 21,
+    "bilingualComparable": 7,
+    "englishCloserThanUrduRatePct": 0,
+    "averageEnglishExpectedSim": 0.6757,
+    "averageUrduExpectedSim": 0.7114,
+    "rows": [
+      {
+        "id": 13,
+        "category": "roman_ur",
+        "question": "meri degree dikhao",
+        "expectedDoc": "BSCS University Degree",
+        "englishExpectedSim": 0.6796,
+        "urduExpectedSim": 0.6853,
+        "bestEnglishAnySim": 0.6796,
+        "bestUrduAnySim": 0.6853,
+        "englishCloserThanUrduForBilingual": false
+      },
+      {
+        "id": 14,
+        "category": "roman_ur",
+        "question": "passport kab expire hoga",
+        "expectedDoc": "Official Passport",
+        "englishExpectedSim": 0.665,
+        "urduExpectedSim": 0.6829,
+        "bestEnglishAnySim": 0.665,
+        "bestUrduAnySim": 0.6829,
+        "englishCloserThanUrduForBilingual": false
+      },
+      {
+        "id": 15,
+        "category": "roman_ur",
+        "question": "mera cnic number kya hai",
+        "expectedDoc": "Pakistan National Identity Card",
+        "englishExpectedSim": 0.7212,
+        "urduExpectedSim": null,
+        "bestEnglishAnySim": 0.7212,
+        "bestUrduAnySim": 0.6767,
+        "englishCloserThanUrduForBilingual": null
+      },
+      {
+        "id": 16,
+        "category": "roman_ur",
+        "question": "meri transcript me gpa kitna hai",
+        "expectedDoc": "Degree Academic Transcript",
+        "englishExpectedSim": 0.7423,
+        "urduExpectedSim": null,
+        "bestEnglishAnySim": 0.7423,
+        "bestUrduAnySim": 0.6513,
+        "englishCloserThanUrduForBilingual": null
+      },
+      {
+        "id": 17,
+        "category": "roman_ur",
+        "question": "meri cv kahan hai",
+        "expectedDoc": "Muhammad Ali CV",
+        "englishExpectedSim": 0.6231,
+        "urduExpectedSim": null,
+        "bestEnglishAnySim": 0.6231,
+        "bestUrduAnySim": 0.5804,
+        "englishCloserThanUrduForBilingual": null
+      },
+      {
+        "id": 18,
+        "category": "roman_ur",
+        "question": "bank statement me kitna balance hai",
+        "expectedDoc": "Monthly Bank Statement",
+        "englishExpectedSim": 0.6794,
+        "urduExpectedSim": null,
+        "bestEnglishAnySim": 0.6794,
+        "bestUrduAnySim": 0.5315,
+        "englishCloserThanUrduForBilingual": null
+      },
+      {
+        "id": 19,
+        "category": "roman_ur",
+        "question": "mera research paper dikhao",
+        "expectedDoc": "Computer Vision Research Paper",
+        "englishExpectedSim": 0.6608,
+        "urduExpectedSim": null,
+        "bestEnglishAnySim": 0.6608,
+        "bestUrduAnySim": 0.6286,
+        "englishCloserThanUrduForBilingual": null
+      },
+      {
+        "id": 20,
+        "category": "roman_ur",
+        "question": "fyp ki slides kahan pari hain",
+        "expectedDoc": "FYP Defense Slide Deck",
+        "englishExpectedSim": 0.7195,
+        "urduExpectedSim": null,
+        "bestEnglishAnySim": 0.7195,
+        "bestUrduAnySim": 0.6757,
+        "englishCloserThanUrduForBilingual": null
+      },
+      {
+        "id": 21,
+        "category": "roman_ur",
+        "question": "mera shanakhti card dikhao",
+        "expectedDoc": "Pakistan National Identity Card",
+        "englishExpectedSim": 0.6944,
+        "urduExpectedSim": null,
+        "bestEnglishAnySim": 0.6944,
+        "bestUrduAnySim": 0.6839,
+        "englishCloserThanUrduForBilingual": null
+      },
+      {
+        "id": 22,
+        "category": "roman_ur",
+        "question": "passport kisne jari kiya hai",
+        "expectedDoc": "Official Passport",
+        "englishExpectedSim": 0.6588,
+        "urduExpectedSim": 0.7015,
+        "bestEnglishAnySim": 0.6588,
+        "bestUrduAnySim": 0.7015,
+        "englishCloserThanUrduForBilingual": false
+      },
+      {
+        "id": 23,
+        "category": "roman_ur",
+        "question": "driving licence kab expire hua tha",
+        "expectedDoc": "Driving Licence",
+        "englishExpectedSim": 0.72,
+        "urduExpectedSim": null,
+        "bestEnglishAnySim": 0.72,
+        "bestUrduAnySim": 0.6315,
+        "englishCloserThanUrduForBilingual": null
+      },
+      {
+        "id": 24,
+        "category": "roman_ur",
+        "question": "hbl bank wala statement dikhao",
+        "expectedDoc": "Monthly Bank Statement",
+        "englishExpectedSim": 0.7541,
+        "urduExpectedSim": null,
+        "bestEnglishAnySim": 0.7541,
+        "bestUrduAnySim": 0.6106,
+        "englishCloserThanUrduForBilingual": null
+      },
+      {
+        "id": 25,
+        "category": "urdu",
+        "question": "میری ڈگری دکھاؤ",
+        "expectedDoc": "BSCS University Degree",
+        "englishExpectedSim": 0.6594,
+        "urduExpectedSim": 0.7446,
+        "bestEnglishAnySim": 0.6594,
+        "bestUrduAnySim": 0.7446,
+        "englishCloserThanUrduForBilingual": false
+      },
+      {
+        "id": 26,
+        "category": "urdu",
+        "question": "پاسپورٹ کب ختم ہوگا",
+        "expectedDoc": "Official Passport",
+        "englishExpectedSim": 0.6539,
+        "urduExpectedSim": 0.7415,
+        "bestEnglishAnySim": 0.6539,
+        "bestUrduAnySim": 0.7415,
+        "englishCloserThanUrduForBilingual": false
+      },
+      {
+        "id": 27,
+        "category": "urdu",
+        "question": "شناختی کارڈ نمبر کیا ہے",
+        "expectedDoc": "Pakistan National Identity Card",
+        "englishExpectedSim": 0.6973,
+        "urduExpectedSim": null,
+        "bestEnglishAnySim": 0.6973,
+        "bestUrduAnySim": 0.7042,
+        "englishCloserThanUrduForBilingual": null
+      },
+      {
+        "id": 28,
+        "category": "urdu",
+        "question": "میرا ٹرانسکرپٹ دکھائیں",
+        "expectedDoc": "Degree Academic Transcript",
+        "englishExpectedSim": 0.6695,
+        "urduExpectedSim": null,
+        "bestEnglishAnySim": 0.6695,
+        "bestUrduAnySim": 0.6953,
+        "englishCloserThanUrduForBilingual": null
+      },
+      {
+        "id": 29,
+        "category": "urdu",
+        "question": "میرا پاسپورٹ کہاں ہے",
+        "expectedDoc": "Official Passport",
+        "englishExpectedSim": 0.6453,
+        "urduExpectedSim": 0.7487,
+        "bestEnglishAnySim": 0.6453,
+        "bestUrduAnySim": 0.7487,
+        "englishCloserThanUrduForBilingual": false
+      },
+      {
+        "id": 30,
+        "category": "urdu",
+        "question": "ریسرچ پیپر کا خلاصہ بتائیں",
+        "expectedDoc": "Computer Vision Research Paper",
+        "englishExpectedSim": 0.6105,
+        "urduExpectedSim": null,
+        "bestEnglishAnySim": 0.6105,
+        "bestUrduAnySim": 0.6744,
+        "englishCloserThanUrduForBilingual": null
+      },
+      {
+        "id": 31,
+        "category": "urdu",
+        "question": "بینک سٹیٹمنٹ دکھاؤ",
+        "expectedDoc": "Monthly Bank Statement",
+        "englishExpectedSim": 0.681,
+        "urduExpectedSim": null,
+        "bestEnglishAnySim": 0.681,
+        "bestUrduAnySim": 0.6589,
+        "englishCloserThanUrduForBilingual": null
+      },
+      {
+        "id": 32,
+        "category": "urdu",
+        "question": "میری ملازمت کی سی وی دکھاؤ",
+        "expectedDoc": "Muhammad Ali CV",
+        "englishExpectedSim": 0.6286,
+        "urduExpectedSim": null,
+        "bestEnglishAnySim": 0.6286,
+        "bestUrduAnySim": 0.6841,
+        "englishCloserThanUrduForBilingual": null
+      },
+      {
+        "id": 67,
+        "category": "roman_urdu",
+        "question": "meri automata theory wali file dikhao",
+        "expectedDoc": "Regular Languages Notes",
+        "englishExpectedSim": 0.6252,
+        "urduExpectedSim": 0.6756,
+        "bestEnglishAnySim": 0.6395,
+        "bestUrduAnySim": 0.6756,
+        "englishCloserThanUrduForBilingual": false
+      }
+    ]
+  },
+  "englishVariantSafety": {
+    "queriesChecked": 21,
+    "englishVariantPresentPct": 80.95,
+    "improvedCount": 16,
+    "improvedPct": 76.19,
+    "meanImprovement": 0.0616,
+    "rows": [
+      {
+        "id": 13,
+        "question": "meri degree dikhao",
+        "englishVariantPresent": true,
+        "variants": [
+          "degree Academic",
+          "degree"
+        ],
+        "rawExpectedSim": 0.6796,
+        "bestVariantExpectedSim": 0.7482,
+        "improvement": 0.0686
+      },
+      {
+        "id": 14,
+        "question": "passport kab expire hoga",
+        "englishVariantPresent": true,
+        "variants": [
+          "passport expiry date Identity",
+          "passport"
+        ],
+        "rawExpectedSim": 0.665,
+        "bestVariantExpectedSim": 0.7638,
+        "improvement": 0.0988
+      },
+      {
+        "id": 15,
+        "question": "mera cnic number kya hai",
+        "englishVariantPresent": true,
+        "variants": [
+          "cnic cnic number Identity",
+          "cnic"
+        ],
+        "rawExpectedSim": 0.7212,
+        "bestVariantExpectedSim": 0.7986,
+        "improvement": 0.0774
+      },
+      {
+        "id": 16,
+        "question": "meri transcript me gpa kitna hai",
+        "englishVariantPresent": true,
+        "variants": [
+          "transcript gpa Academic",
+          "transcript"
+        ],
+        "rawExpectedSim": 0.7423,
+        "bestVariantExpectedSim": 0.7958,
+        "improvement": 0.0535
+      },
+      {
+        "id": 17,
+        "question": "meri cv kahan hai",
+        "englishVariantPresent": true,
+        "variants": [
+          "cv Career",
+          "cv"
+        ],
+        "rawExpectedSim": 0.6231,
+        "bestVariantExpectedSim": 0.7002,
+        "improvement": 0.0771
+      },
+      {
+        "id": 18,
+        "question": "bank statement me kitna balance hai",
+        "englishVariantPresent": true,
+        "variants": [
+          "bank statement Finance",
+          "bank statement"
+        ],
+        "rawExpectedSim": 0.6794,
+        "bestVariantExpectedSim": 0.7687,
+        "improvement": 0.0892
+      },
+      {
+        "id": 19,
+        "question": "mera research paper dikhao",
+        "englishVariantPresent": true,
+        "variants": [
+          "research paper Research",
+          "research paper"
+        ],
+        "rawExpectedSim": 0.6608,
+        "bestVariantExpectedSim": 0.7348,
+        "improvement": 0.0741
+      },
+      {
+        "id": 20,
+        "question": "fyp ki slides kahan pari hain",
+        "englishVariantPresent": true,
+        "variants": [
+          "presentation Presentations",
+          "presentation"
+        ],
+        "rawExpectedSim": 0.7195,
+        "bestVariantExpectedSim": 0.7195,
+        "improvement": 0
+      },
+      {
+        "id": 21,
+        "question": "mera shanakhti card dikhao",
+        "englishVariantPresent": true,
+        "variants": [
+          "cnic Identity",
+          "cnic"
+        ],
+        "rawExpectedSim": 0.6944,
+        "bestVariantExpectedSim": 0.7878,
+        "improvement": 0.0934
+      },
+      {
+        "id": 22,
+        "question": "passport kisne jari kiya hai",
+        "englishVariantPresent": true,
+        "variants": [
+          "passport issuing authority Identity",
+          "passport"
+        ],
+        "rawExpectedSim": 0.6588,
+        "bestVariantExpectedSim": 0.7556,
+        "improvement": 0.0968
+      },
+      {
+        "id": 23,
+        "question": "driving licence kab expire hua tha",
+        "englishVariantPresent": true,
+        "variants": [
+          "licence expiry date Licence",
+          "licence"
+        ],
+        "rawExpectedSim": 0.72,
+        "bestVariantExpectedSim": 0.778,
+        "improvement": 0.058
+      },
+      {
+        "id": 24,
+        "question": "hbl bank wala statement dikhao",
+        "englishVariantPresent": true,
+        "variants": [
+          "bank statement Finance",
+          "bank statement"
+        ],
+        "rawExpectedSim": 0.7541,
+        "bestVariantExpectedSim": 0.7687,
+        "improvement": 0.0145
+      },
+      {
+        "id": 25,
+        "question": "میری ڈگری دکھاؤ",
+        "englishVariantPresent": true,
+        "variants": [
+          "degree Academic",
+          "degree"
+        ],
+        "rawExpectedSim": 0.6594,
+        "bestVariantExpectedSim": 0.7482,
+        "improvement": 0.0888
+      },
+      {
+        "id": 26,
+        "question": "پاسپورٹ کب ختم ہوگا",
+        "englishVariantPresent": true,
+        "variants": [
+          "passport Identity",
+          "passport"
+        ],
+        "rawExpectedSim": 0.6539,
+        "bestVariantExpectedSim": 0.7556,
+        "improvement": 0.1017
+      },
+      {
+        "id": 27,
+        "question": "شناختی کارڈ نمبر کیا ہے",
+        "englishVariantPresent": true,
+        "variants": [
+          "cnic Identity",
+          "cnic"
+        ],
+        "rawExpectedSim": 0.6973,
+        "bestVariantExpectedSim": 0.7878,
+        "improvement": 0.0905
+      },
+      {
+        "id": 28,
+        "question": "میرا ٹرانسکرپٹ دکھائیں",
+        "englishVariantPresent": true,
+        "variants": [
+          "transcript Academic",
+          "transcript"
+        ],
+        "rawExpectedSim": 0.6695,
+        "bestVariantExpectedSim": 0.7702,
+        "improvement": 0.1007
+      },
+      {
+        "id": 29,
+        "question": "میرا پاسپورٹ کہاں ہے",
+        "englishVariantPresent": true,
+        "variants": [
+          "passport Identity",
+          "passport"
+        ],
+        "rawExpectedSim": 0.6453,
+        "bestVariantExpectedSim": 0.7556,
+        "improvement": 0.1104
+      },
+      {
+        "id": 30,
+        "question": "ریسرچ پیپر کا خلاصہ بتائیں",
+        "englishVariantPresent": false,
+        "variants": [],
+        "rawExpectedSim": 0.6105,
+        "bestVariantExpectedSim": 0.6105,
+        "improvement": 0
+      },
+      {
+        "id": 31,
+        "question": "بینک سٹیٹمنٹ دکھاؤ",
+        "englishVariantPresent": false,
+        "variants": [],
+        "rawExpectedSim": 0.681,
+        "bestVariantExpectedSim": 0.681,
+        "improvement": 0
+      },
+      {
+        "id": 32,
+        "question": "میری ملازمت کی سی وی دکھاؤ",
+        "englishVariantPresent": false,
+        "variants": [],
+        "rawExpectedSim": 0.6286,
+        "bestVariantExpectedSim": 0.6286,
+        "improvement": 0
+      },
+      {
+        "id": 67,
+        "question": "meri automata theory wali file dikhao",
+        "englishVariantPresent": false,
+        "variants": [],
+        "rawExpectedSim": 0.6252,
+        "bestVariantExpectedSim": 0.6252,
+        "improvement": 0
+      }
+    ]
+  },
+  "embeddingModelVersionLock": {
+    "chunkMetadataFields": [
+      "embeddingModel",
+      "embeddingDim"
+    ],
+    "retrievalFilterIncludesModel": true,
+    "qdrantMongoCrossCheckFiltersModel": true,
+    "activeModel": "gemini-embedding-2"
+  }
+}

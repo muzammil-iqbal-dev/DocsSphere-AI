@@ -1,0 +1,215 @@
+{
+  "generatedAt": "2026-12-25T21:05:45.036Z",
+  "docs": 12,
+  "misclassificationRatePct": 16.7,
+  "correctCount": 10,
+  "belowThresholdCount": 2,
+  "determinismStabilityPct": 100,
+  "confidenceDistribution": {
+    "min": 0.48,
+    "p25": 0.88,
+    "median": 0.88,
+    "p75": 0.88,
+    "max": 0.98
+  },
+  "thresholdChecks": {
+    "llmAgreement": {
+      "category": "Identity",
+      "confidence": 0.98,
+      "belowThreshold": false,
+      "evidence": [
+        "keyword:Identity(3)",
+        "filename:Identity",
+        "llm:Identity(0.90)"
+      ]
+    },
+    "llmConflict": {
+      "category": "Identity",
+      "confidence": 0.88,
+      "belowThreshold": false,
+      "evidence": [
+        "keyword:Identity(3)",
+        "filename:Identity",
+        "llm:Finance(0.60)"
+      ]
+    },
+    "llmOnlyLow": {
+      "category": "uncategorized",
+      "confidence": 0.53,
+      "belowThreshold": true,
+      "evidence": [
+        "keyword:Academic(1)",
+        "llm:Academic(0.30)"
+      ]
+    }
+  },
+  "rows": [
+    {
+      "docName": "Official Passport",
+      "expectedCategory": "Identity",
+      "predictedCategory": "Identity",
+      "candidateCategory": "Identity",
+      "confidence": 0.88,
+      "belowThreshold": false,
+      "correct": true,
+      "deterministicAcross3Runs": true,
+      "evidence": [
+        "keyword:Identity(3)",
+        "filename:Identity"
+      ]
+    },
+    {
+      "docName": "Pakistan National Identity Card",
+      "expectedCategory": "Identity",
+      "predictedCategory": "Identity",
+      "candidateCategory": "Identity",
+      "confidence": 0.88,
+      "belowThreshold": false,
+      "correct": true,
+      "deterministicAcross3Runs": true,
+      "evidence": [
+        "keyword:Identity(4)",
+        "filename:Identity"
+      ]
+    },
+    {
+      "docName": "BSCS University Degree",
+      "expectedCategory": "Academic",
+      "predictedCategory": "Academic",
+      "candidateCategory": "Academic",
+      "confidence": 0.88,
+      "belowThreshold": false,
+      "correct": true,
+      "deterministicAcross3Runs": true,
+      "evidence": [
+        "keyword:Academic(3)",
+        "filename:Academic"
+      ]
+    },
+    {
+      "docName": "Degree Academic Transcript",
+      "expectedCategory": "Academic",
+      "predictedCategory": "Academic",
+      "candidateCategory": "Academic",
+      "confidence": 0.88,
+      "belowThreshold": false,
+      "correct": true,
+      "deterministicAcross3Runs": true,
+      "evidence": [
+        "keyword:Academic(4)",
+        "filename:Academic"
+      ]
+    },
+    {
+      "docName": "Muhammad Ali CV",
+      "expectedCategory": "Career",
+      "predictedCategory": "Career",
+      "candidateCategory": "Career",
+      "confidence": 0.88,
+      "belowThreshold": false,
+      "correct": true,
+      "deterministicAcross3Runs": true,
+      "evidence": [
+        "keyword:Career(4)",
+        "filename:Career"
+      ]
+    },
+    {
+      "docName": "Monthly Bank Statement",
+      "expectedCategory": "Finance",
+      "predictedCategory": "Finance",
+      "candidateCategory": "Finance",
+      "confidence": 0.88,
+      "belowThreshold": false,
+      "correct": true,
+      "deterministicAcross3Runs": true,
+      "evidence": [
+        "keyword:Finance(6)",
+        "filename:Finance"
+      ]
+    },
+    {
+      "docName": "Computer Vision Research Paper",
+      "expectedCategory": "Research",
+      "predictedCategory": "Research",
+      "candidateCategory": "Research",
+      "confidence": 0.88,
+      "belowThreshold": false,
+      "correct": true,
+      "deterministicAcross3Runs": true,
+      "evidence": [
+        "keyword:Research(5)",
+        "filename:Research"
+      ]
+    },
+    {
+      "docName": "FYP Defense Slide Deck",
+      "expectedCategory": "Presentations",
+      "predictedCategory": "Presentations",
+      "candidateCategory": "Presentations",
+      "confidence": 0.98,
+      "belowThreshold": false,
+      "correct": true,
+      "deterministicAcross3Runs": true,
+      "evidence": [
+        "keyword:Presentations(3)",
+        "filename:Presentations",
+        "extension:Presentations"
+      ]
+    },
+    {
+      "docName": "Driving Licence",
+      "expectedCategory": "Licence",
+      "predictedCategory": "Licence",
+      "candidateCategory": "Licence",
+      "confidence": 0.88,
+      "belowThreshold": false,
+      "correct": true,
+      "deterministicAcross3Runs": true,
+      "evidence": [
+        "keyword:Licence(3)",
+        "filename:Licence"
+      ]
+    },
+    {
+      "docName": "Regular Languages Notes",
+      "expectedCategory": "Academic",
+      "predictedCategory": "Academic",
+      "candidateCategory": "Academic",
+      "confidence": 0.78,
+      "belowThreshold": false,
+      "correct": true,
+      "deterministicAcross3Runs": true,
+      "evidence": [
+        "keyword:Academic(2)",
+        "filename:Academic"
+      ]
+    },
+    {
+      "docName": "State Transition Notes",
+      "expectedCategory": "Academic",
+      "predictedCategory": "uncategorized",
+      "candidateCategory": "Academic",
+      "confidence": 0.5,
+      "belowThreshold": true,
+      "correct": false,
+      "deterministicAcross3Runs": true,
+      "evidence": [
+        "filename:Academic"
+      ]
+    },
+    {
+      "docName": "Hidden Private Note",
+      "expectedCategory": "Other",
+      "predictedCategory": "uncategorized",
+      "candidateCategory": "Academic",
+      "confidence": 0.48,
+      "belowThreshold": true,
+      "correct": false,
+      "deterministicAcross3Runs": true,
+      "evidence": [
+        "keyword:Academic(1)"
+      ]
+    }
+  ]
+}

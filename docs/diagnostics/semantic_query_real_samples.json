@@ -1,0 +1,3527 @@
+{
+  "generatedAt": "2026-12-25T23:50:57.825Z",
+  "embeddingModel": {
+    "provider": "gemini",
+    "model": "gemini-embedding-001",
+    "dimension": 768
+  },
+  "llmModel": "gemini-3.1-flash-lite",
+  "seededDocs": [
+    {
+      "file": "Fatty Acid Oxi 2.pdf",
+      "documentId": "6b2f00e074d8dc626e16b9b3",
+      "extractionStatus": "Ready",
+      "extractionMode": "ocr",
+      "pages": 18,
+      "lowQualityPages": 0,
+      "chunks": 19,
+      "chunksDiscardedByQualityFilter": 2,
+      "category": "uncategorized",
+      "type": "Utility Bill",
+      "confidence": 0.48,
+      "firstChunkPages": [
+        {
+          "pageNo": 1,
+          "pageNumber": 1,
+          "sectionTitle": "Four Steps of B-Oxidation Cycle",
+          "sourceQuality": "ocr_clean"
+        },
+        {
+          "pageNo": 2,
+          "pageNumber": 2,
+          "sectionTitle": "OXIDATION LL o",
+          "sourceQuality": "ocr_clean"
+        },
+        {
+          "pageNo": 3,
+          "pageNumber": 3,
+          "sectionTitle": "CoA",
+          "sourceQuality": "ocr_clean"
+        },
+        {
+          "pageNo": 4,
+          "pageNumber": 4,
+          "sectionTitle": "THIOLYTIC CLEAVAGE",
+          "sourceQuality": "ocr_clean"
+        },
+        {
+          "pageNo": 5,
+          "pageNumber": 5,
+          "sectionTitle": "Cig CCCCcCccccccccccecccc",
+          "sourceQuality": "ocr_clean"
+        }
+      ]
+    },
+    {
+      "file": "Glycolipids.pdf",
+      "documentId": "6b2f00e174d8dc626e16b9de",
+      "extractionStatus": "Ready",
+      "extractionMode": "ocr",
+      "pages": 21,
+      "lowQualityPages": 2,
+      "chunks": 19,
+      "chunksDiscardedByQualityFilter": 0,
+      "category": "uncategorized",
+      "type": "Medical Prescription",
+      "confidence": 0.48,
+      "firstChunkPages": [
+        {
+          "pageNo": 2,
+          "pageNumber": 2,
+          "sectionTitle": "Page 2",
+          "sourceQuality": "ocr_clean"
+        },
+        {
+          "pageNo": 3,
+          "pageNumber": 3,
+          "sectionTitle": "Page 3",
+          "sourceQuality": "ocr_clean"
+        },
+        {
+          "pageNo": 4,
+          "pageNumber": 4,
+          "sectionTitle": "OH H NHOH H",
+          "sourceQuality": "ocr_clean"
+        },
+        {
+          "pageNo": 5,
+          "pageNumber": 5,
+          "sectionTitle": "ACIDIC GLYCOLIPIDS",
+          "sourceQuality": "ocr_clean"
+        },
+        {
+          "pageNo": 6,
+          "pageNumber": 6,
+          "sectionTitle": "Page 6",
+          "sourceQuality": "ocr_clean"
+        }
+      ]
+    },
+    {
+      "file": "HDL, VLDL.pdf",
+      "documentId": "6b2f00e174d8dc626e16ba0a",
+      "extractionStatus": "Ready",
+      "extractionMode": "ocr",
+      "pages": 22,
+      "lowQualityPages": 3,
+      "chunks": 19,
+      "chunksDiscardedByQualityFilter": 0,
+      "category": "Academic",
+      "type": "Academic Document",
+      "confidence": 0.68,
+      "firstChunkPages": [
+        {
+          "pageNo": 2,
+          "pageNumber": 2,
+          "sectionTitle": "HIGH DENSITY LIPOPROTEIN",
+          "sourceQuality": "ocr_clean"
+        },
+        {
+          "pageNo": 3,
+          "pageNumber": 3,
+          "sectionTitle": "Page 3",
+          "sourceQuality": "ocr_clean"
+        },
+        {
+          "pageNo": 4,
+          "pageNumber": 4,
+          "sectionTitle": "2:- NON-ESTERIFIED",
+          "sourceQuality": "ocr_clean"
+        },
+        {
+          "pageNo": 5,
+          "pageNumber": 5,
+          "sectionTitle": "Page 5",
+          "sourceQuality": "ocr_clean"
+        },
+        {
+          "pageNo": 6,
+          "pageNumber": 6,
+          "sectionTitle": "Page 6",
+          "sourceQuality": "ocr_clean"
+        }
+      ]
+    },
+    {
+      "file": "Ketone Bodies.pdf",
+      "documentId": "6b2f00e274d8dc626e16ba36",
+      "extractionStatus": "Ready",
+      "extractionMode": "ocr",
+      "pages": 23,
+      "lowQualityPages": 4,
+      "chunks": 21,
+      "chunksDiscardedByQualityFilter": 0,
+      "category": "uncategorized",
+      "type": "Utility Bill",
+      "confidence": 0.48,
+      "firstChunkPages": [
+        {
+          "pageNo": 1,
+          "pageNumber": 1,
+          "sectionTitle": "ALPHA OXIDATION OF FATBY ACIDS",
+          "sourceQuality": "ocr_clean"
+        },
+        {
+          "pageNo": 2,
+          "pageNumber": 2,
+          "sectionTitle": "H tissues",
+          "sourceQuality": "ocr_clean"
+        },
+        {
+          "pageNo": 3,
+          "pageNumber": 3,
+          "sectionTitle": "Steps:",
+          "sourceQuality": "ocr_clean"
+        },
+        {
+          "pageNo": 3,
+          "pageNumber": 3,
+          "sectionTitle": "Outcome: Fatty acids can then undergo f-oxidation from both ends",
+          "sourceQuality": "ocr_clean"
+        },
+        {
+          "pageNo": 4,
+          "pageNumber": 4,
+          "sectionTitle": "Omega Oxidation oO",
+          "sourceQuality": "ocr_clean"
+        }
+      ]
+    },
+    {
+      "file": "LDL Cholesterol.pdf",
+      "documentId": "6b2f00e274d8dc626e16ba65",
+      "extractionStatus": "Ready",
+      "extractionMode": "ocr",
+      "pages": 25,
+      "lowQualityPages": 2,
+      "chunks": 23,
+      "chunksDiscardedByQualityFilter": 0,
+      "category": "uncategorized",
+      "type": "Academic Document",
+      "confidence": 0.48,
+      "firstChunkPages": [
+        {
+          "pageNo": 1,
+          "pageNumber": 1,
+          "sectionTitle": "LOW DENSITY LIPOPROTEIN",
+          "sourceQuality": "ocr_clean"
+        },
+        {
+          "pageNo": 2,
+          "pageNumber": 2,
+          "sectionTitle": "Page 2",
+          "sourceQuality": "ocr_clean"
+        },
+        {
+          "pageNo": 3,
+          "pageNumber": 3,
+          "sectionTitle": "1:- RECEPTOR MEDIATED",
+          "sourceQuality": "ocr_clean"
+        },
+        {
+          "pageNo": 4,
+          "pageNumber": 4,
+          "sectionTitle": "STEPS OF RECEPTOR MEDIATED",
+          "sourceQuality": "ocr_clean"
+        },
+        {
+          "pageNo": 5,
+          "pageNumber": 5,
+          "sectionTitle": "STEPS",
+          "sourceQuality": "ocr_clean"
+        }
+      ]
+    },
+    {
+      "file": "compiler complete notes .pdf",
+      "documentId": "6b2f00e374d8dc626e16ba98",
+      "extractionStatus": "Needs Review",
+      "extractionMode": "ocr",
+      "pages": 78,
+      "lowQualityPages": 78,
+      "chunks": 0,
+      "chunksDiscardedByQualityFilter": 0,
+      "category": "uncategorized",
+      "type": "Document",
+      "confidence": 0.5,
+      "firstChunkPages": []
+    },
+    {
+      "file": "feed cycle.pdf",
+      "documentId": "6b2f00e374d8dc626e16bae8",
+      "extractionStatus": "Ready",
+      "extractionMode": "ocr",
+      "pages": 15,
+      "lowQualityPages": 4,
+      "chunks": 15,
+      "chunksDiscardedByQualityFilter": 0,
+      "category": "uncategorized",
+      "type": "University Transcript",
+      "confidence": 0.38,
+      "firstChunkPages": [
+        {
+          "pageNo": 1,
+          "pageNumber": 1,
+          "sectionTitle": "INTEGRATION OF METABOLISM - h",
+          "sourceQuality": "ocr_clean"
+        },
+        {
+          "pageNo": 2,
+          "pageNumber": 2,
+          "sectionTitle": "Postprandial Anabolic Window",
+          "sourceQuality": "ocr_clean"
+        },
+        {
+          "pageNo": 3,
+          "pageNumber": 3,
+          "sectionTitle": "Four Metabolic Control Mechanisms",
+          "sourceQuality": "ocr_clean"
+        },
+        {
+          "pageNo": 5,
+          "pageNumber": 5,
+          "sectionTitle": "Dephosphorylation Dictates Fed Activity a -",
+          "sourceQuality": "ocr_clean"
+        },
+        {
+          "pageNo": 5,
+          "pageNumber": 5,
+          "sectionTitle": "Dephosphorylation Dictates Fed Activity a -",
+          "sourceQuality": "ocr_clean"
+        }
+      ]
+    },
+    {
+      "file": "regulation of cholesterol+ complex lipid.pdf",
+      "documentId": "6b2f00e374d8dc626e16bb09",
+      "extractionStatus": "Needs Review",
+      "extractionMode": "ocr",
+      "pages": 20,
+      "lowQualityPages": 13,
+      "chunks": 7,
+      "chunksDiscardedByQualityFilter": 0,
+      "category": "uncategorized",
+      "type": "Document",
+      "confidence": 0.2,
+      "firstChunkPages": [
+        {
+          "pageNo": 2,
+          "pageNumber": 2,
+          "sectionTitle": "OR eee NIN ee",
+          "sourceQuality": "ocr_clean"
+        },
+        {
+          "pageNo": 3,
+          "pageNumber": 3,
+          "sectionTitle": "Ee",
+          "sourceQuality": "ocr_clean"
+        },
+        {
+          "pageNo": 6,
+          "pageNumber": 6,
+          "sectionTitle": "Page 6",
+          "sourceQuality": "ocr_clean"
+        },
+        {
+          "pageNo": 14,
+          "pageNumber": 14,
+          "sectionTitle": "FUNCTION :",
+          "sourceQuality": "ocr_clean"
+        },
+        {
+          "pageNo": 15,
+          "pageNumber": 15,
+          "sectionTitle": "FUNCTION",
+          "sourceQuality": "ocr_clean"
+        }
+      ]
+    },
+    {
+      "file": "urdu_semantic_search_test.pdf",
+      "documentId": "6b2f00e474d8dc626e16bb27",
+      "extractionStatus": "Ready",
+      "extractionMode": "text_layer",
+      "pages": 4,
+      "lowQualityPages": 0,
+      "chunks": 9,
+      "chunksDiscardedByQualityFilter": 0,
+      "category": "uncategorized",
+      "type": "Document",
+      "confidence": 0.2,
+      "firstChunkPages": [
+        {
+          "pageNo": 1,
+          "pageNumber": 1,
+          "sectionTitle": "Page 1",
+          "sourceQuality": "text_clean"
+        },
+        {
+          "pageNo": 1,
+          "pageNumber": 1,
+          "sectionTitle": "Page 1",
+          "sourceQuality": "text_clean"
+        },
+        {
+          "pageNo": 1,
+          "pageNumber": 1,
+          "sectionTitle": "Page 1",
+          "sourceQuality": "text_clean"
+        },
+        {
+          "pageNo": 2,
+          "pageNumber": 2,
+          "sectionTitle": "Page 2",
+          "sourceQuality": "text_clean"
+        },
+        {
+          "pageNo": 3,
+          "pageNumber": 3,
+          "sectionTitle": "Page 3",
+          "sourceQuality": "text_clean"
+        }
+      ]
+    }
+  ],
+  "totalChunksIndexed": 132,
+  "counters": {
+    "gemini_fallback_count": {
+      "rerank": 3,
+      "query_understanding": 1,
+      "compose": 2
+    },
+    "qdrant_fallback_count": 0,
+    "heuristic_route_count": 1,
+    "heuristic_route_by_intent": {
+      "find_documents": 1
+    },
+    "ocr_low_quality_page_count": 0,
+    "verifier_reject_count": {
+      "quote_not_verbatim": 1
+    },
+    "verifier_reject_total": 1,
+    "assistant_query_count": 12,
+    "not_found_count": 1,
+    "not_found_rate": 0.0833,
+    "route_counts": {
+      "llm:find_documents": 4,
+      "llm:fact_question": 2,
+      "rule_fast_path:find_documents": 1,
+      "llm:compare_docs": 1,
+      "llm:summarize_doc": 3,
+      "heuristic:find_documents": 1
+    },
+    "route_fallback_count": 0,
+    "qdrant_mongo_mismatch_count": 0,
+    "retrieval_recall_at_k": {
+      "5": null,
+      "10": null,
+      "20": null,
+      "raw": {
+        "5": {
+          "hits": 0,
+          "total": 0
+        },
+        "10": {
+          "hits": 0,
+          "total": 0
+        },
+        "20": {
+          "hits": 0,
+          "total": 0
+        }
+      }
+    }
+  },
+  "summary": {
+    "queries": 12,
+    "expectedDocRetrieved": 11,
+    "expectedDocRetrievedPct": 91.7,
+    "notFoundCount": 1,
+    "notFoundDespiteIndexedExpectedDoc": [],
+    "notFoundWithZeroChunksDoc": [
+      {
+        "id": "cs_compiler_parsing",
+        "query": "compiler notes me parsing kya hai?",
+        "expectedDoc": "compiler complete notes .pdf"
+      }
+    ],
+    "verifiedCount": 12,
+    "citationValidCases": 11,
+    "avgLatencyMs": 9179,
+    "maxLatencyMs": 16211,
+    "qdrantMongoMismatchCount": 0,
+    "qdrantFallbackCount": 0,
+    "geminiFallbackCount": {
+      "rerank": 3,
+      "query_understanding": 1,
+      "compose": 2
+    },
+    "ocrLowQualityPageCountDuringQueries": 0,
+    "traceCoveragePct": 100
+  },
+  "results": [
+    {
+      "id": "urdu_exact",
+      "kind": "urdu_script_exact",
+      "query": "طالب علم کی غیر موجودگی کی ممکنہ وجوہات کیا ہو سکتی ہیں؟",
+      "expectedDoc": "urdu_semantic_search_test.pdf",
+      "expectedDocChunksInIndex": 9,
+      "expectedDocStatus": "Ready",
+      "actualType": "answer",
+      "actualIntent": "find_documents",
+      "routingSource": "llm",
+      "returnedDocs": [
+        "urdu_semantic_search_test.pdf"
+      ],
+      "expectedDocRank": 1,
+      "expectedDocRetrieved": true,
+      "notFound": false,
+      "verified": true,
+      "confidence": 0.75,
+      "messagePreview": "طالب علم کی غیر حاضری کی ممکنہ وجوہات میں بیماری، گھریلو مسائل، ٹرانسپورٹ کی مشکلات اور تعلیمی عدم دلچسپی شامل ہو سکتی ہیں۔",
+      "sourcesCount": 1,
+      "sourcesWithValidCitations": 1,
+      "citationValid": true,
+      "returnedPages": [
+        1
+      ],
+      "sourceDetails": [
+        {
+          "docId": "6b2f00e474d8dc626e16bb27",
+          "name": "urdu_semantic_search_test.pdf",
+          "page": 1,
+          "quotePreview": "غیر حاضری کی وجوات میں بیماری، گھریلو مسائل، ٹرانسپورٹ کی مشکلات اور تعلیمی عدم دلچسپی شامل و سکتی یں",
+          "hasOpenUrl": true
+        }
+      ],
+      "latencyMs": 9870,
+      "traceId": "19d14171-9a5b-403b-9899-14a0bf550166",
+      "tracePersisted": true,
+      "trace": {
+        "intent": "find_documents",
+        "route": "find_documents",
+        "routingSource": "llm",
+        "routeAttempts": [
+          {
+            "at": "2026-12-25T23:49:07.617Z",
+            "route": "find_documents",
+            "source": "llm",
+            "outcome": "selected"
+          },
+          {
+            "at": "2026-12-25T23:49:07.619Z",
+            "route": "find_documents",
+            "stage": "strict_retrieval",
+            "outcome": "attempted"
+          },
+          {
+            "at": "2026-12-25T23:49:14.982Z",
+            "route": "find_documents",
+            "stage": "strict_retrieval",
+            "outcome": "answered"
+          }
+        ],
+        "fallbacks": [],
+        "stages": [
+          {
+            "stage": "stage0_guard",
+            "at": "2026-12-25T23:49:05.427Z",
+            "ok": true,
+            "type": null,
+            "status": 200,
+            "language": "ur"
+          },
+          {
+            "stage": "stage1_query_understanding",
+            "at": "2026-12-25T23:49:07.616Z",
+            "source": "llm",
+            "intent": "find_documents",
+            "resolved_query": "Possible reasons for student absenteeism in educational institutions",
+            "search_variants": [
+              "student absenteeism reasons",
+              "talib ilm ki ghair hazri ki wajohat",
+              "causes of student absence",
+              "school attendance issues"
+            ],
+            "entities": {},
+            "confidence": 0.8
+          },
+          {
+            "stage": "stage1_route",
+            "at": "2026-12-25T23:49:07.617Z",
+            "intent": "find_documents",
+            "source": "llm",
+            "path": "intelligent",
+            "resolved_query": "Possible reasons for student absenteeism in educational institutions",
+            "variants": [
+              "student absenteeism reasons",
+              "talib ilm ki ghair hazri ki wajohat",
+              "causes of student absence",
+              "school attendance issues"
+            ],
+            "entities": {},
+            "confidence": 0.8
+          },
+          {
+            "stage": "stage3_rerank",
+            "at": "2026-12-25T23:49:13.445Z",
+            "source": "llm",
+            "candidates": 6,
+            "kept": 1,
+            "droppedDetail": [
+              {
+                "docName": "Glycolipids.pdf",
+                "rerankScore": 0,
+                "grounded": true,
+                "quoteMatched": true,
+                "reasonAnchored": true,
+                "quoteTokenCoverage": 1,
+                "sourceQuality": "ocr_clean"
+              },
+              {
+                "docName": "Ketone Bodies.pdf",
+                "rerankScore": 0,
+                "grounded": true,
+                "quoteMatched": true,
+                "reasonAnchored": true,
+                "quoteTokenCoverage": 1,
+                "sourceQuality": "ocr_clean"
+              },
+              {
+                "docName": "feed cycle.pdf",
+                "rerankScore": 0,
+                "grounded": false,
+                "quoteMatched": false,
+                "reasonAnchored": true,
+                "quoteTokenCoverage": 0,
+                "sourceQuality": ""
+              },
+              {
+                "docName": "HDL, VLDL.pdf",
+                "rerankScore": 0,
+                "grounded": true,
+                "quoteMatched": true,
+                "reasonAnchored": false,
+                "quoteTokenCoverage": 1,
+                "sourceQuality": ""
+              },
+              {
+                "docName": "Fatty Acid Oxi 2.pdf",
+                "rerankScore": 0,
+                "grounded": true,
+                "quoteMatched": true,
+                "reasonAnchored": true,
+                "quoteTokenCoverage": 1,
+                "sourceQuality": "ocr_clean"
+              }
+            ],
+            "top": [
+              {
+                "docId": "6b2f00e474d8dc626e16bb27",
+                "docName": "urdu_semantic_search_test.pdf",
+                "score": 3,
+                "grounded": true
+              }
+            ]
+          },
+          {
+            "stage": "stage3_retrieval",
+            "at": "2026-12-25T23:49:13.566Z",
+            "relaxed": false,
+            "variants": [
+              "student absenteeism reasons",
+              "talib ilm ki ghair hazri ki wajohat",
+              "causes of student absence",
+              "school attendance issues"
+            ],
+            "maxDenseScore": 0.6384,
+            "confidence": 0.75,
+            "passedGate": true,
+            "docsReturned": 1,
+            "chunks": 4
+          },
+          {
+            "stage": "stage4_verification",
+            "at": "2026-12-25T23:49:14.575Z",
+            "verified": true,
+            "claimsIn": 1,
+            "claimsVerified": 1,
+            "reasons": [],
+            "rejectCount": 0
+          },
+          {
+            "stage": "stage5_compose",
+            "at": "2026-12-25T23:49:14.982Z",
+            "source": "llm",
+            "outcome": "answered",
+            "chunks": 4,
+            "verifiedClaims": 1,
+            "sources": 1
+          },
+          {
+            "stage": "finalize",
+            "at": "2026-12-25T23:49:15.114Z",
+            "type": "answer",
+            "fallbackLevel": 0,
+            "verified": true,
+            "sources": 1,
+            "items": 1,
+            "latencyMs": 9694
+          }
+        ],
+        "retrieval": {
+          "relaxed": false,
+          "variants": [
+            "student absenteeism reasons",
+            "talib ilm ki ghair hazri ki wajohat",
+            "causes of student absence",
+            "school attendance issues"
+          ],
+          "passedGate": true,
+          "maxDenseScore": 0.6384,
+          "docs": [
+            {
+              "docName": "urdu_semantic_search_test.pdf",
+              "rerankScore": 3
+            }
+          ],
+          "chunks": [
+            {
+              "docName": "urdu_semantic_search_test.pdf",
+              "pageNo": 3,
+              "sourceQuality": "text_clean",
+              "denseScore": 0.6384,
+              "bm25Score": 0,
+              "variants": [
+                "student absenteeism reasons",
+                "talib ilm ki ghair hazri ki wajohat",
+                "causes of student absence",
+                "school attendance issues"
+              ]
+            },
+            {
+              "docName": "urdu_semantic_search_test.pdf",
+              "pageNo": 1,
+              "sourceQuality": "text_clean",
+              "denseScore": 0.6317,
+              "bm25Score": 0,
+              "variants": [
+                "student absenteeism reasons",
+                "talib ilm ki ghair hazri ki wajohat",
+                "causes of student absence",
+                "school attendance issues"
+              ]
+            },
+            {
+              "docName": "urdu_semantic_search_test.pdf",
+              "pageNo": 3,
+              "sourceQuality": "text_clean",
+              "denseScore": 0,
+              "bm25Score": 0,
+              "variants": [
+                "student absenteeism reasons",
+                "talib ilm ki ghair hazri ki wajohat",
+                "causes of student absence",
+                "school attendance issues"
+              ]
+            },
+            {
+              "docName": "urdu_semantic_search_test.pdf",
+              "pageNo": 3,
+              "sourceQuality": "text_clean",
+              "denseScore": 0,
+              "bm25Score": 0,
+              "variants": [
+                "student absenteeism reasons",
+                "talib ilm ki ghair hazri ki wajohat",
+                "causes of student absence",
+                "school attendance issues"
+              ]
+            }
+          ]
+        },
+        "verification": {
+          "verified": true,
+          "violations": [],
+          "reasons": [],
+          "claimsIn": 1,
+          "claimsVerified": 1
+        },
+        "result": {
+          "type": "answer",
+          "verified": true,
+          "confidence": 0.75,
+          "sources": 1
+        }
+      }
+    },
+    {
+      "id": "urdu_record",
+      "kind": "urdu_script_exact",
+      "query": "کمپیوٹر کے ذریعے اسکول کا کون سا ڈیٹا محفوظ کیا جا سکتا ہے؟",
+      "expectedDoc": "urdu_semantic_search_test.pdf",
+      "expectedDocChunksInIndex": 9,
+      "expectedDocStatus": "Ready",
+      "actualType": "answer",
+      "actualIntent": "find_documents",
+      "routingSource": "llm",
+      "returnedDocs": [
+        "urdu_semantic_search_test.pdf"
+      ],
+      "expectedDocRank": 1,
+      "expectedDocRetrieved": true,
+      "notFound": false,
+      "verified": true,
+      "confidence": 0.71,
+      "messagePreview": "کمپیوٹر سسٹم کے ذریعے طلباء کا ریکارڈ، فیس کی تفصیلات، حاضری اور امتحانی نتائج محفوظ کیے جا سکتے ہیں۔",
+      "sourcesCount": 1,
+      "sourcesWithValidCitations": 1,
+      "citationValid": true,
+      "returnedPages": [
+        2
+      ],
+      "sourceDetails": [
+        {
+          "docId": "6b2f00e474d8dc626e16bb27",
+          "name": "urdu_semantic_search_test.pdf",
+          "page": 2,
+          "quotePreview": "طلب کا ریکارڈ، فیس کی تفصیلات، حاضری اور امتحانی نتائج کمپیوٹر سسٹم میں محفوظ کی جا سکت یں",
+          "hasOpenUrl": true
+        }
+      ],
+      "latencyMs": 6102,
+      "traceId": "83a9612b-e3b3-4d0e-a8f7-43353ef0f9d4",
+      "tracePersisted": true,
+      "trace": {
+        "intent": "find_documents",
+        "route": "find_documents",
+        "routingSource": "llm",
+        "routeAttempts": [
+          {
+            "at": "2026-12-25T23:49:17.034Z",
+            "route": "find_documents",
+            "source": "llm",
+            "outcome": "selected"
+          },
+          {
+            "at": "2026-12-25T23:49:17.035Z",
+            "route": "find_documents",
+            "stage": "strict_retrieval",
+            "outcome": "attempted"
+          },
+          {
+            "at": "2026-12-25T23:49:21.252Z",
+            "route": "find_documents",
+            "stage": "strict_retrieval",
+            "outcome": "answered"
+          }
+        ],
+        "fallbacks": [],
+        "stages": [
+          {
+            "stage": "stage0_guard",
+            "at": "2026-12-25T23:49:15.422Z",
+            "ok": true,
+            "type": null,
+            "status": 200,
+            "language": "ur"
+          },
+          {
+            "stage": "stage1_query_understanding",
+            "at": "2026-12-25T23:49:17.033Z",
+            "source": "llm",
+            "intent": "find_documents",
+            "resolved_query": "What school data can be stored using computer systems",
+            "search_variants": [
+              "school data management systems",
+              "digital school records storage",
+              "computerized student information systems",
+              "school database management"
+            ],
+            "entities": {},
+            "confidence": 0.8
+          },
+          {
+            "stage": "stage1_route",
+            "at": "2026-12-25T23:49:17.034Z",
+            "intent": "find_documents",
+            "source": "llm",
+            "path": "intelligent",
+            "resolved_query": "What school data can be stored using computer systems",
+            "variants": [
+              "school data management systems",
+              "digital school records storage",
+              "computerized student information systems",
+              "school database management"
+            ],
+            "entities": {},
+            "confidence": 0.8
+          },
+          {
+            "stage": "stage3_rerank",
+            "at": "2026-12-25T23:49:19.748Z",
+            "source": "llm",
+            "candidates": 2,
+            "kept": 1,
+            "droppedDetail": [
+              {
+                "docName": "feed cycle.pdf",
+                "rerankScore": 0,
+                "grounded": true,
+                "quoteMatched": true,
+                "reasonAnchored": true,
+                "quoteTokenCoverage": 1,
+                "sourceQuality": ""
+              }
+            ],
+            "top": [
+              {
+                "docId": "6b2f00e474d8dc626e16bb27",
+                "docName": "urdu_semantic_search_test.pdf",
+                "score": 3,
+                "grounded": true
+              }
+            ]
+          },
+          {
+            "stage": "stage3_retrieval",
+            "at": "2026-12-25T23:49:19.871Z",
+            "relaxed": false,
+            "variants": [
+              "school data management systems",
+              "digital school records storage",
+              "computerized student information systems",
+              "school database management"
+            ],
+            "maxDenseScore": 0.5926,
+            "confidence": 0.71,
+            "passedGate": true,
+            "docsReturned": 1,
+            "chunks": 4
+          },
+          {
+            "stage": "stage4_verification",
+            "at": "2026-12-25T23:49:21.010Z",
+            "verified": true,
+            "claimsIn": 1,
+            "claimsVerified": 1,
+            "reasons": [],
+            "rejectCount": 0
+          },
+          {
+            "stage": "stage5_compose",
+            "at": "2026-12-25T23:49:21.252Z",
+            "source": "llm",
+            "outcome": "answered",
+            "chunks": 4,
+            "verifiedClaims": 1,
+            "sources": 1
+          },
+          {
+            "stage": "finalize",
+            "at": "2026-12-25T23:49:21.383Z",
+            "type": "answer",
+            "fallbackLevel": 0,
+            "verified": true,
+            "sources": 1,
+            "items": 1,
+            "latencyMs": 5964
+          }
+        ],
+        "retrieval": {
+          "relaxed": false,
+          "variants": [
+            "school data management systems",
+            "digital school records storage",
+            "computerized student information systems",
+            "school database management"
+          ],
+          "passedGate": true,
+          "maxDenseScore": 0.5926,
+          "docs": [
+            {
+              "docName": "urdu_semantic_search_test.pdf",
+              "rerankScore": 3
+            }
+          ],
+          "chunks": [
+            {
+              "docName": "urdu_semantic_search_test.pdf",
+              "pageNo": 3,
+              "sourceQuality": "text_clean",
+              "denseScore": 0.5926,
+              "bm25Score": 0,
+              "variants": [
+                "school data management systems",
+                "digital school records storage",
+                "computerized student information systems",
+                "school database management"
+              ]
+            },
+            {
+              "docName": "urdu_semantic_search_test.pdf",
+              "pageNo": 2,
+              "sourceQuality": "text_clean",
+              "denseScore": 0.5886,
+              "bm25Score": 0,
+              "variants": [
+                "school data management systems",
+                "digital school records storage",
+                "computerized student information systems",
+                "school database management"
+              ]
+            },
+            {
+              "docName": "urdu_semantic_search_test.pdf",
+              "pageNo": 3,
+              "sourceQuality": "text_clean",
+              "denseScore": 0,
+              "bm25Score": 0,
+              "variants": [
+                "school data management systems",
+                "digital school records storage",
+                "computerized student information systems",
+                "school database management"
+              ]
+            },
+            {
+              "docName": "urdu_semantic_search_test.pdf",
+              "pageNo": 4,
+              "sourceQuality": "text_clean",
+              "denseScore": 0,
+              "bm25Score": 0,
+              "variants": [
+                "school data management systems",
+                "digital school records storage",
+                "computerized student information systems",
+                "school database management"
+              ]
+            }
+          ]
+        },
+        "verification": {
+          "verified": true,
+          "violations": [],
+          "reasons": [],
+          "claimsIn": 1,
+          "claimsVerified": 1
+        },
+        "result": {
+          "type": "answer",
+          "verified": true,
+          "confidence": 0.71,
+          "sources": 1
+        }
+      }
+    },
+    {
+      "id": "urdu_roman",
+      "kind": "roman_urdu_semantic",
+      "query": "urdu document me digital education system ke bare me kya likha hai?",
+      "expectedDoc": "urdu_semantic_search_test.pdf",
+      "expectedDocChunksInIndex": 9,
+      "expectedDocStatus": "Ready",
+      "actualType": "answer",
+      "actualIntent": "fact_question",
+      "routingSource": "llm",
+      "returnedDocs": [
+        "urdu_semantic_search_test.pdf"
+      ],
+      "expectedDocRank": 1,
+      "expectedDocRetrieved": true,
+      "notFound": false,
+      "verified": true,
+      "confidence": 0.81,
+      "messagePreview": "The document states that modern technology has transformed administrative methods in educational institutions by allowing student records, fee details, attendance, and exam results to be stored in computer systems, which",
+      "sourcesCount": 1,
+      "sourcesWithValidCitations": 1,
+      "citationValid": true,
+      "returnedPages": [
+        2
+      ],
+      "sourceDetails": [
+        {
+          "docId": "6b2f00e474d8dc626e16bb27",
+          "name": "urdu_semantic_search_test.pdf",
+          "page": 2,
+          "quotePreview": "جدید ٹیکنالوجی ن تعلیمی اداروں ک انتظامی طریقوں کو تبدیل کر دیا اب طلب کا ریکارڈ، فیس کی تفصیلات، حاضری اور امتحانی نتائ",
+          "hasOpenUrl": true
+        }
+      ],
+      "latencyMs": 16211,
+      "traceId": "51219950-8ac0-4bba-b6d7-cc74c3210339",
+      "tracePersisted": true,
+      "trace": {
+        "intent": "fact_question",
+        "route": "fact_question",
+        "routingSource": "llm",
+        "routeAttempts": [
+          {
+            "at": "2026-12-25T23:49:23.076Z",
+            "route": "fact_question",
+            "source": "llm",
+            "outcome": "selected"
+          },
+          {
+            "at": "2026-12-25T23:49:23.479Z",
+            "route": "fact_lookup",
+            "factField": "digital_education_system",
+            "outcome": "miss"
+          },
+          {
+            "at": "2026-12-25T23:49:23.479Z",
+            "route": "fact_question",
+            "stage": "strict_retrieval",
+            "outcome": "attempted"
+          },
+          {
+            "at": "2026-12-25T23:49:26.267Z",
+            "route": "fact_question",
+            "stage": "strict_retrieval",
+            "outcome": "gate_or_empty"
+          },
+          {
+            "at": "2026-12-25T23:49:29.503Z",
+            "route": "fact_question",
+            "stage": "relaxed_retrieval",
+            "outcome": "attempted"
+          },
+          {
+            "at": "2026-12-25T23:49:37.613Z",
+            "route": "fact_question",
+            "stage": "relaxed_retrieval",
+            "outcome": "answered"
+          }
+        ],
+        "fallbacks": [],
+        "stages": [
+          {
+            "stage": "stage0_guard",
+            "at": "2026-12-25T23:49:21.710Z",
+            "ok": true,
+            "type": null,
+            "status": 200,
+            "language": "roman_ur"
+          },
+          {
+            "stage": "stage1_query_understanding",
+            "at": "2026-12-25T23:49:23.075Z",
+            "source": "llm",
+            "intent": "fact_question",
+            "resolved_query": "What does the Urdu document say about the digital education system?",
+            "search_variants": [
+              "digital education system in Urdu document",
+              "Urdu document education content",
+              "تعلیمی نظام اردو دستاویز",
+              "taleemi nizam urdu document"
+            ],
+            "entities": {
+              "fact_field": "digital_education_system"
+            },
+            "confidence": 0.8
+          },
+          {
+            "stage": "stage1_route",
+            "at": "2026-12-25T23:49:23.076Z",
+            "intent": "fact_question",
+            "source": "llm",
+            "path": "intelligent",
+            "resolved_query": "What does the Urdu document say about the digital education system?",
+            "variants": [
+              "digital education system in Urdu document",
+              "Urdu document education content",
+              "تعلیمی نظام اردو دستاویز",
+              "taleemi nizam urdu document"
+            ],
+            "entities": {
+              "fact_field": "digital_education_system"
+            },
+            "confidence": 0.8
+          },
+          {
+            "stage": "stage3_rerank",
+            "at": "2026-12-25T23:49:26.255Z",
+            "source": "llm",
+            "candidates": 4,
+            "kept": 0,
+            "dropped": 4,
+            "droppedDetail": [
+              {
+                "docName": "urdu_semantic_search_test.pdf",
+                "rerankScore": 0,
+                "grounded": true,
+                "quoteMatched": true,
+                "reasonAnchored": false,
+                "quoteTokenCoverage": 1,
+                "sourceQuality": "text_clean"
+              },
+              {
+                "docName": "feed cycle.pdf",
+                "rerankScore": 0,
+                "grounded": true,
+                "quoteMatched": true,
+                "reasonAnchored": true,
+                "quoteTokenCoverage": 1,
+                "sourceQuality": ""
+              },
+              {
+                "docName": "Ketone Bodies.pdf",
+                "rerankScore": 0,
+                "grounded": true,
+                "quoteMatched": true,
+                "reasonAnchored": false,
+                "quoteTokenCoverage": 1,
+                "sourceQuality": ""
+              },
+              {
+                "docName": "Glycolipids.pdf",
+                "rerankScore": 0,
+                "grounded": false,
+                "quoteMatched": false,
+                "reasonAnchored": false,
+                "quoteTokenCoverage": 0,
+                "sourceQuality": ""
+              }
+            ]
+          },
+          {
+            "stage": "stage3_retrieval",
+            "at": "2026-12-25T23:49:26.255Z",
+            "relaxed": false,
+            "variants": [
+              "digital education system in Urdu document",
+              "Urdu document education content",
+              "تعلیمی نظام اردو دستاویز",
+              "taleemi nizam urdu document"
+            ],
+            "maxDenseScore": 0.7796,
+            "confidence": 0.55,
+            "passedGate": false,
+            "docsReturned": 0,
+            "chunks": 0
+          },
+          {
+            "stage": "stage3_rerank",
+            "at": "2026-12-25T23:49:29.330Z",
+            "source": "llm",
+            "candidates": 4,
+            "kept": 1,
+            "droppedDetail": [
+              {
+                "docName": "feed cycle.pdf",
+                "rerankScore": 0,
+                "grounded": true,
+                "quoteMatched": true,
+                "reasonAnchored": true,
+                "quoteTokenCoverage": 1,
+                "sourceQuality": ""
+              },
+              {
+                "docName": "Ketone Bodies.pdf",
+                "rerankScore": 0,
+                "grounded": true,
+                "quoteMatched": true,
+                "reasonAnchored": true,
+                "quoteTokenCoverage": 1,
+                "sourceQuality": ""
+              },
+              {
+                "docName": "Glycolipids.pdf",
+                "rerankScore": 0,
+                "grounded": true,
+                "quoteMatched": true,
+                "reasonAnchored": true,
+                "quoteTokenCoverage": 0.955,
+                "sourceQuality": ""
+              }
+            ],
+            "top": [
+              {
+                "docId": "6b2f00e474d8dc626e16bb27",
+                "docName": "urdu_semantic_search_test.pdf",
+                "score": 3,
+                "grounded": true
+              }
+            ]
+          },
+          {
+            "stage": "stage3_retrieval",
+            "at": "2026-12-25T23:49:29.502Z",
+            "relaxed": true,
+            "variants": [
+              "what does the urdu",
+              "education policy digital literacy academic infrastructure",
+              "urdu document me digital education system ke bare me kya likha hai?",
+              "urdu document me digital education system ke bare me kya likha hai?"
+            ],
+            "maxDenseScore": 0.7242,
+            "confidence": 0.81,
+            "passedGate": true,
+            "docsReturned": 1,
+            "chunks": 4
+          },
+          {
+            "stage": "stage4_verification",
+            "at": "2026-12-25T23:49:37.311Z",
+            "verified": true,
+            "claimsIn": 2,
+            "claimsVerified": 2,
+            "reasons": [],
+            "rejectCount": 0
+          },
+          {
+            "stage": "stage5_compose",
+            "at": "2026-12-25T23:49:37.613Z",
+            "source": "llm",
+            "outcome": "answered",
+            "chunks": 4,
+            "verifiedClaims": 2,
+            "sources": 1
+          },
+          {
+            "stage": "finalize",
+            "at": "2026-12-25T23:49:37.741Z",
+            "type": "answer",
+            "fallbackLevel": 1,
+            "verified": true,
+            "sources": 1,
+            "items": 1,
+            "latencyMs": 16033
+          }
+        ],
+        "retrieval": {
+          "relaxed": true,
+          "variants": [
+            "what does the urdu",
+            "education policy digital literacy academic infrastructure",
+            "urdu document me digital education system ke bare me kya likha hai?",
+            "urdu document me digital education system ke bare me kya likha hai?"
+          ],
+          "passedGate": true,
+          "maxDenseScore": 0.7242,
+          "docs": [
+            {
+              "docName": "urdu_semantic_search_test.pdf",
+              "rerankScore": 3
+            }
+          ],
+          "chunks": [
+            {
+              "docName": "urdu_semantic_search_test.pdf",
+              "pageNo": 2,
+              "sourceQuality": "text_clean",
+              "denseScore": 0.7242,
+              "bm25Score": 0.9888066229842648,
+              "variants": [
+                "what does the urdu",
+                "education policy digital literacy academic infrastructure",
+                "urdu document me digital education system ke bare me kya likha hai?"
+              ]
+            },
+            {
+              "docName": "urdu_semantic_search_test.pdf",
+              "pageNo": 1,
+              "sourceQuality": "text_clean",
+              "denseScore": 0.6977,
+              "bm25Score": 0.9615121867773321,
+              "variants": [
+                "what does the urdu",
+                "education policy digital literacy academic infrastructure",
+                "urdu document me digital education system ke bare me kya likha hai?"
+              ]
+            },
+            {
+              "docName": "urdu_semantic_search_test.pdf",
+              "pageNo": 1,
+              "sourceQuality": "text_clean",
+              "denseScore": 0,
+              "bm25Score": 0,
+              "variants": [
+                "what does the urdu",
+                "education policy digital literacy academic infrastructure",
+                "urdu document me digital education system ke bare me kya likha hai?"
+              ]
+            },
+            {
+              "docName": "urdu_semantic_search_test.pdf",
+              "pageNo": 3,
+              "sourceQuality": "text_clean",
+              "denseScore": 0,
+              "bm25Score": 0,
+              "variants": [
+                "what does the urdu",
+                "education policy digital literacy academic infrastructure",
+                "urdu document me digital education system ke bare me kya likha hai?"
+              ]
+            }
+          ]
+        },
+        "verification": {
+          "verified": true,
+          "violations": [],
+          "reasons": [],
+          "claimsIn": 2,
+          "claimsVerified": 2
+        },
+        "result": {
+          "type": "answer",
+          "verified": true,
+          "confidence": 0.81,
+          "sources": 1
+        }
+      }
+    },
+    {
+      "id": "urdu_english",
+      "kind": "english_semantic",
+      "query": "What does the Urdu test document say about student fee and financial matters?",
+      "expectedDoc": "urdu_semantic_search_test.pdf",
+      "expectedDocChunksInIndex": 9,
+      "expectedDocStatus": "Ready",
+      "actualType": "answer",
+      "actualIntent": "find_documents",
+      "routingSource": "rule_fast_path",
+      "returnedDocs": [
+        "urdu_semantic_search_test.pdf"
+      ],
+      "expectedDocRank": 1,
+      "expectedDocRetrieved": true,
+      "notFound": false,
+      "verified": true,
+      "confidence": 0.7613,
+      "messagePreview": "The document states that students may face financial difficulties preventing them from paying fees on time, in which case they are included in a list of arrears. Educational institutions may provide relief or installment",
+      "sourcesCount": 1,
+      "sourcesWithValidCitations": 1,
+      "citationValid": true,
+      "returnedPages": [
+        1
+      ],
+      "sourceDetails": [
+        {
+          "docId": "6b2f00e474d8dc626e16bb27",
+          "name": "urdu_semantic_search_test.pdf",
+          "page": 1,
+          "quotePreview": "طلب مالی مشکلات کی وج س مقرر وقت پر فیس جمع نیں کروا پات",
+          "hasOpenUrl": true
+        }
+      ],
+      "latencyMs": 3172,
+      "traceId": "aba8770b-15e3-4332-a830-1341b8af8a9f",
+      "tracePersisted": true,
+      "trace": {
+        "intent": "find_documents",
+        "route": "find_documents",
+        "routingSource": "rule_fast_path",
+        "routeAttempts": [],
+        "fallbacks": [],
+        "stages": [
+          {
+            "stage": "stage0_guard",
+            "at": "2026-12-25T23:49:38.047Z",
+            "ok": true,
+            "type": null,
+            "status": 200,
+            "language": "en"
+          },
+          {
+            "stage": "stage4_verification",
+            "at": "2026-12-25T23:49:40.687Z",
+            "verified": true,
+            "claimsIn": 3,
+            "claimsVerified": 3,
+            "reasons": [],
+            "rejectCount": 0
+          },
+          {
+            "stage": "stage5_compose",
+            "at": "2026-12-25T23:49:40.932Z",
+            "source": "llm",
+            "outcome": "answered",
+            "chunks": 6,
+            "verifiedClaims": 3,
+            "sources": 1
+          },
+          {
+            "stage": "stage1_route",
+            "at": "2026-12-25T23:49:40.933Z",
+            "intent": "find_documents",
+            "source": "rule_fast_path",
+            "path": "fast"
+          },
+          {
+            "stage": "finalize",
+            "at": "2026-12-25T23:49:41.094Z",
+            "type": "answer",
+            "fallbackLevel": 0,
+            "verified": true,
+            "sources": 1,
+            "items": 1,
+            "latencyMs": 3047
+          }
+        ],
+        "retrieval": null,
+        "verification": {
+          "verified": true,
+          "violations": [],
+          "reasons": [],
+          "claimsIn": 3,
+          "claimsVerified": 3
+        },
+        "result": {
+          "type": "answer",
+          "verified": true,
+          "confidence": 0.7613,
+          "sources": 1
+        }
+      }
+    },
+    {
+      "id": "chem_hdl_vldl",
+      "kind": "roman_urdu_chemistry",
+      "query": "HDL aur VLDL ka difference kya hai?",
+      "expectedDoc": "HDL, VLDL.pdf",
+      "expectedDocChunksInIndex": 19,
+      "expectedDocStatus": "Ready",
+      "actualType": "compare",
+      "actualIntent": "compare_docs",
+      "routingSource": "llm",
+      "returnedDocs": [
+        "HDL, VLDL.pdf",
+        "LDL Cholesterol.pdf"
+      ],
+      "expectedDocRank": 1,
+      "expectedDocRetrieved": true,
+      "notFound": false,
+      "verified": true,
+      "confidence": 0.9,
+      "messagePreview": "\"HDL, VLDL.pdf\" aur \"LDL Cholesterol.pdf\" ka muqabla — 1 farq mile: category (Academic vs uncategorized).",
+      "sourcesCount": 2,
+      "sourcesWithValidCitations": 2,
+      "citationValid": true,
+      "returnedPages": [
+        2,
+        1
+      ],
+      "sourceDetails": [
+        {
+          "docId": "6b2f00e174d8dc626e16ba0a",
+          "name": "HDL, VLDL.pdf",
+          "page": 2,
+          "quotePreview": "HIGH DENSITY LIPOPROTEIN SITE OF ORIGIN:- » Formed as nascent disc shaped particles In the blood by lipid(primarily PLs)",
+          "hasOpenUrl": true
+        },
+        {
+          "docId": "6b2f00e274d8dc626e16ba65",
+          "name": "LDL Cholesterol.pdf",
+          "page": 1,
+          "quotePreview": "LOW DENSITY LIPOPROTEIN » COMPOSITION: - | LDL have much less TAG than VLDL but | have high concentration of C &/CE (70%",
+          "hasOpenUrl": true
+        }
+      ],
+      "latencyMs": 3771,
+      "traceId": "9bb5bf4f-0845-47ac-87e6-647b17933cf4",
+      "tracePersisted": true,
+      "trace": {
+        "intent": "compare_docs",
+        "route": "compare_docs",
+        "routingSource": "llm",
+        "routeAttempts": [
+          {
+            "at": "2026-12-25T23:49:42.530Z",
+            "route": "compare_docs",
+            "source": "llm",
+            "outcome": "selected"
+          }
+        ],
+        "fallbacks": [],
+        "stages": [
+          {
+            "stage": "stage0_guard",
+            "at": "2026-12-25T23:49:41.343Z",
+            "ok": true,
+            "type": null,
+            "status": 200,
+            "language": "roman_ur"
+          },
+          {
+            "stage": "stage1_query_understanding",
+            "at": "2026-12-25T23:49:42.529Z",
+            "source": "llm",
+            "intent": "compare_docs",
+            "resolved_query": "Compare the differences between HDL and VLDL cholesterol",
+            "search_variants": [
+              "HDL vs VLDL cholesterol comparison",
+              "difference between high density and very low density lipoprotein",
+              "HDL aur VLDL mein farq",
+              "HDL and VLDL composition and function"
+            ],
+            "entities": {},
+            "confidence": 0.8
+          },
+          {
+            "stage": "stage1_route",
+            "at": "2026-12-25T23:49:42.530Z",
+            "intent": "compare_docs",
+            "source": "llm",
+            "path": "intelligent",
+            "resolved_query": "Compare the differences between HDL and VLDL cholesterol",
+            "variants": [
+              "HDL vs VLDL cholesterol comparison",
+              "difference between high density and very low density lipoprotein",
+              "HDL aur VLDL mein farq",
+              "HDL and VLDL composition and function"
+            ],
+            "entities": {},
+            "confidence": 0.8
+          },
+          {
+            "stage": "stage3_retrieval",
+            "at": "2026-12-25T23:49:43.961Z",
+            "relaxed": false,
+            "variants": [
+              "HDL vs VLDL cholesterol comparison",
+              "difference between high density and very low density lipoprotein",
+              "HDL aur VLDL mein farq",
+              "HDL and VLDL composition and function"
+            ],
+            "maxDenseScore": 0.7765,
+            "confidence": 0.64,
+            "passedGate": true,
+            "docsReturned": 2,
+            "chunks": 6
+          },
+          {
+            "stage": "finalize",
+            "at": "2026-12-25T23:49:44.984Z",
+            "type": "compare",
+            "fallbackLevel": 0,
+            "verified": true,
+            "sources": 2,
+            "items": 2,
+            "latencyMs": 3642
+          }
+        ],
+        "retrieval": {
+          "relaxed": false,
+          "variants": [
+            "HDL vs VLDL cholesterol comparison",
+            "difference between high density and very low density lipoprotein",
+            "HDL aur VLDL mein farq",
+            "HDL and VLDL composition and function"
+          ],
+          "passedGate": true,
+          "maxDenseScore": 0.7765,
+          "docs": [
+            {
+              "docName": "HDL, VLDL.pdf",
+              "rerankScore": 1
+            },
+            {
+              "docName": "LDL Cholesterol.pdf",
+              "rerankScore": 1
+            }
+          ],
+          "chunks": [
+            {
+              "docName": "HDL, VLDL.pdf",
+              "pageNo": 2,
+              "sourceQuality": "ocr_clean",
+              "denseScore": 0.7765,
+              "bm25Score": 0.8723746535828137,
+              "variants": [
+                "HDL vs VLDL cholesterol comparison",
+                "difference between high density and very low density lipoprotein",
+                "HDL aur VLDL mein farq",
+                "HDL and VLDL composition and function"
+              ]
+            },
+            {
+              "docName": "HDL, VLDL.pdf",
+              "pageNo": 15,
+              "sourceQuality": "ocr_clean",
+              "denseScore": 0.7759,
+              "bm25Score": 0.9111781634679652,
+              "variants": [
+                "HDL vs VLDL cholesterol comparison",
+                "difference between high density and very low density lipoprotein",
+                "HDL aur VLDL mein farq",
+                "HDL and VLDL composition and function"
+              ]
+            },
+            {
+              "docName": "LDL Cholesterol.pdf",
+              "pageNo": 17,
+              "sourceQuality": "ocr_clean",
+              "denseScore": 0.7286,
+              "bm25Score": 1,
+              "variants": [
+                "HDL vs VLDL cholesterol comparison",
+                "difference between high density and very low density lipoprotein",
+                "HDL and VLDL composition and function"
+              ]
+            },
+            {
+              "docName": "LDL Cholesterol.pdf",
+              "pageNo": 16,
+              "sourceQuality": "ocr_clean",
+              "denseScore": 0.7319,
+              "bm25Score": 0.8983056128399635,
+              "variants": [
+                "HDL vs VLDL cholesterol comparison",
+                "HDL and VLDL composition and function"
+              ]
+            },
+            {
+              "docName": "HDL, VLDL.pdf",
+              "pageNo": 3,
+              "sourceQuality": "text_clean",
+              "denseScore": 0,
+              "bm25Score": 0,
+              "variants": [
+                "HDL aur VLDL mein farq",
+                "HDL and VLDL composition and function"
+              ]
+            },
+            {
+              "docName": "LDL Cholesterol.pdf",
+              "pageNo": 15,
+              "sourceQuality": "text_clean",
+              "denseScore": 0,
+              "bm25Score": 0,
+              "variants": []
+            }
+          ]
+        },
+        "verification": null,
+        "result": {
+          "type": "compare",
+          "verified": true,
+          "confidence": 0.9,
+          "sources": 2
+        }
+      }
+    },
+    {
+      "id": "chem_ketone",
+      "kind": "roman_urdu_chemistry",
+      "query": "ketone bodies kya hote hain?",
+      "expectedDoc": "Ketone Bodies.pdf",
+      "expectedDocChunksInIndex": 21,
+      "expectedDocStatus": "Ready",
+      "actualType": "answer",
+      "actualIntent": "fact_question",
+      "routingSource": "llm",
+      "returnedDocs": [
+        "Ketone Bodies.pdf"
+      ],
+      "expectedDocRank": 1,
+      "expectedDocRetrieved": true,
+      "notFound": false,
+      "verified": true,
+      "confidence": 0.83,
+      "messagePreview": "Ketone bodies liver mein excess acetyl-CoA se bante hain aur ye glucose ki jagah ek alternative fuel source ke tor par kaam karte hain. Ye extrahepatic tissues, jaise cardiac muscle aur renal cortex, mein energy ke liye ",
+      "sourcesCount": 1,
+      "sourcesWithValidCitations": 1,
+      "citationValid": true,
+      "returnedPages": [
+        8
+      ],
+      "sourceDetails": [
+        {
+          "docId": "6b2f00e274d8dc626e16ba36",
+          "name": "Ketone Bodies.pdf",
+          "page": 8,
+          "quotePreview": "Excess acetyl-CoA drives liver ketone synthesis",
+          "hasOpenUrl": true
+        }
+      ],
+      "latencyMs": 11979,
+      "traceId": "cc1179da-5b3b-496e-9e8f-f8f05d9b0b5c",
+      "tracePersisted": true,
+      "trace": {
+        "intent": "fact_question",
+        "route": "fact_question",
+        "routingSource": "llm",
+        "routeAttempts": [
+          {
+            "at": "2026-12-25T23:49:46.523Z",
+            "route": "fact_question",
+            "source": "llm",
+            "outcome": "selected"
+          },
+          {
+            "at": "2026-12-25T23:49:46.524Z",
+            "route": "fact_lookup",
+            "factField": "",
+            "outcome": "miss"
+          },
+          {
+            "at": "2026-12-25T23:49:46.524Z",
+            "route": "fact_question",
+            "stage": "strict_retrieval",
+            "outcome": "attempted"
+          },
+          {
+            "at": "2026-12-25T23:49:56.904Z",
+            "route": "fact_question",
+            "stage": "strict_retrieval",
+            "outcome": "answered"
+          }
+        ],
+        "fallbacks": [],
+        "stages": [
+          {
+            "stage": "stage0_guard",
+            "at": "2026-12-25T23:49:45.294Z",
+            "ok": true,
+            "type": null,
+            "status": 200,
+            "language": "roman_ur"
+          },
+          {
+            "stage": "stage1_query_understanding",
+            "at": "2026-12-25T23:49:46.523Z",
+            "source": "llm",
+            "intent": "fact_question",
+            "resolved_query": "What are ketone bodies and their biological function?",
+            "search_variants": [
+              "ketone bodies definition",
+              "what are ketone bodies",
+              "ketone bodies function",
+              "ketone bodies biochemistry"
+            ],
+            "entities": {},
+            "confidence": 0.8
+          },
+          {
+            "stage": "stage1_route",
+            "at": "2026-12-25T23:49:46.523Z",
+            "intent": "fact_question",
+            "source": "llm",
+            "path": "intelligent",
+            "resolved_query": "What are ketone bodies and their biological function?",
+            "variants": [
+              "ketone bodies definition",
+              "what are ketone bodies",
+              "ketone bodies function",
+              "ketone bodies biochemistry"
+            ],
+            "entities": {},
+            "confidence": 0.8
+          },
+          {
+            "stage": "stage3_rerank",
+            "at": "2026-12-25T23:49:54.663Z",
+            "source": "llm",
+            "candidates": 1,
+            "kept": 1,
+            "droppedDetail": [],
+            "top": [
+              {
+                "docId": "6b2f00e274d8dc626e16ba36",
+                "docName": "Ketone Bodies.pdf",
+                "score": 3,
+                "grounded": true
+              }
+            ]
+          },
+          {
+            "stage": "stage3_retrieval",
+            "at": "2026-12-25T23:49:54.784Z",
+            "relaxed": false,
+            "variants": [
+              "ketone bodies definition",
+              "what are ketone bodies",
+              "ketone bodies function",
+              "ketone bodies biochemistry"
+            ],
+            "maxDenseScore": 0.758,
+            "confidence": 0.83,
+            "passedGate": true,
+            "docsReturned": 1,
+            "chunks": 4
+          },
+          {
+            "stage": "stage4_verification",
+            "at": "2026-12-25T23:49:56.664Z",
+            "verified": false,
+            "claimsIn": 3,
+            "claimsVerified": 2,
+            "reasons": [
+              "quote_not_verbatim"
+            ],
+            "rejectCount": 1
+          },
+          {
+            "stage": "stage5_compose",
+            "at": "2026-12-25T23:49:56.904Z",
+            "source": "llm",
+            "outcome": "answered",
+            "chunks": 4,
+            "verifiedClaims": 2,
+            "sources": 1
+          },
+          {
+            "stage": "finalize",
+            "at": "2026-12-25T23:49:57.058Z",
+            "type": "answer",
+            "fallbackLevel": 0,
+            "verified": true,
+            "sources": 1,
+            "items": 1,
+            "latencyMs": 11764
+          }
+        ],
+        "retrieval": {
+          "relaxed": false,
+          "variants": [
+            "ketone bodies definition",
+            "what are ketone bodies",
+            "ketone bodies function",
+            "ketone bodies biochemistry"
+          ],
+          "passedGate": true,
+          "maxDenseScore": 0.758,
+          "docs": [
+            {
+              "docName": "Ketone Bodies.pdf",
+              "rerankScore": 3
+            }
+          ],
+          "chunks": [
+            {
+              "docName": "Ketone Bodies.pdf",
+              "pageNo": 13,
+              "sourceQuality": "ocr_clean",
+              "denseScore": 0.7532,
+              "bm25Score": 1,
+              "variants": [
+                "ketone bodies definition",
+                "what are ketone bodies",
+                "ketone bodies function",
+                "ketone bodies biochemistry"
+              ]
+            },
+            {
+              "docName": "Ketone Bodies.pdf",
+              "pageNo": 21,
+              "sourceQuality": "ocr_clean",
+              "denseScore": 0.747,
+              "bm25Score": 0.854027091039954,
+              "variants": [
+                "ketone bodies definition",
+                "what are ketone bodies",
+                "ketone bodies function",
+                "ketone bodies biochemistry"
+              ]
+            },
+            {
+              "docName": "Ketone Bodies.pdf",
+              "pageNo": 8,
+              "sourceQuality": "text_clean",
+              "denseScore": 0,
+              "bm25Score": 0,
+              "variants": [
+                "ketone bodies definition",
+                "what are ketone bodies",
+                "ketone bodies function",
+                "ketone bodies biochemistry"
+              ]
+            },
+            {
+              "docName": "Ketone Bodies.pdf",
+              "pageNo": 12,
+              "sourceQuality": "text_clean",
+              "denseScore": 0,
+              "bm25Score": 0,
+              "variants": [
+                "ketone bodies definition",
+                "what are ketone bodies",
+                "ketone bodies function",
+                "ketone bodies biochemistry"
+              ]
+            }
+          ]
+        },
+        "verification": {
+          "verified": false,
+          "violations": [
+            "Claim 3: Quote 'Consumed proportionally by extrahepatic ...' is not a verbatim substring of chunk original text."
+          ],
+          "reasons": [
+            "quote_not_verbatim"
+          ],
+          "claimsIn": 3,
+          "claimsVerified": 2
+        },
+        "result": {
+          "type": "answer",
+          "verified": true,
+          "confidence": 0.83,
+          "sources": 1
+        }
+      }
+    },
+    {
+      "id": "chem_ldl",
+      "kind": "roman_urdu_chemistry",
+      "query": "LDL cholesterol ke bare me batao",
+      "expectedDoc": "LDL Cholesterol.pdf",
+      "expectedDocChunksInIndex": 23,
+      "expectedDocStatus": "Ready",
+      "actualType": "summary",
+      "actualIntent": "summarize_doc",
+      "routingSource": "llm",
+      "returnedDocs": [
+        "LDL Cholesterol.pdf"
+      ],
+      "expectedDocRank": 1,
+      "expectedDocRetrieved": true,
+      "notFound": false,
+      "verified": true,
+      "confidence": 0.8,
+      "messagePreview": "LDL Cholesterol.pdf: LOW DENSITY LIPOPROTEIN\n» COMPOSITION: -\n| LDL have much less TAG than VLDL but\n| have high concentration of C &/CE (70%).\nEndogenous TAG 8% + C & CE 50-70% + PL 22% + Apolipoprotein B-100 20%.\n» FUN",
+      "sourcesCount": 1,
+      "sourcesWithValidCitations": 1,
+      "citationValid": true,
+      "returnedPages": [
+        1
+      ],
+      "sourceDetails": [
+        {
+          "docId": "6b2f00e274d8dc626e16ba65",
+          "name": "LDL Cholesterol.pdf",
+          "page": 1,
+          "quotePreview": "LOW DENSITY LIPOPROTEIN » COMPOSITION: - | LDL have much less TAG than VLDL but | have high concentration of C &/CE (70%",
+          "hasOpenUrl": true
+        }
+      ],
+      "latencyMs": 11298,
+      "traceId": "823f699d-c9cd-49ba-a6b5-4ecc865070f9",
+      "tracePersisted": true,
+      "trace": {
+        "intent": "summarize_doc",
+        "route": "summarize_doc",
+        "routingSource": "llm",
+        "routeAttempts": [
+          {
+            "at": "2026-12-25T23:49:59.326Z",
+            "route": "summarize_doc",
+            "source": "llm",
+            "outcome": "selected"
+          }
+        ],
+        "fallbacks": [
+          {
+            "stage": "rerank",
+            "type": "gemini",
+            "reason": "[GoogleGenerativeAI Error]: Error fetching from https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateConten"
+          }
+        ],
+        "stages": [
+          {
+            "stage": "stage0_guard",
+            "at": "2026-12-25T23:49:57.482Z",
+            "ok": true,
+            "type": null,
+            "status": 200,
+            "language": "roman_ur"
+          },
+          {
+            "stage": "stage1_query_understanding",
+            "at": "2026-12-25T23:49:59.326Z",
+            "source": "llm",
+            "intent": "summarize_doc",
+            "resolved_query": "Provide a summary of the LDL cholesterol document",
+            "search_variants": [
+              "LDL cholesterol summary",
+              "what is LDL cholesterol",
+              "LDL cholesterol composition and function",
+              "low density lipoprotein details"
+            ],
+            "entities": {},
+            "confidence": 0.8
+          },
+          {
+            "stage": "stage1_route",
+            "at": "2026-12-25T23:49:59.326Z",
+            "intent": "summarize_doc",
+            "source": "llm",
+            "path": "intelligent",
+            "resolved_query": "Provide a summary of the LDL cholesterol document",
+            "variants": [
+              "LDL cholesterol summary",
+              "what is LDL cholesterol",
+              "LDL cholesterol composition and function",
+              "low density lipoprotein details"
+            ],
+            "entities": {},
+            "confidence": 0.8
+          },
+          {
+            "stage": "stage3_rerank",
+            "at": "2026-12-25T23:50:01.581Z",
+            "source": "fallback_rrf_order",
+            "candidates": 1,
+            "kept": 1
+          },
+          {
+            "stage": "stage3_retrieval",
+            "at": "2026-12-25T23:50:01.703Z",
+            "relaxed": false,
+            "variants": [
+              "LDL cholesterol summary",
+              "what is LDL cholesterol",
+              "LDL cholesterol composition and function",
+              "low density lipoprotein details"
+            ],
+            "maxDenseScore": 0.7922,
+            "confidence": 0.65,
+            "passedGate": true,
+            "docsReturned": 1,
+            "chunks": 2
+          },
+          {
+            "stage": "finalize",
+            "at": "2026-12-25T23:50:08.641Z",
+            "type": "summary",
+            "fallbackLevel": 1,
+            "verified": true,
+            "sources": 1,
+            "items": 1,
+            "latencyMs": 11158
+          }
+        ],
+        "retrieval": {
+          "relaxed": false,
+          "variants": [
+            "LDL cholesterol summary",
+            "what is LDL cholesterol",
+            "LDL cholesterol composition and function",
+            "low density lipoprotein details"
+          ],
+          "passedGate": true,
+          "maxDenseScore": 0.7922,
+          "docs": [
+            {
+              "docName": "LDL Cholesterol.pdf",
+              "rerankScore": 1
+            }
+          ],
+          "chunks": [
+            {
+              "docName": "LDL Cholesterol.pdf",
+              "pageNo": 1,
+              "sourceQuality": "ocr_clean",
+              "denseScore": 0.7922,
+              "bm25Score": 0.9909847635053437,
+              "variants": [
+                "LDL cholesterol summary",
+                "what is LDL cholesterol",
+                "LDL cholesterol composition and function",
+                "low density lipoprotein details"
+              ]
+            },
+            {
+              "docName": "LDL Cholesterol.pdf",
+              "pageNo": 2,
+              "sourceQuality": "ocr_clean",
+              "denseScore": 0.7859,
+              "bm25Score": 0.9503579428022689,
+              "variants": [
+                "LDL cholesterol summary",
+                "what is LDL cholesterol",
+                "LDL cholesterol composition and function",
+                "low density lipoprotein details"
+              ]
+            }
+          ]
+        },
+        "verification": null,
+        "result": {
+          "type": "summary",
+          "verified": true,
+          "confidence": 0.8,
+          "sources": 1
+        }
+      }
+    },
+    {
+      "id": "chem_fatty_acid",
+      "kind": "roman_urdu_chemistry",
+      "query": "fatty acid oxidation notes dikhao",
+      "expectedDoc": "Fatty Acid Oxi 2.pdf",
+      "expectedDocChunksInIndex": 19,
+      "expectedDocStatus": "Ready",
+      "actualType": "answer",
+      "actualIntent": "find_documents",
+      "routingSource": "llm",
+      "returnedDocs": [
+        "Fatty Acid Oxi 2.pdf",
+        "Ketone Bodies.pdf"
+      ],
+      "expectedDocRank": 1,
+      "expectedDocRetrieved": true,
+      "notFound": false,
+      "verified": true,
+      "confidence": 0.85,
+      "messagePreview": "Fatty acid oxidation ke mukhtalif tareeqay hain, jin mein beta-oxidation, alpha-oxidation, aur omega-oxidation shamil hain. Beta-oxidation fatty acids ko shorten karti hai, jabke alpha aur omega-oxidation tab ahem hoti h",
+      "sourcesCount": 2,
+      "sourcesWithValidCitations": 2,
+      "citationValid": true,
+      "returnedPages": [
+        1,
+        4
+      ],
+      "sourceDetails": [
+        {
+          "docId": "6b2f00e074d8dc626e16b9b3",
+          "name": "Fatty Acid Oxi 2.pdf",
+          "page": 1,
+          "quotePreview": "Four Steps of B-Oxidation Cycle",
+          "hasOpenUrl": true
+        },
+        {
+          "docId": "6b2f00e274d8dc626e16ba36",
+          "name": "Ketone Bodies.pdf",
+          "page": 4,
+          "quotePreview": "Omega oxidation Is important.in INT OH some animals and humans with defects in B-oxidation enzymes.",
+          "hasOpenUrl": true
+        }
+      ],
+      "latencyMs": 10444,
+      "traceId": "a64538f2-f5e7-42e5-9984-a58eec8f22f4",
+      "tracePersisted": true,
+      "trace": {
+        "intent": "find_documents",
+        "route": "find_documents",
+        "routingSource": "llm",
+        "routeAttempts": [
+          {
+            "at": "2026-12-25T23:50:11.445Z",
+            "route": "find_documents",
+            "source": "llm",
+            "outcome": "selected"
+          },
+          {
+            "at": "2026-12-25T23:50:11.445Z",
+            "route": "find_documents",
+            "stage": "strict_retrieval",
+            "outcome": "attempted"
+          },
+          {
+            "at": "2026-12-25T23:50:19.127Z",
+            "route": "find_documents",
+            "stage": "strict_retrieval",
+            "outcome": "answered"
+          }
+        ],
+        "fallbacks": [],
+        "stages": [
+          {
+            "stage": "stage0_guard",
+            "at": "2026-12-25T23:50:09.050Z",
+            "ok": true,
+            "type": null,
+            "status": 200,
+            "language": "roman_ur"
+          },
+          {
+            "stage": "stage1_query_understanding",
+            "at": "2026-12-25T23:50:11.444Z",
+            "source": "llm",
+            "intent": "find_documents",
+            "resolved_query": "Show me notes and documents related to fatty acid oxidation",
+            "search_variants": [
+              "fatty acid oxidation notes",
+              "beta oxidation cycle documents",
+              "fatty acid metabolism study material",
+              "alpha oxidation fatty acids"
+            ],
+            "entities": {},
+            "confidence": 0.8
+          },
+          {
+            "stage": "stage1_route",
+            "at": "2026-12-25T23:50:11.445Z",
+            "intent": "find_documents",
+            "source": "llm",
+            "path": "intelligent",
+            "resolved_query": "Show me notes and documents related to fatty acid oxidation",
+            "variants": [
+              "fatty acid oxidation notes",
+              "beta oxidation cycle documents",
+              "fatty acid metabolism study material",
+              "alpha oxidation fatty acids"
+            ],
+            "entities": {},
+            "confidence": 0.8
+          },
+          {
+            "stage": "stage3_rerank",
+            "at": "2026-12-25T23:50:16.443Z",
+            "source": "llm",
+            "candidates": 2,
+            "kept": 2,
+            "droppedDetail": [],
+            "top": [
+              {
+                "docId": "6b2f00e074d8dc626e16b9b3",
+                "docName": "Fatty Acid Oxi 2.pdf",
+                "score": 3,
+                "grounded": true
+              },
+              {
+                "docId": "6b2f00e274d8dc626e16ba36",
+                "docName": "Ketone Bodies.pdf",
+                "score": 2,
+                "grounded": true
+              }
+            ]
+          },
+          {
+            "stage": "stage3_retrieval",
+            "at": "2026-12-25T23:50:16.570Z",
+            "relaxed": false,
+            "variants": [
+              "fatty acid oxidation notes",
+              "beta oxidation cycle documents",
+              "fatty acid metabolism study material",
+              "alpha oxidation fatty acids"
+            ],
+            "maxDenseScore": 0.7834,
+            "confidence": 0.85,
+            "passedGate": true,
+            "docsReturned": 2,
+            "chunks": 8
+          },
+          {
+            "stage": "stage4_verification",
+            "at": "2026-12-25T23:50:18.371Z",
+            "verified": true,
+            "claimsIn": 3,
+            "claimsVerified": 3,
+            "reasons": [],
+            "rejectCount": 0
+          },
+          {
+            "stage": "stage5_compose",
+            "at": "2026-12-25T23:50:19.126Z",
+            "source": "llm",
+            "outcome": "answered",
+            "chunks": 8,
+            "verifiedClaims": 3,
+            "sources": 2
+          },
+          {
+            "stage": "finalize",
+            "at": "2026-12-25T23:50:19.290Z",
+            "type": "answer",
+            "fallbackLevel": 0,
+            "verified": true,
+            "sources": 2,
+            "items": 2,
+            "latencyMs": 10241
+          }
+        ],
+        "retrieval": {
+          "relaxed": false,
+          "variants": [
+            "fatty acid oxidation notes",
+            "beta oxidation cycle documents",
+            "fatty acid metabolism study material",
+            "alpha oxidation fatty acids"
+          ],
+          "passedGate": true,
+          "maxDenseScore": 0.7834,
+          "docs": [
+            {
+              "docName": "Fatty Acid Oxi 2.pdf",
+              "rerankScore": 3
+            },
+            {
+              "docName": "Ketone Bodies.pdf",
+              "rerankScore": 2
+            }
+          ],
+          "chunks": [
+            {
+              "docName": "Fatty Acid Oxi 2.pdf",
+              "pageNo": 17,
+              "sourceQuality": "ocr_clean",
+              "denseScore": 0.7708,
+              "bm25Score": 0.8658197608207185,
+              "variants": [
+                "fatty acid oxidation notes",
+                "beta oxidation cycle documents",
+                "fatty acid metabolism study material",
+                "alpha oxidation fatty acids"
+              ]
+            },
+            {
+              "docName": "Fatty Acid Oxi 2.pdf",
+              "pageNo": 14,
+              "sourceQuality": "ocr_clean",
+              "denseScore": 0.7711,
+              "bm25Score": 0.7858516046402052,
+              "variants": [
+                "fatty acid oxidation notes",
+                "beta oxidation cycle documents",
+                "fatty acid metabolism study material"
+              ]
+            },
+            {
+              "docName": "Ketone Bodies.pdf",
+              "pageNo": 4,
+              "sourceQuality": "ocr_clean",
+              "denseScore": 0.7834,
+              "bm25Score": 0.8819078753304465,
+              "variants": [
+                "alpha oxidation fatty acids"
+              ]
+            },
+            {
+              "docName": "Ketone Bodies.pdf",
+              "pageNo": 3,
+              "sourceQuality": "ocr_clean",
+              "denseScore": 0.7751,
+              "bm25Score": 0.8611265100537364,
+              "variants": [
+                "alpha oxidation fatty acids"
+              ]
+            },
+            {
+              "docName": "Fatty Acid Oxi 2.pdf",
+              "pageNo": 1,
+              "sourceQuality": "text_clean",
+              "denseScore": 0,
+              "bm25Score": 0,
+              "variants": [
+                "fatty acid oxidation notes",
+                "beta oxidation cycle documents",
+                "fatty acid metabolism study material"
+              ]
+            },
+            {
+              "docName": "Fatty Acid Oxi 2.pdf",
+              "pageNo": 2,
+              "sourceQuality": "text_clean",
+              "denseScore": 0,
+              "bm25Score": 0,
+              "variants": [
+                "fatty acid oxidation notes",
+                "beta oxidation cycle documents",
+                "fatty acid metabolism study material"
+              ]
+            },
+            {
+              "docName": "Ketone Bodies.pdf",
+              "pageNo": 3,
+              "sourceQuality": "text_clean",
+              "denseScore": 0,
+              "bm25Score": 0,
+              "variants": [
+                "alpha oxidation fatty acids"
+              ]
+            },
+            {
+              "docName": "Ketone Bodies.pdf",
+              "pageNo": 4,
+              "sourceQuality": "text_clean",
+              "denseScore": 0,
+              "bm25Score": 0,
+              "variants": [
+                "alpha oxidation fatty acids"
+              ]
+            }
+          ]
+        },
+        "verification": {
+          "verified": true,
+          "violations": [],
+          "reasons": [],
+          "claimsIn": 3,
+          "claimsVerified": 3
+        },
+        "result": {
+          "type": "answer",
+          "verified": true,
+          "confidence": 0.85,
+          "sources": 2
+        }
+      }
+    },
+    {
+      "id": "chem_glycolipids",
+      "kind": "roman_urdu_chemistry",
+      "query": "glycolipids ke bare me batao",
+      "expectedDoc": "Glycolipids.pdf",
+      "expectedDocChunksInIndex": 19,
+      "expectedDocStatus": "Ready",
+      "actualType": "summary",
+      "actualIntent": "summarize_doc",
+      "routingSource": "llm",
+      "returnedDocs": [
+        "Glycolipids.pdf"
+      ],
+      "expectedDocRank": 1,
+      "expectedDocRetrieved": true,
+      "notFound": false,
+      "verified": true,
+      "confidence": 0.9,
+      "messagePreview": "Glycolipids cell membranes ka zaroori hissa hain jo nerve tissue mein paye jate hain aur cellular growth aur interaction mein madad karte hain. Inki mukhtalif aqsaam hoti hain, aur agar inki degradation mein koi masla ho",
+      "sourcesCount": 1,
+      "sourcesWithValidCitations": 1,
+      "citationValid": true,
+      "returnedPages": [
+        2
+      ],
+      "sourceDetails": [
+        {
+          "docId": "6b2f00e174d8dc626e16b9de",
+          "name": "Glycolipids.pdf",
+          "page": 2,
+          "quotePreview": "Essential component of cell membrane. Greatest -amount found in nerve tissue.",
+          "hasOpenUrl": true
+        }
+      ],
+      "latencyMs": 13207,
+      "traceId": "f80eb785-9c67-4b69-92eb-e76062692d2b",
+      "tracePersisted": true,
+      "trace": {
+        "intent": "summarize_doc",
+        "route": "summarize_doc",
+        "routingSource": "llm",
+        "routeAttempts": [
+          {
+            "at": "2026-12-25T23:50:21.546Z",
+            "route": "summarize_doc",
+            "source": "llm",
+            "outcome": "selected"
+          }
+        ],
+        "fallbacks": [],
+        "stages": [
+          {
+            "stage": "stage0_guard",
+            "at": "2026-12-25T23:50:19.907Z",
+            "ok": true,
+            "type": null,
+            "status": 200,
+            "language": "roman_ur"
+          },
+          {
+            "stage": "stage1_query_understanding",
+            "at": "2026-12-25T23:50:21.545Z",
+            "source": "llm",
+            "intent": "summarize_doc",
+            "resolved_query": "Provide a summary of the document regarding glycolipids.",
+            "search_variants": [
+              "glycolipids summary",
+              "what are glycolipids",
+              "glycolipids cell membrane function",
+              "glycolipids definition"
+            ],
+            "entities": {},
+            "confidence": 0.8
+          },
+          {
+            "stage": "stage1_route",
+            "at": "2026-12-25T23:50:21.546Z",
+            "intent": "summarize_doc",
+            "source": "llm",
+            "path": "intelligent",
+            "resolved_query": "Provide a summary of the document regarding glycolipids.",
+            "variants": [
+              "glycolipids summary",
+              "what are glycolipids",
+              "glycolipids cell membrane function",
+              "glycolipids definition"
+            ],
+            "entities": {},
+            "confidence": 0.8
+          },
+          {
+            "stage": "stage3_rerank",
+            "at": "2026-12-25T23:50:23.696Z",
+            "source": "llm",
+            "candidates": 1,
+            "kept": 1,
+            "droppedDetail": [],
+            "top": [
+              {
+                "docId": "6b2f00e174d8dc626e16b9de",
+                "docName": "Glycolipids.pdf",
+                "score": 3,
+                "grounded": true
+              }
+            ]
+          },
+          {
+            "stage": "stage3_retrieval",
+            "at": "2026-12-25T23:50:23.897Z",
+            "relaxed": false,
+            "variants": [
+              "glycolipids summary",
+              "what are glycolipids",
+              "glycolipids cell membrane function",
+              "glycolipids definition"
+            ],
+            "maxDenseScore": 0.78,
+            "confidence": 0.85,
+            "passedGate": true,
+            "docsReturned": 1,
+            "chunks": 4
+          },
+          {
+            "stage": "finalize",
+            "at": "2026-12-25T23:50:32.909Z",
+            "type": "summary",
+            "fallbackLevel": 0,
+            "verified": true,
+            "sources": 1,
+            "items": 1,
+            "latencyMs": 13003
+          }
+        ],
+        "retrieval": {
+          "relaxed": false,
+          "variants": [
+            "glycolipids summary",
+            "what are glycolipids",
+            "glycolipids cell membrane function",
+            "glycolipids definition"
+          ],
+          "passedGate": true,
+          "maxDenseScore": 0.78,
+          "docs": [
+            {
+              "docName": "Glycolipids.pdf",
+              "rerankScore": 3
+            }
+          ],
+          "chunks": [
+            {
+              "docName": "Glycolipids.pdf",
+              "pageNo": 5,
+              "sourceQuality": "ocr_clean",
+              "denseScore": 0.78,
+              "bm25Score": 0.9642140209941003,
+              "variants": [
+                "glycolipids summary",
+                "what are glycolipids",
+                "glycolipids cell membrane function",
+                "glycolipids definition"
+              ]
+            },
+            {
+              "docName": "Glycolipids.pdf",
+              "pageNo": 3,
+              "sourceQuality": "ocr_clean",
+              "denseScore": 0.7741,
+              "bm25Score": 0.9303089444386924,
+              "variants": [
+                "glycolipids summary",
+                "what are glycolipids",
+                "glycolipids cell membrane function",
+                "glycolipids definition"
+              ]
+            },
+            {
+              "docName": "Glycolipids.pdf",
+              "pageNo": 4,
+              "sourceQuality": "text_clean",
+              "denseScore": 0,
+              "bm25Score": 0,
+              "variants": [
+                "what are glycolipids",
+                "glycolipids cell membrane function",
+                "glycolipids definition"
+              ]
+            },
+            {
+              "docName": "Glycolipids.pdf",
+              "pageNo": 6,
+              "sourceQuality": "text_clean",
+              "denseScore": 0,
+              "bm25Score": 0,
+              "variants": [
+                "glycolipids summary",
+                "what are glycolipids",
+                "glycolipids cell membrane function",
+                "glycolipids definition"
+              ]
+            }
+          ]
+        },
+        "verification": null,
+        "result": {
+          "type": "summary",
+          "verified": true,
+          "confidence": 0.9,
+          "sources": 1
+        }
+      }
+    },
+    {
+      "id": "chem_regulation",
+      "kind": "mixed_chemistry",
+      "query": "regulation of cholesterol and complex lipid notes dikhao",
+      "expectedDoc": "regulation of cholesterol+ complex lipid.pdf",
+      "expectedDocChunksInIndex": 7,
+      "expectedDocStatus": "Needs Review",
+      "actualType": "answer",
+      "actualIntent": "find_documents",
+      "routingSource": "llm",
+      "returnedDocs": [
+        "regulation of cholesterol+ complex lipid.pdf"
+      ],
+      "expectedDocRank": 1,
+      "expectedDocRetrieved": true,
+      "notFound": false,
+      "verified": true,
+      "confidence": 0.83,
+      "messagePreview": "Regulation of cholesterol+ complex lipid.pdf naam ki document mein cholesterol ki long-term regulation aur lipids ke baare mein maloomat di gayi hai.",
+      "sourcesCount": 1,
+      "sourcesWithValidCitations": 1,
+      "citationValid": true,
+      "returnedPages": [
+        2
+      ],
+      "sourceDetails": [
+        {
+          "docId": "6b2f00e374d8dc626e16bb09",
+          "name": "regulation of cholesterol+ complex lipid.pdf",
+          "page": 2,
+          "quotePreview": "1. LONG TERM REGULATION",
+          "hasOpenUrl": true
+        }
+      ],
+      "latencyMs": 6808,
+      "traceId": "57c9a4f4-9082-45b6-865c-f020ae503dd9",
+      "tracePersisted": true,
+      "trace": {
+        "intent": "find_documents",
+        "route": "find_documents",
+        "routingSource": "llm",
+        "routeAttempts": [
+          {
+            "at": "2026-12-25T23:50:34.861Z",
+            "route": "find_documents",
+            "source": "llm",
+            "outcome": "selected"
+          },
+          {
+            "at": "2026-12-25T23:50:34.862Z",
+            "route": "find_documents",
+            "stage": "strict_retrieval",
+            "outcome": "attempted"
+          },
+          {
+            "at": "2026-12-25T23:50:39.768Z",
+            "route": "find_documents",
+            "stage": "strict_retrieval",
+            "outcome": "answered"
+          }
+        ],
+        "fallbacks": [],
+        "stages": [
+          {
+            "stage": "stage0_guard",
+            "at": "2026-12-25T23:50:33.234Z",
+            "ok": true,
+            "type": null,
+            "status": 200,
+            "language": "roman_ur"
+          },
+          {
+            "stage": "stage1_query_understanding",
+            "at": "2026-12-25T23:50:34.860Z",
+            "source": "llm",
+            "intent": "find_documents",
+            "resolved_query": "Show me the document titled regulation of cholesterol and complex lipid",
+            "search_variants": [
+              "regulation of cholesterol and complex lipid",
+              "cholesterol regulation notes",
+              "complex lipid regulation",
+              "cholesterol and lipid metabolism documents"
+            ],
+            "entities": {},
+            "confidence": 0.8
+          },
+          {
+            "stage": "stage1_route",
+            "at": "2026-12-25T23:50:34.861Z",
+            "intent": "find_documents",
+            "source": "llm",
+            "path": "intelligent",
+            "resolved_query": "Show me the document titled regulation of cholesterol and complex lipid",
+            "variants": [
+              "regulation of cholesterol and complex lipid",
+              "cholesterol regulation notes",
+              "complex lipid regulation",
+              "cholesterol and lipid metabolism documents"
+            ],
+            "entities": {},
+            "confidence": 0.8
+          },
+          {
+            "stage": "stage3_rerank",
+            "at": "2026-12-25T23:50:38.338Z",
+            "source": "llm",
+            "candidates": 3,
+            "kept": 2,
+            "droppedDetail": [
+              {
+                "docName": "Glycolipids.pdf",
+                "rerankScore": 1,
+                "grounded": false,
+                "quoteMatched": false,
+                "reasonAnchored": true,
+                "quoteTokenCoverage": 0,
+                "sourceQuality": "ocr_clean"
+              }
+            ],
+            "top": [
+              {
+                "docId": "6b2f00e374d8dc626e16bb09",
+                "docName": "regulation of cholesterol+ complex lipid.pdf",
+                "score": 3,
+                "grounded": true
+              },
+              {
+                "docId": "6b2f00e274d8dc626e16ba65",
+                "docName": "LDL Cholesterol.pdf",
+                "score": 2,
+                "grounded": true
+              }
+            ]
+          },
+          {
+            "stage": "stage3_retrieval",
+            "at": "2026-12-25T23:50:38.472Z",
+            "relaxed": false,
+            "variants": [
+              "regulation of cholesterol and complex lipid",
+              "cholesterol regulation notes",
+              "complex lipid regulation",
+              "cholesterol and lipid metabolism documents"
+            ],
+            "maxDenseScore": 0.7627,
+            "confidence": 0.83,
+            "passedGate": true,
+            "docsReturned": 2,
+            "chunks": 7
+          },
+          {
+            "stage": "stage4_verification",
+            "at": "2026-12-25T23:50:39.422Z",
+            "verified": true,
+            "claimsIn": 1,
+            "claimsVerified": 1,
+            "reasons": [],
+            "rejectCount": 0
+          },
+          {
+            "stage": "stage5_compose",
+            "at": "2026-12-25T23:50:39.768Z",
+            "source": "llm",
+            "outcome": "answered",
+            "chunks": 7,
+            "verifiedClaims": 1,
+            "sources": 1
+          },
+          {
+            "stage": "finalize",
+            "at": "2026-12-25T23:50:39.894Z",
+            "type": "answer",
+            "fallbackLevel": 0,
+            "verified": true,
+            "sources": 1,
+            "items": 1,
+            "latencyMs": 6660
+          }
+        ],
+        "retrieval": {
+          "relaxed": false,
+          "variants": [
+            "regulation of cholesterol and complex lipid",
+            "cholesterol regulation notes",
+            "complex lipid regulation",
+            "cholesterol and lipid metabolism documents"
+          ],
+          "passedGate": true,
+          "maxDenseScore": 0.7627,
+          "docs": [
+            {
+              "docName": "regulation of cholesterol+ complex lipid.pdf",
+              "rerankScore": 3
+            },
+            {
+              "docName": "LDL Cholesterol.pdf",
+              "rerankScore": 2
+            }
+          ],
+          "chunks": [
+            {
+              "docName": "regulation of cholesterol+ complex lipid.pdf",
+              "pageNo": 2,
+              "sourceQuality": "ocr_clean",
+              "denseScore": 0.7625,
+              "bm25Score": 1,
+              "variants": [
+                "regulation of cholesterol and complex lipid",
+                "cholesterol regulation notes",
+                "complex lipid regulation"
+              ]
+            },
+            {
+              "docName": "regulation of cholesterol+ complex lipid.pdf",
+              "pageNo": 20,
+              "sourceQuality": "ocr_clean",
+              "denseScore": 0.7556,
+              "bm25Score": 1,
+              "variants": [
+                "regulation of cholesterol and complex lipid",
+                "cholesterol regulation notes",
+                "complex lipid regulation"
+              ]
+            },
+            {
+              "docName": "LDL Cholesterol.pdf",
+              "pageNo": 9,
+              "sourceQuality": "ocr_clean",
+              "denseScore": 0.7572,
+              "bm25Score": 0.20724965538281084,
+              "variants": [
+                "regulation of cholesterol and complex lipid",
+                "cholesterol regulation notes",
+                "cholesterol and lipid metabolism documents"
+              ]
+            },
+            {
+              "docName": "LDL Cholesterol.pdf",
+              "pageNo": 10,
+              "sourceQuality": "ocr_clean",
+              "denseScore": 0.7479,
+              "bm25Score": 0.4441588170275292,
+              "variants": [
+                "regulation of cholesterol and complex lipid",
+                "cholesterol regulation notes",
+                "cholesterol and lipid metabolism documents"
+              ]
+            },
+            {
+              "docName": "LDL Cholesterol.pdf",
+              "pageNo": 1,
+              "sourceQuality": "text_clean",
+              "denseScore": 0,
+              "bm25Score": 0,
+              "variants": [
+                "cholesterol and lipid metabolism documents"
+              ]
+            },
+            {
+              "docName": "LDL Cholesterol.pdf",
+              "pageNo": 3,
+              "sourceQuality": "text_clean",
+              "denseScore": 0,
+              "bm25Score": 0,
+              "variants": []
+            },
+            {
+              "docName": "regulation of cholesterol+ complex lipid.pdf",
+              "pageNo": 6,
+              "sourceQuality": "text_clean",
+              "denseScore": 0,
+              "bm25Score": 0,
+              "variants": [
+                "regulation of cholesterol and complex lipid",
+                "cholesterol regulation notes",
+                "complex lipid regulation"
+              ]
+            }
+          ]
+        },
+        "verification": {
+          "verified": true,
+          "violations": [],
+          "reasons": [],
+          "claimsIn": 1,
+          "claimsVerified": 1
+        },
+        "result": {
+          "type": "answer",
+          "verified": true,
+          "confidence": 0.83,
+          "sources": 1
+        }
+      }
+    },
+    {
+      "id": "bio_feed_cycle",
+      "kind": "roman_urdu_biology",
+      "query": "feed cycle notes explain karo",
+      "expectedDoc": "feed cycle.pdf",
+      "expectedDocChunksInIndex": 15,
+      "expectedDocStatus": "Ready",
+      "actualType": "summary",
+      "actualIntent": "summarize_doc",
+      "routingSource": "llm",
+      "returnedDocs": [
+        "feed cycle.pdf"
+      ],
+      "expectedDocRank": 1,
+      "expectedDocRetrieved": true,
+      "notFound": false,
+      "verified": true,
+      "confidence": 0.9,
+      "messagePreview": "Khane ke baad jab insulin level high hota hai, toh body nutrients ko store karne aur anabolic processes shuru karne par focus karti hai. Liver, muscles, aur adipose tissue mil kar glucose aur fats ko energy reserves mein",
+      "sourcesCount": 1,
+      "sourcesWithValidCitations": 1,
+      "citationValid": true,
+      "returnedPages": [
+        2
+      ],
+      "sourceDetails": [
+        {
+          "docId": "6b2f00e374d8dc626e16bae8",
+          "name": "feed cycle.pdf",
+          "page": 2,
+          "quotePreview": "Postprandial Anabolic Window... High Insulin/Glucagon Ratio Fuel Storage Priority",
+          "hasOpenUrl": true
+        }
+      ],
+      "latencyMs": 11206,
+      "traceId": "9c8482a6-0342-446c-9c53-b44e761677bc",
+      "tracePersisted": true,
+      "trace": {
+        "intent": "summarize_doc",
+        "route": "summarize_doc",
+        "routingSource": "llm",
+        "routeAttempts": [
+          {
+            "at": "2026-12-25T23:50:41.578Z",
+            "route": "summarize_doc",
+            "source": "llm",
+            "outcome": "selected"
+          }
+        ],
+        "fallbacks": [],
+        "stages": [
+          {
+            "stage": "stage0_guard",
+            "at": "2026-12-25T23:50:40.164Z",
+            "ok": true,
+            "type": null,
+            "status": 200,
+            "language": "roman_ur"
+          },
+          {
+            "stage": "stage1_query_understanding",
+            "at": "2026-12-25T23:50:41.577Z",
+            "source": "llm",
+            "intent": "summarize_doc",
+            "resolved_query": "Explain the notes on the feed cycle and metabolic regulation.",
+            "search_variants": [
+              "feed cycle metabolic regulation",
+              "absorptive state overview",
+              "metabolism integration notes",
+              "feed cycle summary"
+            ],
+            "entities": {},
+            "confidence": 0.8
+          },
+          {
+            "stage": "stage1_route",
+            "at": "2026-12-25T23:50:41.578Z",
+            "intent": "summarize_doc",
+            "source": "llm",
+            "path": "intelligent",
+            "resolved_query": "Explain the notes on the feed cycle and metabolic regulation.",
+            "variants": [
+              "feed cycle metabolic regulation",
+              "absorptive state overview",
+              "metabolism integration notes",
+              "feed cycle summary"
+            ],
+            "entities": {},
+            "confidence": 0.8
+          },
+          {
+            "stage": "stage3_rerank",
+            "at": "2026-12-25T23:50:44.390Z",
+            "source": "llm",
+            "candidates": 1,
+            "kept": 1,
+            "droppedDetail": [],
+            "top": [
+              {
+                "docId": "6b2f00e374d8dc626e16bae8",
+                "docName": "feed cycle.pdf",
+                "score": 3,
+                "grounded": true
+              }
+            ]
+          },
+          {
+            "stage": "stage3_retrieval",
+            "at": "2026-12-25T23:50:44.515Z",
+            "relaxed": false,
+            "variants": [
+              "feed cycle metabolic regulation",
+              "absorptive state overview",
+              "metabolism integration notes",
+              "feed cycle summary"
+            ],
+            "maxDenseScore": 0.7821,
+            "confidence": 0.85,
+            "passedGate": true,
+            "docsReturned": 1,
+            "chunks": 4
+          },
+          {
+            "stage": "finalize",
+            "at": "2026-12-25T23:50:51.238Z",
+            "type": "summary",
+            "fallbackLevel": 0,
+            "verified": true,
+            "sources": 1,
+            "items": 1,
+            "latencyMs": 11073
+          }
+        ],
+        "retrieval": {
+          "relaxed": false,
+          "variants": [
+            "feed cycle metabolic regulation",
+            "absorptive state overview",
+            "metabolism integration notes",
+            "feed cycle summary"
+          ],
+          "passedGate": true,
+          "maxDenseScore": 0.7821,
+          "docs": [
+            {
+              "docName": "feed cycle.pdf",
+              "rerankScore": 3
+            }
+          ],
+          "chunks": [
+            {
+              "docName": "feed cycle.pdf",
+              "pageNo": 9,
+              "sourceQuality": "ocr_clean",
+              "denseScore": 0.7716,
+              "bm25Score": 0.9234687735866226,
+              "variants": [
+                "feed cycle metabolic regulation",
+                "absorptive state overview",
+                "metabolism integration notes",
+                "feed cycle summary"
+              ]
+            },
+            {
+              "docName": "feed cycle.pdf",
+              "pageNo": 10,
+              "sourceQuality": "ocr_clean",
+              "denseScore": 0.7652,
+              "bm25Score": 0.9200319052708823,
+              "variants": [
+                "feed cycle metabolic regulation",
+                "absorptive state overview",
+                "metabolism integration notes",
+                "feed cycle summary"
+              ]
+            },
+            {
+              "docName": "feed cycle.pdf",
+              "pageNo": 2,
+              "sourceQuality": "text_clean",
+              "denseScore": 0,
+              "bm25Score": 0,
+              "variants": [
+                "feed cycle metabolic regulation",
+                "absorptive state overview",
+                "metabolism integration notes",
+                "feed cycle summary"
+              ]
+            },
+            {
+              "docName": "feed cycle.pdf",
+              "pageNo": 5,
+              "sourceQuality": "text_clean",
+              "denseScore": 0,
+              "bm25Score": 0,
+              "variants": [
+                "feed cycle metabolic regulation",
+                "absorptive state overview",
+                "metabolism integration notes",
+                "feed cycle summary"
+              ]
+            }
+          ]
+        },
+        "verification": null,
+        "result": {
+          "type": "summary",
+          "verified": true,
+          "confidence": 0.9,
+          "sources": 1
+        }
+      }
+    },
+    {
+      "id": "cs_compiler_parsing",
+      "kind": "roman_urdu_cs",
+      "query": "compiler notes me parsing kya hai?",
+      "expectedDoc": "compiler complete notes .pdf",
+      "expectedDocChunksInIndex": 0,
+      "expectedDocStatus": "Needs Review",
+      "actualType": "not_found",
+      "actualIntent": "find_documents",
+      "routingSource": "heuristic",
+      "returnedDocs": [],
+      "expectedDocRank": null,
+      "expectedDocRetrieved": false,
+      "notFound": true,
+      "verified": true,
+      "confidence": 0,
+      "messagePreview": "Mujhe aapke uploaded documents me is sawal ka jawab nahi mila. Main sirf aapke verified documents se hi jawab de sakta hoon.",
+      "sourcesCount": 0,
+      "sourcesWithValidCitations": 0,
+      "citationValid": false,
+      "returnedPages": [],
+      "sourceDetails": [],
+      "latencyMs": 6084,
+      "traceId": "b1d5f928-376c-4f0b-9388-c7be4dfbabf5",
+      "tracePersisted": true,
+      "trace": {
+        "intent": "find_documents",
+        "route": "find_documents",
+        "routingSource": "heuristic",
+        "routeAttempts": [
+          {
+            "at": "2026-12-25T23:50:52.564Z",
+            "route": "find_documents",
+            "source": "heuristic",
+            "outcome": "selected"
+          },
+          {
+            "at": "2026-12-25T23:50:52.565Z",
+            "route": "find_documents",
+            "stage": "strict_retrieval",
+            "outcome": "attempted"
+          },
+          {
+            "at": "2026-12-25T23:50:55.064Z",
+            "route": "find_documents",
+            "stage": "strict_retrieval",
+            "outcome": "no_grounded_answer"
+          },
+          {
+            "at": "2026-12-25T23:50:56.587Z",
+            "route": "find_documents",
+            "stage": "relaxed_retrieval",
+            "outcome": "attempted"
+          },
+          {
+            "at": "2026-12-25T23:50:57.110Z",
+            "route": "find_documents",
+            "stage": "relaxed_retrieval",
+            "outcome": "no_grounded_answer"
+          },
+          {
+            "at": "2026-12-25T23:50:57.231Z",
+            "route": "find_documents",
+            "stage": "final",
+            "outcome": "not_found"
+          }
+        ],
+        "fallbacks": [
+          {
+            "stage": "query_understanding",
+            "type": "gemini",
+            "reason": "[GoogleGenerativeAI Error]: Error fetching from https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateConten"
+          },
+          {
+            "stage": "rerank",
+            "type": "gemini",
+            "reason": "[GoogleGenerativeAI Error]: Error fetching from https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateConten"
+          },
+          {
+            "stage": "compose",
+            "type": "gemini",
+            "reason": "[GoogleGenerativeAI Error]: Error fetching from https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateConten"
+          },
+          {
+            "stage": "rerank",
+            "type": "gemini",
+            "reason": "[GoogleGenerativeAI Error]: Error fetching from https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateConten"
+          },
+          {
+            "stage": "compose",
+            "type": "gemini",
+            "reason": "[GoogleGenerativeAI Error]: Error fetching from https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateConten"
+          }
+        ],
+        "stages": [
+          {
+            "stage": "stage0_guard",
+            "at": "2026-12-25T23:50:51.503Z",
+            "ok": true,
+            "type": null,
+            "status": 200,
+            "language": "roman_ur"
+          },
+          {
+            "stage": "stage1_query_understanding",
+            "at": "2026-12-25T23:50:52.563Z",
+            "source": "heuristic",
+            "intent": "find_documents",
+            "resolved_query": "compiler notes me parsing kya hai?",
+            "search_variants": [
+              "compiler notes me parsing kya hai?",
+              "compiler notes parsing",
+              "compiler notes parsing",
+              "compiler notes parsing"
+            ],
+            "entities": {
+              "doc_types": [],
+              "category": "",
+              "fact_field": "",
+              "person_or_org": "",
+              "date_from": "",
+              "date_to": ""
+            },
+            "confidence": 0.78
+          },
+          {
+            "stage": "stage1_route",
+            "at": "2026-12-25T23:50:52.564Z",
+            "intent": "find_documents",
+            "source": "heuristic",
+            "path": "intelligent",
+            "resolved_query": "compiler notes me parsing kya hai?",
+            "variants": [
+              "compiler notes me parsing kya hai?",
+              "compiler notes parsing",
+              "compiler notes parsing",
+              "compiler notes parsing"
+            ],
+            "entities": {
+              "doc_types": [],
+              "category": "",
+              "fact_field": "",
+              "person_or_org": "",
+              "date_from": "",
+              "date_to": ""
+            },
+            "confidence": 0.78
+          },
+          {
+            "stage": "stage3_rerank",
+            "at": "2026-12-25T23:50:54.113Z",
+            "source": "fallback_rrf_order",
+            "candidates": 4,
+            "kept": 4
+          },
+          {
+            "stage": "stage3_retrieval",
+            "at": "2026-12-25T23:50:54.234Z",
+            "relaxed": false,
+            "variants": [
+              "compiler notes me parsing kya hai?",
+              "compiler notes parsing",
+              "compiler notes parsing",
+              "compiler notes parsing"
+            ],
+            "maxDenseScore": 0.6081,
+            "confidence": 0.53,
+            "passedGate": true,
+            "docsReturned": 4,
+            "chunks": 9
+          },
+          {
+            "stage": "stage5_compose",
+            "at": "2026-12-25T23:50:55.064Z",
+            "source": "fallback_documents",
+            "outcome": "abstained",
+            "chunks": 9
+          },
+          {
+            "stage": "stage3_rerank",
+            "at": "2026-12-25T23:50:56.463Z",
+            "source": "fallback_rrf_order",
+            "candidates": 4,
+            "kept": 4
+          },
+          {
+            "stage": "stage3_retrieval",
+            "at": "2026-12-25T23:50:56.586Z",
+            "relaxed": true,
+            "variants": [
+              "compiler notes parsing kya",
+              "compiler notes me parsing kya hai?",
+              "compiler notes me parsing kya hai?",
+              "compiler notes me parsing kya hai?"
+            ],
+            "maxDenseScore": 0.5848,
+            "confidence": 0.51,
+            "passedGate": true,
+            "docsReturned": 4,
+            "chunks": 11
+          },
+          {
+            "stage": "stage5_compose",
+            "at": "2026-12-25T23:50:57.110Z",
+            "source": "fallback_documents",
+            "outcome": "abstained",
+            "chunks": 11
+          },
+          {
+            "stage": "stage5_compose",
+            "at": "2026-12-25T23:50:57.231Z",
+            "source": "not_found",
+            "outcome": "not_found",
+            "chunks": 0
+          },
+          {
+            "stage": "finalize",
+            "at": "2026-12-25T23:50:57.358Z",
+            "type": "not_found",
+            "fallbackLevel": 4,
+            "verified": true,
+            "sources": 0,
+            "items": 0,
+            "latencyMs": 5856
+          }
+        ],
+        "retrieval": {
+          "relaxed": true,
+          "variants": [
+            "compiler notes parsing kya",
+            "compiler notes me parsing kya hai?",
+            "compiler notes me parsing kya hai?",
+            "compiler notes me parsing kya hai?"
+          ],
+          "passedGate": true,
+          "maxDenseScore": 0.5848,
+          "docs": [
+            {
+              "docName": "urdu_semantic_search_test.pdf",
+              "rerankScore": 1
+            },
+            {
+              "docName": "feed cycle.pdf",
+              "rerankScore": 1
+            },
+            {
+              "docName": "regulation of cholesterol+ complex lipid.pdf",
+              "rerankScore": 1
+            },
+            {
+              "docName": "HDL, VLDL.pdf",
+              "rerankScore": 1
+            }
+          ],
+          "chunks": [
+            {
+              "docName": "urdu_semantic_search_test.pdf",
+              "pageNo": 2,
+              "sourceQuality": "text_clean",
+              "denseScore": 0.5848,
+              "bm25Score": 0,
+              "variants": [
+                "compiler notes parsing kya",
+                "compiler notes me parsing kya hai?"
+              ]
+            },
+            {
+              "docName": "urdu_semantic_search_test.pdf",
+              "pageNo": 1,
+              "sourceQuality": "text_clean",
+              "denseScore": 0.5817,
+              "bm25Score": 0,
+              "variants": [
+                "compiler notes parsing kya",
+                "compiler notes me parsing kya hai?"
+              ]
+            },
+            {
+              "docName": "feed cycle.pdf",
+              "pageNo": 7,
+              "sourceQuality": "text_clean",
+              "denseScore": 0.5673,
+              "bm25Score": 0,
+              "variants": [
+                "compiler notes parsing kya",
+                "compiler notes me parsing kya hai?"
+              ]
+            },
+            {
+              "docName": "feed cycle.pdf",
+              "pageNo": 13,
+              "sourceQuality": "ocr_clean",
+              "denseScore": 0.5668,
+              "bm25Score": 0.198672097739237,
+              "variants": [
+                "compiler notes parsing kya",
+                "compiler notes me parsing kya hai?"
+              ]
+            },
+            {
+              "docName": "regulation of cholesterol+ complex lipid.pdf",
+              "pageNo": 6,
+              "sourceQuality": "ocr_clean",
+              "denseScore": 0.5628,
+              "bm25Score": 0.6586369425412157,
+              "variants": [
+                "compiler notes parsing kya",
+                "compiler notes me parsing kya hai?"
+              ]
+            },
+            {
+              "docName": "regulation of cholesterol+ complex lipid.pdf",
+              "pageNo": 3,
+              "sourceQuality": "ocr_clean",
+              "denseScore": 0.5514,
+              "bm25Score": 0.6542102173249703,
+              "variants": [
+                "compiler notes parsing kya"
+              ]
+            },
+            {
+              "docName": "HDL, VLDL.pdf",
+              "pageNo": 7,
+              "sourceQuality": "ocr_clean",
+              "denseScore": 0.5292,
+              "bm25Score": 0.6399729702666211,
+              "variants": [
+                "compiler notes me parsing kya hai?"
+              ]
+            },
+            {
+              "docName": "urdu_semantic_search_test.pdf",
+              "pageNo": 1,
+              "sourceQuality": "text_clean",
+              "denseScore": 0,
+              "bm25Score": 0,
+              "variants": [
+                "compiler notes parsing kya",
+                "compiler notes me parsing kya hai?"
+              ]
+            }
+          ]
+        },
+        "verification": null,
+        "result": {
+          "type": "not_found",
+          "verified": true,
+          "confidence": 0,
+          "sources": 0
+        }
+      }
+    }
+  ]
+}

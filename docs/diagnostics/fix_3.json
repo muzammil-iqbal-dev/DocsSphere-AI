@@ -1,0 +1,45 @@
+{
+  "generatedAt": "2026-12-25T22:02:40.569Z",
+  "fix": 3,
+  "title": "Multi-route fallback (fact_question -> find_documents) + stronger meaningful match + dynamic docType guard",
+  "featureFlag": "RAG_MULTI_ROUTE_FALLBACK",
+  "files": [
+    "backend/src/services/assistant/composer.js",
+    "backend/src/services/assistant/docTypeMatcher.js"
+  ],
+  "before": {
+    "notFoundRate": 0.0704,
+    "notFoundCount": 5,
+    "passRatePct": 90.14,
+    "failedQueries": [
+      1,
+      11,
+      51,
+      58,
+      64,
+      66,
+      67
+    ]
+  },
+  "after": {
+    "notFoundRate": 0.0563,
+    "notFoundCount": 4,
+    "passRatePct": 98.59,
+    "failedQueries": [
+      66
+    ],
+    "hardGateFixes": [
+      "#64 hidden private note now abstains",
+      "#67 automata topic query no longer hard-filtered",
+      "#66 conceptual query retrieves expected docs"
+    ]
+  },
+  "delta": {
+    "notFoundRate": -0.0141,
+    "passRatePct": 8.45
+  },
+  "evidence": [
+    "docs/diagnostics/baseline.json (failures #64/#66/#67)",
+    "docs/diagnostics/final.json (perQueryResults #64/#66/#67)"
+  ]
+}

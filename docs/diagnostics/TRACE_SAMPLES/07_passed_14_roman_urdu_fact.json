@@ -1,0 +1,140 @@
+{
+  "anonymized": true,
+  "note": "Golden-dataset synthetic query/document names only. No user identifiers or document body text are stored in the trace; traceId belongs to a temporary eval user deleted after the run.",
+  "sampleType": "passed",
+  "queryId": 14,
+  "question": "passport kab expire hoga",
+  "category": "roman_ur",
+  "reason": "Roman Urdu fact query answered deterministically from verified DocumentFact lookup.",
+  "baseline": {
+    "passed": true,
+    "actual_intent": "fact_question",
+    "actual_type": "answer",
+    "returned_docs": [
+      "Official Passport"
+    ],
+    "failure_reasons": [],
+    "first_divergence": null,
+    "trace_id": "8d66e497-97fc-4c29-b51e-0ccf83d1f740"
+  },
+  "final": {
+    "passed": true,
+    "actual_intent": "fact_question",
+    "actual_type": "answer",
+    "returned_docs": [
+      "Official Passport"
+    ],
+    "failure_reasons": [],
+    "first_divergence": null,
+    "trace_id": "64fc2f5c-74c4-4f21-b3f3-e664b4e967bf"
+  },
+  "finalTrace": {
+    "traceId": "64fc2f5c-74c4-4f21-b3f3-e664b4e967bf",
+    "question": "passport kab expire hoga",
+    "intent": "fact_question",
+    "route": "fact_question",
+    "routingSource": "heuristic",
+    "routeAttempts": [
+      {
+        "at": "2026-12-25T21:54:25.437Z",
+        "route": "fact_question",
+        "source": "heuristic",
+        "outcome": "selected"
+      },
+      {
+        "at": "2026-12-25T21:54:25.795Z",
+        "route": "fact_lookup",
+        "factField": "expiry_date",
+        "outcome": "answered"
+      }
+    ],
+    "fallbacks": [
+      {
+        "at": "2026-12-25T21:54:25.435Z",
+        "stage": "query_understanding",
+        "type": "gemini",
+        "reason": "LLM offline (local_fallback)"
+      }
+    ],
+    "stages": [
+      {
+        "stage": "stage0_guard",
+        "at": "2026-12-25T21:54:25.195Z",
+        "ok": true,
+        "type": null,
+        "status": 200,
+        "language": "roman_ur"
+      },
+      {
+        "stage": "stage1_query_understanding",
+        "at": "2026-12-25T21:54:25.436Z",
+        "source": "heuristic",
+        "intent": "fact_question",
+        "resolved_query": "passport kab expire hoga",
+        "search_variants": [
+          "passport kab expire hoga",
+          "passport when expiry date hoga Identity",
+          "passport",
+          "passport"
+        ],
+        "entities": {
+          "doc_types": [
+            "passport"
+          ],
+          "category": "Identity",
+          "fact_field": "expiry_date",
+          "person_or_org": "",
+          "date_from": "",
+          "date_to": ""
+        },
+        "confidence": 0.78
+      },
+      {
+        "stage": "stage1_route",
+        "at": "2026-12-25T21:54:25.437Z",
+        "intent": "fact_question",
+        "source": "heuristic",
+        "path": "intelligent",
+        "resolved_query": "passport kab expire hoga",
+        "variants": [
+          "passport kab expire hoga",
+          "passport when expiry date hoga Identity",
+          "passport",
+          "passport"
+        ],
+        "entities": {
+          "doc_types": [
+            "passport"
+          ],
+          "category": "Identity",
+          "fact_field": "expiry_date",
+          "person_or_org": "",
+          "date_from": "",
+          "date_to": ""
+        },
+        "confidence": 0.78
+      },
+      {
+        "stage": "finalize",
+        "at": "2026-12-25T21:54:25.924Z",
+        "type": "answer",
+        "fallbackLevel": 0,
+        "verified": true,
+        "sources": 1,
+        "items": 1,
+        "latencyMs": 729
+      }
+    ],
+    "events": [],
+    "verification": null,
+    "retrieval": null,
+    "result": {
+      "type": "answer",
+      "verified": true,
+      "confidence": 0.99,
+      "sources": 1
+    },
+    "latencyMs": 729,
+    "createdAt": "2026-12-25T21:54:25.195Z"
+  }
+}

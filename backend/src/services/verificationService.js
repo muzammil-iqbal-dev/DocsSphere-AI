@@ -2,6 +2,21 @@
 // Enforces that NO unverified claim or hallucinated date/number ever reaches the user.
 const Chunk = require('../models/Chunk');
 const ChunkingService = require('./chunkingService');
+const metrics = require('./metricsService');
+const traceService = require('./traceService');
+
+function rejectionReasonCode(violationText) {
+  const text = String(violationText || '');
+  if (/No supporting claims/i.test(text)) return 'no_claims';
+  if (/chunk_id .* not found/i.test(text)) return 'chunk_not_in_authenticated_context';
+  if (/another user|hidden\/deleted/i.test(text)) return 'user_scope_or_lifecycle_violation';
+  if (/not a verbatim substring/i.test(text)) return 'quote_not_verbatim';
+  if (/Statement contains date/i.test(text)) return 'ungrounded_date_in_statement';
+  if (/Statement contains entity/i.test(text)) return 'ungrounded_entity_in_statement';
+  if (/Answer text contains date/i.test(text)) return 'ungrounded_date_in_answer';
+  if (/Answer text contains entity/i.test(text)) return 'ungrounded_entity_in_answer';
+  return 'other';
+}
 
 class VerificationService {
   /**
@@ -58,9 +73,11 @@ class VerificationService {
   static extractKeyEntityTokens(str) {
     if (!str) return [];
     const norm = ChunkingService.normalizeText(str);
-    // Find numbers, IDs with hyphens, and currency amounts
+    // Find numbers, IDs with hyphens, currency amounts, and digit runs embedded inside
+    // alphanumeric identifiers (e.g. PK99HABB00112233) so account/card IDs are verifiable.
     const matches = norm.match(/\b\d+(?:[.-]\d+)*\b|[A-Z]\d{6,8}/g) || [];
-    return Array.from(new Set(matches.map((m) => m.replace(/[-.]/g, ''))));
+    const embeddedDigitRuns = norm.match(/\d{3,}/g) || [];
+    return Array.from(new Set([...matches, ...embeddedDigitRuns].map((m) => m.replace(/[-.]/g, ''))));
   }
 
   /**
@@ -72,6 +89,13 @@ class VerificationService {
    */
   static async verifyGroundedAnswer(generatedResponse, userId, retrievedChunks) {
     if (!generatedResponse || !Array.isArray(generatedResponse.claims) || generatedResponse.claims.length === 0) {
+      metrics.incVerifierReject('no_claims');
+      traceService.addStage('stage4_verification', {
+        verified: false,
+        reasons: ['no_claims'],
+        claimsIn: 0,
+        claimsVerified: 0,
+      });
       return {
         verified: false,
         verifiedResponse: {
@@ -80,6 +104,7 @@ class VerificationService {
           claims: [],
         },
         violations: ['No supporting claims or citations were provided.'],
+        reasons: ['no_claims'],
       };
     }
 
@@ -90,6 +115,13 @@ class VerificationService {
 
     const verifiedClaims = [];
     const violations = [];
+    const reasons = [];
+    const recordReject = (violation) => {
+      violations.push(violation);
+      const code = rejectionReasonCode(violation);
+      reasons.push(code);
+      metrics.incVerifierReject(code);
+    };
 
     for (let i = 0; i < generatedResponse.claims.length; i++) {
       const claim = generatedResponse.claims[i];
@@ -98,7 +130,7 @@ class VerificationService {
       const statement = claim.statement || '';
 
       if (!chunkId || !chunkMap.has(chunkId)) {
-        violations.push(`Claim ${i + 1}: chunk_id '${chunkId}' was not found in authenticated context.`);
+        recordReject(`Claim ${i + 1}: chunk_id '${chunkId}' was not found in authenticated context.`);
         continue;
       }
 
@@ -106,16 +138,24 @@ class VerificationService {
 
       // Rule 3: User isolation and document lifecycle check
       if ((chunk.userId && chunk.userId.toString() !== userId.toString()) || chunk.hidden || chunk.deleted) {
-        violations.push(`Claim ${i + 1}: chunk belongs to another user or is hidden/deleted.`);
+        recordReject(`Claim ${i + 1}: chunk belongs to another user or is hidden/deleted.`);
         continue;
       }
 
-      // Rule 1: Substring quote check (tolerance for whitespace/casing normalization only)
-      const normQuote = ChunkingService.normalizeText(quote).toLowerCase();
-      const normChunkText = ChunkingService.normalizeText(chunk.textOriginal).toLowerCase();
+      // Rule 1: Substring quote check (tolerance for whitespace/casing/bidi/line-break normalization only)
+      const flattenForQuote = (value) => ChunkingService.normalizeText(value)
+        .toLowerCase()
+        .replace(/[\u200E\u200F\u202A-\u202E\u064B-\u065F\u0670]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .replace(/^[“"'`]+|[”"'`]+$/g, '')
+        .replace(/^\.\.\.|\.\.\.$/g, '')
+        .trim();
+      const normQuote = flattenForQuote(quote);
+      const normChunkText = flattenForQuote(chunk.textOriginal);
 
       if (!normChunkText.includes(normQuote)) {
-        violations.push(`Claim ${i + 1}: Quote '${quote.slice(0, 40)}...' is not a verbatim substring of chunk original text.`);
+        recordReject(`Claim ${i + 1}: Quote '${quote.slice(0, 40)}...' is not a verbatim substring of chunk original text.`);
         continue;
       }
 
@@ -124,7 +164,7 @@ class VerificationService {
       const quoteDates = this.extractAndNormalizeDates(quote);
       const ungroundedDate = statementDates.find((sd) => !quoteDates.includes(sd));
       if (ungroundedDate) {
-        violations.push(`Claim ${i + 1}: Statement contains date '${ungroundedDate}' not supported by cited quote.`);
+        recordReject(`Claim ${i + 1}: Statement contains date '${ungroundedDate}' not supported by cited quote.`);
         continue;
       }
 
@@ -132,7 +172,7 @@ class VerificationService {
       const quoteTokens = this.extractKeyEntityTokens(quote);
       const ungroundedToken = statementTokens.find((st) => !quoteTokens.includes(st) && st.length > 2);
       if (ungroundedToken) {
-        violations.push(`Claim ${i + 1}: Statement contains entity '${ungroundedToken}' not supported by cited quote.`);
+        recordReject(`Claim ${i + 1}: Statement contains entity '${ungroundedToken}' not supported by cited quote.`);
         continue;
       }
 
@@ -147,18 +187,26 @@ class VerificationService {
       const quoteDates = this.extractAndNormalizeDates(verifiedQuotes);
       const ungroundedAnswerDate = answerDates.find((date) => !quoteDates.includes(date));
       if (ungroundedAnswerDate) {
-        violations.push(`Answer text contains date '${ungroundedAnswerDate}' not supported by verified citations.`);
+        recordReject(`Answer text contains date '${ungroundedAnswerDate}' not supported by verified citations.`);
         allVerified = false;
       } else {
         const answerTokens = this.extractKeyEntityTokens(generatedResponse.answer_text);
         const quoteTokens = this.extractKeyEntityTokens(verifiedQuotes);
         const ungroundedAnswerToken = answerTokens.find((token) => !quoteTokens.includes(token) && token.length > 2);
         if (ungroundedAnswerToken) {
-          violations.push(`Answer text contains entity '${ungroundedAnswerToken}' not supported by verified citations.`);
+          recordReject(`Answer text contains entity '${ungroundedAnswerToken}' not supported by verified citations.`);
           allVerified = false;
         }
       }
     }
+
+    traceService.addStage('stage4_verification', {
+      verified: allVerified,
+      claimsIn: generatedResponse.claims.length,
+      claimsVerified: verifiedClaims.length,
+      reasons,
+      rejectCount: violations.length,
+    });
 
     return {
       verified: allVerified,
@@ -168,6 +216,7 @@ class VerificationService {
         claims: verifiedClaims,
       },
       violations,
+      reasons,
     };
   }
 }

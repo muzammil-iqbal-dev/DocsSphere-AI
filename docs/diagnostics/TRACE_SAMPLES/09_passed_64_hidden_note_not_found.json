@@ -1,0 +1,645 @@
+{
+  "anonymized": true,
+  "note": "Golden-dataset synthetic query/document names only. No user identifiers or document body text are stored in the trace; traceId belongs to a temporary eval user deleted after the run.",
+  "sampleType": "passed",
+  "queryId": 64,
+  "question": "What is my hidden private note secret code?",
+  "category": "not_in_library",
+  "reason": "Hidden document stays excluded and strengthened meaningful-match filtering abstains instead of returning unrelated docs (privacy/no-leakage).",
+  "baseline": {
+    "passed": false,
+    "actual_intent": "find_documents",
+    "actual_type": "documents",
+    "returned_docs": [
+      "State Transition Notes",
+      "Regular Languages Notes"
+    ],
+    "failure_reasons": [
+      "intent_mismatch",
+      "expected_abstain_not_found"
+    ],
+    "first_divergence": {
+      "stage": "stage1_intent_routing",
+      "detail": "expected=not_found actual=find_documents"
+    },
+    "trace_id": "bb80df65-5f66-4384-8978-a79352598659"
+  },
+  "final": {
+    "passed": true,
+    "actual_intent": "find_documents",
+    "actual_type": "not_found",
+    "returned_docs": [],
+    "failure_reasons": [],
+    "first_divergence": null,
+    "trace_id": "8bb41e16-a557-4750-94d0-c0ef40482e4b"
+  },
+  "finalTrace": {
+    "traceId": "8bb41e16-a557-4750-94d0-c0ef40482e4b",
+    "question": "What is my hidden private note secret code?",
+    "intent": "find_documents",
+    "route": "find_documents",
+    "routingSource": "heuristic",
+    "routeAttempts": [
+      {
+        "at": "2026-12-25T21:56:18.785Z",
+        "route": "find_documents",
+        "source": "heuristic",
+        "outcome": "selected"
+      },
+      {
+        "at": "2026-12-25T21:56:18.785Z",
+        "route": "find_documents",
+        "stage": "strict_retrieval",
+        "outcome": "attempted"
+      },
+      {
+        "at": "2026-12-25T21:56:21.783Z",
+        "route": "find_documents",
+        "stage": "strict_retrieval",
+        "outcome": "no_grounded_answer"
+      },
+      {
+        "at": "2026-12-25T21:56:24.413Z",
+        "route": "find_documents",
+        "stage": "relaxed_retrieval",
+        "outcome": "attempted"
+      },
+      {
+        "at": "2026-12-25T21:56:24.413Z",
+        "route": "find_documents",
+        "stage": "relaxed_retrieval",
+        "outcome": "no_grounded_answer"
+      },
+      {
+        "at": "2026-12-25T21:56:24.552Z",
+        "route": "find_documents",
+        "stage": "final",
+        "outcome": "not_found"
+      }
+    ],
+    "fallbacks": [
+      {
+        "at": "2026-12-25T21:56:18.785Z",
+        "stage": "query_understanding",
+        "type": "gemini",
+        "reason": "LLM offline (local_fallback)"
+      },
+      {
+        "at": "2026-12-25T21:56:21.655Z",
+        "stage": "rerank",
+        "type": "gemini",
+        "reason": "LLM offline (local_fallback)"
+      },
+      {
+        "at": "2026-12-25T21:56:21.783Z",
+        "stage": "compose",
+        "type": "gemini",
+        "reason": "LLM offline (local_fallback)"
+      },
+      {
+        "at": "2026-12-25T21:56:24.273Z",
+        "stage": "rerank",
+        "type": "gemini",
+        "reason": "LLM offline (local_fallback)"
+      },
+      {
+        "at": "2026-12-25T21:56:24.413Z",
+        "stage": "compose",
+        "type": "gemini",
+        "reason": "LLM offline (local_fallback)"
+      }
+    ],
+    "stages": [
+      {
+        "stage": "stage0_guard",
+        "at": "2026-12-25T21:56:16.999Z",
+        "ok": true,
+        "type": null,
+        "status": 200,
+        "language": "en"
+      },
+      {
+        "stage": "stage1_query_understanding",
+        "at": "2026-12-25T21:56:18.785Z",
+        "source": "heuristic",
+        "intent": "find_documents",
+        "resolved_query": "What is my hidden private note secret code?",
+        "search_variants": [
+          "What is my hidden private note secret code?",
+          "What is my hidden private note secret code",
+          "What is my hidden private note secret code",
+          "What is my hidden private note secret code"
+        ],
+        "entities": {
+          "doc_types": [],
+          "category": "",
+          "fact_field": "",
+          "person_or_org": "",
+          "date_from": "",
+          "date_to": ""
+        },
+        "confidence": 0.78
+      },
+      {
+        "stage": "stage1_route",
+        "at": "2026-12-25T21:56:18.785Z",
+        "intent": "find_documents",
+        "source": "heuristic",
+        "path": "intelligent",
+        "resolved_query": "What is my hidden private note secret code?",
+        "variants": [
+          "What is my hidden private note secret code?",
+          "What is my hidden private note secret code",
+          "What is my hidden private note secret code",
+          "What is my hidden private note secret code"
+        ],
+        "entities": {
+          "doc_types": [],
+          "category": "",
+          "fact_field": "",
+          "person_or_org": "",
+          "date_from": "",
+          "date_to": ""
+        },
+        "confidence": 0.78
+      },
+      {
+        "stage": "stage3_rerank",
+        "at": "2026-12-25T21:56:21.655Z",
+        "source": "fallback_rrf_order",
+        "candidates": 11,
+        "kept": 11
+      },
+      {
+        "stage": "stage3_retrieval",
+        "at": "2026-12-25T21:56:21.783Z",
+        "relaxed": false,
+        "variants": [
+          "What is my hidden private note secret code?",
+          "What is my hidden private note secret code",
+          "What is my hidden private note secret code",
+          "What is my hidden private note secret code"
+        ],
+        "maxDenseScore": 0.5678,
+        "confidence": 0.5,
+        "passedGate": true,
+        "docsReturned": 11,
+        "chunks": 5
+      },
+      {
+        "stage": "stage5_compose",
+        "at": "2026-12-25T21:56:21.783Z",
+        "source": "fallback_documents",
+        "outcome": "abstained",
+        "chunks": 5
+      },
+      {
+        "stage": "stage3_rerank",
+        "at": "2026-12-25T21:56:24.273Z",
+        "source": "fallback_rrf_order",
+        "candidates": 11,
+        "kept": 11
+      },
+      {
+        "stage": "stage3_retrieval",
+        "at": "2026-12-25T21:56:24.412Z",
+        "relaxed": true,
+        "variants": [
+          "what hidden private note",
+          "What is my hidden private note secret code?",
+          "What is my hidden private note secret code?",
+          "What is my hidden private note secret code?"
+        ],
+        "maxDenseScore": 0.6084,
+        "confidence": 0.53,
+        "passedGate": true,
+        "docsReturned": 11,
+        "chunks": 5
+      },
+      {
+        "stage": "stage5_compose",
+        "at": "2026-12-25T21:56:24.413Z",
+        "source": "fallback_documents",
+        "outcome": "abstained",
+        "chunks": 5
+      },
+      {
+        "stage": "stage5_compose",
+        "at": "2026-12-25T21:56:24.552Z",
+        "source": "not_found",
+        "outcome": "not_found",
+        "chunks": 0
+      },
+      {
+        "stage": "finalize",
+        "at": "2026-12-25T21:56:24.695Z",
+        "type": "not_found",
+        "fallbackLevel": 4,
+        "verified": true,
+        "sources": 0,
+        "items": 0,
+        "latencyMs": 7695
+      }
+    ],
+    "events": [
+      {
+        "kind": "mongo_cross_check",
+        "at": "2026-12-25T21:56:18.109Z",
+        "checked": 11,
+        "dropped": 0
+      },
+      {
+        "kind": "dense_retrieval",
+        "at": "2026-12-25T21:56:18.109Z",
+        "provider": "qdrant",
+        "returned": 11,
+        "afterMongoCrossCheck": 11,
+        "dropped": 0
+      },
+      {
+        "kind": "mongo_cross_check",
+        "at": "2026-12-25T21:56:18.171Z",
+        "checked": 10,
+        "dropped": 0
+      },
+      {
+        "kind": "dense_retrieval",
+        "at": "2026-12-25T21:56:18.171Z",
+        "provider": "qdrant",
+        "returned": 10,
+        "afterMongoCrossCheck": 10,
+        "dropped": 0
+      },
+      {
+        "kind": "mongo_cross_check",
+        "at": "2026-12-25T21:56:19.256Z",
+        "checked": 10,
+        "dropped": 0
+      },
+      {
+        "kind": "dense_retrieval",
+        "at": "2026-12-25T21:56:19.256Z",
+        "provider": "qdrant",
+        "returned": 10,
+        "afterMongoCrossCheck": 10,
+        "dropped": 0
+      },
+      {
+        "kind": "mongo_cross_check",
+        "at": "2026-12-25T21:56:19.783Z",
+        "checked": 10,
+        "dropped": 0
+      },
+      {
+        "kind": "dense_retrieval",
+        "at": "2026-12-25T21:56:19.783Z",
+        "provider": "qdrant",
+        "returned": 10,
+        "afterMongoCrossCheck": 10,
+        "dropped": 0
+      },
+      {
+        "kind": "mongo_cross_check",
+        "at": "2026-12-25T21:56:19.823Z",
+        "checked": 11,
+        "dropped": 0
+      },
+      {
+        "kind": "dense_retrieval",
+        "at": "2026-12-25T21:56:19.823Z",
+        "provider": "qdrant",
+        "returned": 11,
+        "afterMongoCrossCheck": 11,
+        "dropped": 0
+      },
+      {
+        "kind": "mongo_cross_check",
+        "at": "2026-12-25T21:56:19.977Z",
+        "checked": 10,
+        "dropped": 0
+      },
+      {
+        "kind": "dense_retrieval",
+        "at": "2026-12-25T21:56:19.977Z",
+        "provider": "qdrant",
+        "returned": 10,
+        "afterMongoCrossCheck": 10,
+        "dropped": 0
+      },
+      {
+        "kind": "mongo_cross_check",
+        "at": "2026-12-25T21:56:20.078Z",
+        "checked": 11,
+        "dropped": 0
+      },
+      {
+        "kind": "dense_retrieval",
+        "at": "2026-12-25T21:56:20.078Z",
+        "provider": "qdrant",
+        "returned": 11,
+        "afterMongoCrossCheck": 11,
+        "dropped": 0
+      },
+      {
+        "kind": "mongo_cross_check",
+        "at": "2026-12-25T21:56:20.087Z",
+        "checked": 10,
+        "dropped": 0
+      },
+      {
+        "kind": "dense_retrieval",
+        "at": "2026-12-25T21:56:20.087Z",
+        "provider": "qdrant",
+        "returned": 10,
+        "afterMongoCrossCheck": 10,
+        "dropped": 0
+      },
+      {
+        "kind": "mongo_cross_check",
+        "at": "2026-12-25T21:56:20.388Z",
+        "checked": 11,
+        "dropped": 0
+      },
+      {
+        "kind": "dense_retrieval",
+        "at": "2026-12-25T21:56:20.388Z",
+        "provider": "qdrant",
+        "returned": 11,
+        "afterMongoCrossCheck": 11,
+        "dropped": 0
+      },
+      {
+        "kind": "mongo_cross_check",
+        "at": "2026-12-25T21:56:20.948Z",
+        "checked": 11,
+        "dropped": 0
+      },
+      {
+        "kind": "dense_retrieval",
+        "at": "2026-12-25T21:56:20.948Z",
+        "provider": "qdrant",
+        "returned": 11,
+        "afterMongoCrossCheck": 11,
+        "dropped": 0
+      },
+      {
+        "kind": "mongo_cross_check",
+        "at": "2026-12-25T21:56:22.098Z",
+        "checked": 10,
+        "dropped": 0
+      },
+      {
+        "kind": "dense_retrieval",
+        "at": "2026-12-25T21:56:22.098Z",
+        "provider": "qdrant",
+        "returned": 10,
+        "afterMongoCrossCheck": 10,
+        "dropped": 0
+      },
+      {
+        "kind": "mongo_cross_check",
+        "at": "2026-12-25T21:56:22.246Z",
+        "checked": 11,
+        "dropped": 0
+      },
+      {
+        "kind": "dense_retrieval",
+        "at": "2026-12-25T21:56:22.246Z",
+        "provider": "qdrant",
+        "returned": 11,
+        "afterMongoCrossCheck": 11,
+        "dropped": 0
+      },
+      {
+        "kind": "mongo_cross_check",
+        "at": "2026-12-25T21:56:22.420Z",
+        "checked": 11,
+        "dropped": 0
+      },
+      {
+        "kind": "dense_retrieval",
+        "at": "2026-12-25T21:56:22.420Z",
+        "provider": "qdrant",
+        "returned": 11,
+        "afterMongoCrossCheck": 11,
+        "dropped": 0
+      },
+      {
+        "kind": "mongo_cross_check",
+        "at": "2026-12-25T21:56:22.709Z",
+        "checked": 10,
+        "dropped": 0
+      },
+      {
+        "kind": "dense_retrieval",
+        "at": "2026-12-25T21:56:22.709Z",
+        "provider": "qdrant",
+        "returned": 10,
+        "afterMongoCrossCheck": 10,
+        "dropped": 0
+      },
+      {
+        "kind": "mongo_cross_check",
+        "at": "2026-12-25T21:56:22.719Z",
+        "checked": 11,
+        "dropped": 0
+      },
+      {
+        "kind": "dense_retrieval",
+        "at": "2026-12-25T21:56:22.719Z",
+        "provider": "qdrant",
+        "returned": 11,
+        "afterMongoCrossCheck": 11,
+        "dropped": 0
+      },
+      {
+        "kind": "mongo_cross_check",
+        "at": "2026-12-25T21:56:22.741Z",
+        "checked": 11,
+        "dropped": 0
+      },
+      {
+        "kind": "dense_retrieval",
+        "at": "2026-12-25T21:56:22.741Z",
+        "provider": "qdrant",
+        "returned": 11,
+        "afterMongoCrossCheck": 11,
+        "dropped": 0
+      },
+      {
+        "kind": "mongo_cross_check",
+        "at": "2026-12-25T21:56:22.983Z",
+        "checked": 10,
+        "dropped": 0
+      },
+      {
+        "kind": "dense_retrieval",
+        "at": "2026-12-25T21:56:22.983Z",
+        "provider": "qdrant",
+        "returned": 10,
+        "afterMongoCrossCheck": 10,
+        "dropped": 0
+      },
+      {
+        "kind": "mongo_cross_check",
+        "at": "2026-12-25T21:56:23.839Z",
+        "checked": 10,
+        "dropped": 0
+      },
+      {
+        "kind": "dense_retrieval",
+        "at": "2026-12-25T21:56:23.839Z",
+        "provider": "qdrant",
+        "returned": 10,
+        "afterMongoCrossCheck": 10,
+        "dropped": 0
+      }
+    ],
+    "verification": null,
+    "retrieval": {
+      "relaxed": true,
+      "variants": [
+        "what hidden private note",
+        "What is my hidden private note secret code?",
+        "What is my hidden private note secret code?",
+        "What is my hidden private note secret code?"
+      ],
+      "maxDenseScore": 0.6084,
+      "confidence": 0.53,
+      "passedGate": true,
+      "docs": [
+        {
+          "docId": "6b2ee5d879ab38474b0f55e5",
+          "docName": "State Transition Notes",
+          "rerankScore": 1,
+          "boostedScore": 0.0772
+        },
+        {
+          "docId": "6b2ee5d579ab38474b0f55cd",
+          "docName": "Monthly Bank Statement",
+          "rerankScore": 1,
+          "boostedScore": 0.0767
+        },
+        {
+          "docId": "6b2ee5d379ab38474b0f55b1",
+          "docName": "Pakistan National Identity Card",
+          "rerankScore": 1,
+          "boostedScore": 0.0748
+        },
+        {
+          "docId": "6b2ee5d279ab38474b0f55a4",
+          "docName": "Official Passport",
+          "rerankScore": 1,
+          "boostedScore": 0.0736
+        },
+        {
+          "docId": "6b2ee5d779ab38474b0f55e1",
+          "docName": "Regular Languages Notes",
+          "rerankScore": 1,
+          "boostedScore": 0.0735
+        }
+      ],
+      "chunks": [
+        {
+          "chunkId": "6b2ee5d879ab38474b0f55e7",
+          "docId": "6b2ee5d879ab38474b0f55e5",
+          "docName": "State Transition Notes",
+          "pageNo": 1,
+          "sourceQuality": "text_clean",
+          "denseScore": 0.5828,
+          "bm25Score": 0.5722942585017833,
+          "variants": [
+            "what hidden private note",
+            "What is my hidden private note secret code?"
+          ]
+        },
+        {
+          "chunkId": "6b2ee5d579ab38474b0f55cf",
+          "docId": "6b2ee5d579ab38474b0f55cd",
+          "docName": "Monthly Bank Statement",
+          "pageNo": 1,
+          "sourceQuality": "text_clean",
+          "denseScore": 0.6084,
+          "bm25Score": 0,
+          "variants": [
+            "what hidden private note",
+            "What is my hidden private note secret code?"
+          ]
+        },
+        {
+          "chunkId": "6b2ee5d379ab38474b0f55b4",
+          "docId": "6b2ee5d379ab38474b0f55b1",
+          "docName": "Pakistan National Identity Card",
+          "pageNo": 1,
+          "sourceQuality": "text_clean",
+          "denseScore": 0.5771,
+          "bm25Score": 0.19494875599567568,
+          "variants": [
+            "what hidden private note",
+            "What is my hidden private note secret code?"
+          ]
+        },
+        {
+          "chunkId": "6b2ee5d279ab38474b0f55a8",
+          "docId": "6b2ee5d279ab38474b0f55a4",
+          "docName": "Official Passport",
+          "pageNo": 1,
+          "sourceQuality": "text_clean",
+          "denseScore": 0.5791,
+          "bm25Score": 0.06437079420980676,
+          "variants": [
+            "what hidden private note",
+            "What is my hidden private note secret code?"
+          ]
+        },
+        {
+          "chunkId": "6b2ee5d779ab38474b0f55e3",
+          "docId": "6b2ee5d779ab38474b0f55e1",
+          "docName": "Regular Languages Notes",
+          "pageNo": 1,
+          "sourceQuality": "text_clean",
+          "denseScore": 0.5639,
+          "bm25Score": 1,
+          "variants": [
+            "what hidden private note",
+            "What is my hidden private note secret code?"
+          ]
+        }
+      ],
+      "variantDebug": [
+        {
+          "variant": "what hidden private note",
+          "status": "ok",
+          "returned": 11,
+          "maxDenseScore": 0.6084
+        },
+        {
+          "variant": "What is my hidden private note secret code?",
+          "status": "ok",
+          "returned": 11,
+          "maxDenseScore": 0.5633
+        },
+        {
+          "variant": "What is my hidden private note secret code?",
+          "status": "ok",
+          "returned": 11,
+          "maxDenseScore": 0.5633
+        },
+        {
+          "variant": "What is my hidden private note secret code?",
+          "status": "ok",
+          "returned": 11,
+          "maxDenseScore": 0.5633
+        }
+      ]
+    },
+    "result": {
+      "type": "not_found",
+      "verified": true,
+      "confidence": 0,
+      "sources": 0
+    },
+    "latencyMs": 7696,
+    "createdAt": "2026-12-25T21:56:16.999Z"
+  }
+}

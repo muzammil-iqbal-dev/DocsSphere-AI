@@ -1,0 +1,122 @@
+{
+  "anonymized": true,
+  "note": "Golden-dataset synthetic query/document names only. No user identifiers or document body text are stored in the trace; traceId belongs to a temporary eval user deleted after the run.",
+  "sampleType": "fixed",
+  "queryId": 51,
+  "question": "kya kuch expire ho raha hai",
+  "category": "metadata",
+  "reason": "Baseline metadata sources omitted openUrl; metadataQueryService now emits owner-scoped openUrl for every source.",
+  "baseline": {
+    "passed": false,
+    "actual_intent": "metadata_query",
+    "actual_type": "metadata",
+    "returned_docs": [
+      "Driving Licence"
+    ],
+    "failure_reasons": [
+      "source_citation_incomplete"
+    ],
+    "first_divergence": {
+      "stage": "stage5_source_citation",
+      "detail": "source missing docId/page/quote/openUrl"
+    },
+    "trace_id": "6fc83a29-309b-421d-b784-8e9852253b2a"
+  },
+  "final": {
+    "passed": true,
+    "actual_intent": "metadata_query",
+    "actual_type": "metadata",
+    "returned_docs": [
+      "Driving Licence"
+    ],
+    "failure_reasons": [],
+    "first_divergence": null,
+    "trace_id": "617e699b-2146-4965-aab4-8bbb02e46e7c"
+  },
+  "finalTrace": {
+    "traceId": "617e699b-2146-4965-aab4-8bbb02e46e7c",
+    "question": "kya kuch expire ho raha hai",
+    "intent": "metadata_query",
+    "route": "metadata_query",
+    "routingSource": "rule",
+    "routeAttempts": [
+      {
+        "at": "2026-12-25T21:55:34.677Z",
+        "route": "metadata_query",
+        "source": "rule",
+        "outcome": "selected"
+      }
+    ],
+    "fallbacks": [],
+    "stages": [
+      {
+        "stage": "stage0_guard",
+        "at": "2026-12-25T21:55:34.547Z",
+        "ok": true,
+        "type": null,
+        "status": 200,
+        "language": "roman_ur"
+      },
+      {
+        "stage": "stage1_query_understanding",
+        "at": "2026-12-25T21:55:34.676Z",
+        "source": "rule",
+        "intent": "metadata_query",
+        "resolved_query": "Documents expiring soon",
+        "search_variants": [
+          "Documents expiring soon"
+        ],
+        "entities": {
+          "doc_types": [],
+          "category": "",
+          "fact_field": "",
+          "person_or_org": "",
+          "date_from": "",
+          "date_to": ""
+        },
+        "confidence": 0.9
+      },
+      {
+        "stage": "stage1_route",
+        "at": "2026-12-25T21:55:34.676Z",
+        "intent": "metadata_query",
+        "source": "rule",
+        "path": "intelligent",
+        "resolved_query": "Documents expiring soon",
+        "variants": [
+          "Documents expiring soon"
+        ],
+        "entities": {
+          "doc_types": [],
+          "category": "",
+          "fact_field": "",
+          "person_or_org": "",
+          "date_from": "",
+          "date_to": ""
+        },
+        "confidence": 0.9
+      },
+      {
+        "stage": "finalize",
+        "at": "2026-12-25T21:55:34.948Z",
+        "type": "metadata",
+        "fallbackLevel": 0,
+        "verified": true,
+        "sources": 1,
+        "items": 1,
+        "latencyMs": 401
+      }
+    ],
+    "events": [],
+    "verification": null,
+    "retrieval": null,
+    "result": {
+      "type": "metadata",
+      "verified": true,
+      "confidence": 1,
+      "sources": 1
+    },
+    "latencyMs": 401,
+    "createdAt": "2026-12-25T21:55:34.547Z"
+  }
+}

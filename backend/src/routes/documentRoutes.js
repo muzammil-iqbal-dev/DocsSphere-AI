@@ -9,6 +9,7 @@ const {
   getDocumentById,
   getDocumentStatus,
   getFile,
+  revealDocumentLocation,
   getPageImage,
   editPage,
   reprocessDocument,
@@ -40,6 +41,7 @@ router.get('/:id', getDocumentById);
 
 // Stream original file for preview
 router.get('/:id/file', getFile);
+router.post('/:id/reveal', revealDocumentLocation);
 
 // UC07: Correct extracted text manually
 router.put('/:id/text', correctText);

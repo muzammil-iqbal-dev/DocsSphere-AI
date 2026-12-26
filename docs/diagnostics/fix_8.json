@@ -1,0 +1,43 @@
+{
+  "generatedAt": "2026-12-25T22:02:40.590Z",
+  "fix": 8,
+  "title": "RRF weight tuning (dense-first) + BM25 excludes ocr_low_quality + Qdrant<->Mongo synchronous cross-check + always-on English variant",
+  "featureFlag": "RAG_RRF_DENSE_WEIGHT / RAG_RRF_BM25_WEIGHT / RAG_ENGLISH_VARIANT",
+  "files": [
+    "backend/src/services/hybridSearchService.js",
+    "backend/src/services/bm25Index.js",
+    "backend/src/providers/vectorStoreProvider.js",
+    "backend/src/services/assistant/queryUnderstanding.js"
+  ],
+  "before": {
+    "denseRecallAt5Pct": 100,
+    "bm25RecallAt5Pct": 73.21,
+    "rrfRecallAt5Pct": 98.21,
+    "rrfOutperformsBestSingle": false,
+    "urduOrRomanEnglishVariantPct": 80.95,
+    "staleFlagLeakagePct": "not measured"
+  },
+  "after": {
+    "denseRecallAt5Pct": 100,
+    "bm25RecallAt5Pct": 73.21,
+    "rrfRecallAt5Pct": 100,
+    "rrfOutperformsBestSingle": true,
+    "urduOrRomanEnglishVariantPct": 100,
+    "staleFlagLeakagePct": 0,
+    "crossCheckHiddenLeaked": 0,
+    "crossCheckDeletedLeaked": 0,
+    "embeddingSeparation": 0.0778,
+    "embeddingCorrectBeatsWrongPct": 91.07,
+    "languageEnglishCloserRatePct": 0
+  },
+  "delta": {
+    "rrfRecallAt5Pct": 1.79,
+    "staleFlagLeakagePct": 0,
+    "urduOrRomanEnglishVariantPct": 19.05
+  },
+  "evidence": [
+    "docs/diagnostics/retrieval_quality.json",
+    "docs/diagnostics/embedding_quality.json",
+    "docs/diagnostics/english_variant_check.json"
+  ]
+}

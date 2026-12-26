@@ -1,0 +1,4422 @@
+{
+  "generatedAt": "2026-12-25T23:22:14.592Z",
+  "sampleSource": "testdata/real_samples",
+  "filesAnalyzed": 9,
+  "filesFailed": 0,
+  "pagesAnalyzed": 226,
+  "ocrPages": 222,
+  "textLayerPages": 4,
+  "lowQualityPages": 106,
+  "lowQualityPageReasons": {
+    "low_ocr_confidence": 96,
+    "low_dictionary_hit_ratio": 76,
+    "low_alpha_ratio": 1,
+    "high_symbol_garbage_ratio": 1
+  },
+  "lowQualityPagesSilentlyChunked": 0,
+  "pagesWithGarbageChunks": 0,
+  "urduPagesDetected": 4,
+  "urduScriptDetectionCorrect": 4,
+  "urduRtlRepairedPages": 4,
+  "urduMissingGlyphPages": 4,
+  "urduMissingGlyphTotal": 340,
+  "chunksCreatedTotal": 132,
+  "chunksDiscardedByQualityFilterTotal": 2,
+  "metricsAggregate": {
+    "avgOcrConfidence": 59.2,
+    "avgAlphaRatio": 0.842,
+    "avgWordCount": 57.5,
+    "avgDictionaryHitRatio": 0.128
+  },
+  "geminiVisionComparison": {
+    "tried": 3,
+    "succeeded": 3,
+    "results": [
+      {
+        "label": "sample-1-5ee62667.pdf",
+        "pageNo": 1,
+        "tesseract": {
+          "wordCount": 89,
+          "alphaRatio": 0.8146,
+          "dictionaryHitRatio": 0.092,
+          "lowQuality": true,
+          "reasons": [
+            "low_ocr_confidence",
+            "low_dictionary_hit_ratio"
+          ]
+        },
+        "geminiVision": {
+          "wordCount": 90,
+          "alphaRatio": 0.8288,
+          "dictionaryHitRatio": 0.1975,
+          "lowQuality": false,
+          "reasons": [],
+          "urduScriptDetected": false
+        },
+        "deltaWordCount": 1,
+        "deltaDictionaryHitRatio": 0.106
+      },
+      {
+        "label": "sample-3-49cbb06f.pdf",
+        "pageNo": 4,
+        "tesseract": {
+          "wordCount": 139,
+          "alphaRatio": 0.8581,
+          "dictionaryHitRatio": 0.0448,
+          "lowQuality": true,
+          "reasons": [
+            "low_ocr_confidence",
+            "low_dictionary_hit_ratio"
+          ]
+        },
+        "geminiVision": {
+          "wordCount": 23,
+          "alphaRatio": 0.9866,
+          "dictionaryHitRatio": 0.2174,
+          "lowQuality": false,
+          "reasons": [],
+          "urduScriptDetected": false
+        },
+        "deltaWordCount": -116,
+        "deltaDictionaryHitRatio": 0.173
+      },
+      {
+        "label": "sample-4-c5f1c808.pdf",
+        "pageNo": 1,
+        "tesseract": {
+          "wordCount": 8,
+          "alphaRatio": 0.9545,
+          "dictionaryHitRatio": 0,
+          "lowQuality": true,
+          "reasons": [
+            "low_dictionary_hit_ratio"
+          ]
+        },
+        "geminiVision": {
+          "wordCount": 11,
+          "alphaRatio": 1,
+          "dictionaryHitRatio": 0,
+          "lowQuality": true,
+          "reasons": [
+            "low_dictionary_hit_ratio"
+          ],
+          "urduScriptDetected": false
+        },
+        "deltaWordCount": 3,
+        "deltaDictionaryHitRatio": 0
+      }
+    ],
+    "recommendation": "Gemini Vision OCR produced higher-quality text on the compared scanned pages; use it to augment/replace tesseract.js for scanned pages, keeping tesseract as offline fallback."
+  },
+  "perDoc": [
+    {
+      "label": "sample-1-5ee62667.pdf",
+      "kind": ".pdf",
+      "sizeBytes": 37857220,
+      "extractionStatus": "Needs Review",
+      "error": "Some pages could not be read reliably. Check the original and correct the text before summarizing or indexing.",
+      "pageCount": 78,
+      "confidence": 37,
+      "lowQualityPageCount": 78,
+      "lowQualityPagesChunked": 0,
+      "lowQualityPagesSilentlyChunked": false,
+      "urduPageCount": 0,
+      "urduScriptDetectionCorrect": 0,
+      "urduRtlRepairedPages": 0,
+      "urduMissingGlyphPages": 0,
+      "urduMissingGlyphTotal": 0,
+      "chunksCreated": 0,
+      "chunksDiscardedByQualityFilter": 0,
+      "pageRows": [
+        {
+          "pageNo": 1,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 39,
+          "alphaRatio": 0.8146,
+          "wordCount": 89,
+          "dictionaryHitRatio": 0.092,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence",
+            "low_dictionary_hit_ratio"
+          ]
+        },
+        {
+          "pageNo": 2,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 39,
+          "alphaRatio": 0.8366,
+          "wordCount": 100,
+          "dictionaryHitRatio": 0.1212,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence"
+          ]
+        },
+        {
+          "pageNo": 3,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 40,
+          "alphaRatio": 0.8103,
+          "wordCount": 59,
+          "dictionaryHitRatio": 0.0345,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence",
+            "low_dictionary_hit_ratio"
+          ]
+        },
+        {
+          "pageNo": 4,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 40,
+          "alphaRatio": 0.844,
+          "wordCount": 80,
+          "dictionaryHitRatio": 0.0649,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence",
+            "low_dictionary_hit_ratio"
+          ]
+        },
+        {
+          "pageNo": 5,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 41,
+          "alphaRatio": 0.8477,
+          "wordCount": 63,
+          "dictionaryHitRatio": 0.0968,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence",
+            "low_dictionary_hit_ratio"
+          ]
+        },
+        {
+          "pageNo": 6,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 43,
+          "alphaRatio": 0.8168,
+          "wordCount": 62,
+          "dictionaryHitRatio": 0.1,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence",
+            "low_dictionary_hit_ratio"
+          ]
+        },
+        {
+          "pageNo": 7,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 40,
+          "alphaRatio": 0.8297,
+          "wordCount": 74,
+          "dictionaryHitRatio": 0.125,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence"
+          ]
+        },
+        {
+          "pageNo": 8,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 38,
+          "alphaRatio": 0.8132,
+          "wordCount": 62,
+          "dictionaryHitRatio": 0.0656,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence",
+            "low_dictionary_hit_ratio"
+          ]
+        },
+        {
+          "pageNo": 9,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 37,
+          "alphaRatio": 0.8415,
+          "wordCount": 82,
+          "dictionaryHitRatio": 0.1,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence",
+            "low_dictionary_hit_ratio"
+          ]
+        },
+        {
+          "pageNo": 10,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 40,
+          "alphaRatio": 0.8408,
+          "wordCount": 104,
+          "dictionaryHitRatio": 0.1667,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence"
+          ]
+        },
+        {
+          "pageNo": 11,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 35,
+          "alphaRatio": 0.8328,
+          "wordCount": 72,
+          "dictionaryHitRatio": 0.0571,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence",
+            "low_dictionary_hit_ratio"
+          ]
+        },
+        {
+          "pageNo": 12,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 40,
+          "alphaRatio": 0.811,
+          "wordCount": 79,
+          "dictionaryHitRatio": 0.1026,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence",
+            "low_dictionary_hit_ratio"
+          ]
+        },
+        {
+          "pageNo": 13,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 37,
+          "alphaRatio": 0.763,
+          "wordCount": 73,
+          "dictionaryHitRatio": 0.0923,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence",
+            "low_dictionary_hit_ratio"
+          ]
+        },
+        {
+          "pageNo": 14,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 40,
+          "alphaRatio": 0.7874,
+          "wordCount": 75,
+          "dictionaryHitRatio": 0.0833,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence",
+            "low_dictionary_hit_ratio"
+          ]
+        },
+        {
+          "pageNo": 15,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 41,
+          "alphaRatio": 0.7433,
+          "wordCount": 42,
+          "dictionaryHitRatio": 0.027,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence",
+            "low_dictionary_hit_ratio"
+          ]
+        },
+        {
+          "pageNo": 16,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 34,
+          "alphaRatio": 0.7675,
+          "wordCount": 61,
+          "dictionaryHitRatio": 0.0357,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence",
+            "low_dictionary_hit_ratio"
+          ]
+        },
+        {
+          "pageNo": 17,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 36,
+          "alphaRatio": 0.8507,
+          "wordCount": 93,
+          "dictionaryHitRatio": 0.0978,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence",
+            "low_dictionary_hit_ratio"
+          ]
+        },
+        {
+          "pageNo": 18,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 36,
+          "alphaRatio": 0.8116,
+          "wordCount": 82,
+          "dictionaryHitRatio": 0.0759,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence",
+            "low_dictionary_hit_ratio"
+          ]
+        },
+        {
+          "pageNo": 19,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 45,
+          "alphaRatio": 0.7682,
+          "wordCount": 54,
+          "dictionaryHitRatio": 0.08,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence",
+            "low_dictionary_hit_ratio"
+          ]
+        },
+        {
+          "pageNo": 20,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 37,
+          "alphaRatio": 0.8221,
+          "wordCount": 118,
+          "dictionaryHitRatio": 0.0804,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence",
+            "low_dictionary_hit_ratio"
+          ]
+        },
+        {
+          "pageNo": 21,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 34,
+          "alphaRatio": 0.8427,
+          "wordCount": 56,
+          "dictionaryHitRatio": 0.125,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence"
+          ]
+        },
+        {
+          "pageNo": 22,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 42,
+          "alphaRatio": 0.6839,
+          "wordCount": 32,
+          "dictionaryHitRatio": 0.0714,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence",
+            "low_dictionary_hit_ratio"
+          ]
+        },
+        {
+          "pageNo": 23,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 33,
+          "alphaRatio": 0.8563,
+          "wordCount": 71,
+          "dictionaryHitRatio": 0.1194,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence",
+            "low_dictionary_hit_ratio"
+          ]
+        },
+        {
+          "pageNo": 24,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 38,
+          "alphaRatio": 0.8479,
+          "wordCount": 84,
+          "dictionaryHitRatio": 0.0732,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence",
+            "low_dictionary_hit_ratio"
+          ]
+        },
+        {
+          "pageNo": 25,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 42,
+          "alphaRatio": 0.8071,
+          "wordCount": 67,
+          "dictionaryHitRatio": 0.0781,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence",
+            "low_dictionary_hit_ratio"
+          ]
+        },
+        {
+          "pageNo": 26,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 39,
+          "alphaRatio": 0.8411,
+          "wordCount": 61,
+          "dictionaryHitRatio": 0.1017,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence",
+            "low_dictionary_hit_ratio"
+          ]
+        },
+        {
+          "pageNo": 27,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 38,
+          "alphaRatio": 0.8351,
+          "wordCount": 70,
+          "dictionaryHitRatio": 0.0725,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence",
+            "low_dictionary_hit_ratio"
+          ]
+        },
+        {
+          "pageNo": 28,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 43,
+          "alphaRatio": 0.7966,
+          "wordCount": 49,
+          "dictionaryHitRatio": 0.0625,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence",
+            "low_dictionary_hit_ratio"
+          ]
+        },
+        {
+          "pageNo": 29,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 29,
+          "alphaRatio": 0.8495,
+          "wordCount": 50,
+          "dictionaryHitRatio": 0.0833,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence",
+            "low_dictionary_hit_ratio"
+          ]
+        },
+        {
+          "pageNo": 30,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 33,
+          "alphaRatio": 0.8312,
+          "wordCount": 75,
+          "dictionaryHitRatio": 0.1286,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence"
+          ]
+        },
+        {
+          "pageNo": 31,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 34,
+          "alphaRatio": 0.7576,
+          "wordCount": 61,
+          "dictionaryHitRatio": 0.0517,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence",
+            "low_dictionary_hit_ratio"
+          ]
+        },
+        {
+          "pageNo": 32,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 32,
+          "alphaRatio": 0.8229,
+          "wordCount": 71,
+          "dictionaryHitRatio": 0.0441,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence",
+            "low_dictionary_hit_ratio"
+          ]
+        },
+        {
+          "pageNo": 33,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 32,
+          "alphaRatio": 0.7874,
+          "wordCount": 46,
+          "dictionaryHitRatio": 0.093,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence",
+            "low_dictionary_hit_ratio"
+          ]
+        },
+        {
+          "pageNo": 34,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 34,
+          "alphaRatio": 0.7547,
+          "wordCount": 37,
+          "dictionaryHitRatio": 0.0571,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence",
+            "low_dictionary_hit_ratio"
+          ]
+        },
+        {
+          "pageNo": 35,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 37,
+          "alphaRatio": 0.8381,
+          "wordCount": 32,
+          "dictionaryHitRatio": 0.0938,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence",
+            "low_dictionary_hit_ratio"
+          ]
+        },
+        {
+          "pageNo": 36,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 35,
+          "alphaRatio": 0.8664,
+          "wordCount": 57,
+          "dictionaryHitRatio": 0.0727,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence",
+            "low_dictionary_hit_ratio"
+          ]
+        },
+        {
+          "pageNo": 37,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 40,
+          "alphaRatio": 0.7031,
+          "wordCount": 54,
+          "dictionaryHitRatio": 0.0612,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence",
+            "low_dictionary_hit_ratio"
+          ]
+        },
+        {
+          "pageNo": 38,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 30,
+          "alphaRatio": 0.7544,
+          "wordCount": 18,
+          "dictionaryHitRatio": 0.0667,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence",
+            "low_dictionary_hit_ratio"
+          ]
+        },
+        {
+          "pageNo": 39,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 53,
+          "alphaRatio": 0.342,
+          "wordCount": 44,
+          "dictionaryHitRatio": 0.1111,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence",
+            "low_alpha_ratio",
+            "high_symbol_garbage_ratio",
+            "low_dictionary_hit_ratio"
+          ]
+        },
+        {
+          "pageNo": 40,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 31,
+          "alphaRatio": 0.7443,
+          "wordCount": 64,
+          "dictionaryHitRatio": 0.0517,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence",
+            "low_dictionary_hit_ratio"
+          ]
+        },
+        {
+          "pageNo": 41,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 39,
+          "alphaRatio": 0.8083,
+          "wordCount": 94,
+          "dictionaryHitRatio": 0.1591,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence"
+          ]
+        },
+        {
+          "pageNo": 42,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 34,
+          "alphaRatio": 0.7897,
+          "wordCount": 43,
+          "dictionaryHitRatio": 0.0244,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence",
+            "low_dictionary_hit_ratio"
+          ]
+        },
+        {
+          "pageNo": 43,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 46,
+          "alphaRatio": 0.7839,
+          "wordCount": 48,
+          "dictionaryHitRatio": 0.1163,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence",
+            "low_dictionary_hit_ratio"
+          ]
+        },
+        {
+          "pageNo": 44,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 38,
+          "alphaRatio": 0.7617,
+          "wordCount": 53,
+          "dictionaryHitRatio": 0.2041,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence"
+          ]
+        },
+        {
+          "pageNo": 45,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 41,
+          "alphaRatio": 0.6818,
+          "wordCount": 39,
+          "dictionaryHitRatio": 0.1667,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence"
+          ]
+        },
+        {
+          "pageNo": 46,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 40,
+          "alphaRatio": 0.8207,
+          "wordCount": 97,
+          "dictionaryHitRatio": 0.1489,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence"
+          ]
+        },
+        {
+          "pageNo": 47,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 27,
+          "alphaRatio": 0.8469,
+          "wordCount": 48,
+          "dictionaryHitRatio": 0,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence",
+            "low_dictionary_hit_ratio"
+          ]
+        },
+        {
+          "pageNo": 48,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 33,
+          "alphaRatio": 0.736,
+          "wordCount": 47,
+          "dictionaryHitRatio": 0.093,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence",
+            "low_dictionary_hit_ratio"
+          ]
+        },
+        {
+          "pageNo": 49,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 33,
+          "alphaRatio": 0.842,
+          "wordCount": 101,
+          "dictionaryHitRatio": 0.1122,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence",
+            "low_dictionary_hit_ratio"
+          ]
+        },
+        {
+          "pageNo": 50,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 33,
+          "alphaRatio": 0.7336,
+          "wordCount": 54,
+          "dictionaryHitRatio": 0.1176,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence",
+            "low_dictionary_hit_ratio"
+          ]
+        },
+        {
+          "pageNo": 51,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 35,
+          "alphaRatio": 0.7466,
+          "wordCount": 36,
+          "dictionaryHitRatio": 0.1429,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence"
+          ]
+        },
+        {
+          "pageNo": 52,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 40,
+          "alphaRatio": 0.7876,
+          "wordCount": 47,
+          "dictionaryHitRatio": 0.1304,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence"
+          ]
+        },
+        {
+          "pageNo": 53,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 37,
+          "alphaRatio": 0.5885,
+          "wordCount": 39,
+          "dictionaryHitRatio": 0.0303,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence",
+            "low_dictionary_hit_ratio"
+          ]
+        },
+        {
+          "pageNo": 54,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 38,
+          "alphaRatio": 0.6471,
+          "wordCount": 32,
+          "dictionaryHitRatio": 0.0333,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence",
+            "low_dictionary_hit_ratio"
+          ]
+        },
+        {
+          "pageNo": 55,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 36,
+          "alphaRatio": 0.8216,
+          "wordCount": 57,
+          "dictionaryHitRatio": 0.0702,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence",
+            "low_dictionary_hit_ratio"
+          ]
+        },
+        {
+          "pageNo": 56,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 40,
+          "alphaRatio": 0.7303,
+          "wordCount": 91,
+          "dictionaryHitRatio": 0.1429,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence"
+          ]
+        },
+        {
+          "pageNo": 57,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 35,
+          "alphaRatio": 0.8162,
+          "wordCount": 29,
+          "dictionaryHitRatio": 0.1071,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence",
+            "low_dictionary_hit_ratio"
+          ]
+        },
+        {
+          "pageNo": 58,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 44,
+          "alphaRatio": 0.5965,
+          "wordCount": 27,
+          "dictionaryHitRatio": 0.08,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence",
+            "low_dictionary_hit_ratio"
+          ]
+        },
+        {
+          "pageNo": 59,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 28,
+          "alphaRatio": 0.7561,
+          "wordCount": 31,
+          "dictionaryHitRatio": 0,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence",
+            "low_dictionary_hit_ratio"
+          ]
+        },
+        {
+          "pageNo": 60,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 34,
+          "alphaRatio": 0.7202,
+          "wordCount": 35,
+          "dictionaryHitRatio": 0.0313,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence",
+            "low_dictionary_hit_ratio"
+          ]
+        },
+        {
+          "pageNo": 61,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 35,
+          "alphaRatio": 0.7225,
+          "wordCount": 43,
+          "dictionaryHitRatio": 0.025,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence",
+            "low_dictionary_hit_ratio"
+          ]
+        },
+        {
+          "pageNo": 62,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 41,
+          "alphaRatio": 0.8156,
+          "wordCount": 43,
+          "dictionaryHitRatio": 0.1429,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence"
+          ]
+        },
+        {
+          "pageNo": 63,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 42,
+          "alphaRatio": 0.7477,
+          "wordCount": 45,
+          "dictionaryHitRatio": 0.0667,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence",
+            "low_dictionary_hit_ratio"
+          ]
+        },
+        {
+          "pageNo": 64,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 32,
+          "alphaRatio": 0.7424,
+          "wordCount": 53,
+          "dictionaryHitRatio": 0.098,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence",
+            "low_dictionary_hit_ratio"
+          ]
+        },
+        {
+          "pageNo": 65,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 48,
+          "alphaRatio": 0.5785,
+          "wordCount": 19,
+          "dictionaryHitRatio": 0,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence",
+            "low_dictionary_hit_ratio"
+          ]
+        },
+        {
+          "pageNo": 66,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 36,
+          "alphaRatio": 0.767,
+          "wordCount": 111,
+          "dictionaryHitRatio": 0.0583,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence",
+            "low_dictionary_hit_ratio"
+          ]
+        },
+        {
+          "pageNo": 67,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 41,
+          "alphaRatio": 0.7209,
+          "wordCount": 39,
+          "dictionaryHitRatio": 0.0526,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence",
+            "low_dictionary_hit_ratio"
+          ]
+        },
+        {
+          "pageNo": 68,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 35,
+          "alphaRatio": 0.5876,
+          "wordCount": 39,
+          "dictionaryHitRatio": 0.0294,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence",
+            "low_dictionary_hit_ratio"
+          ]
+        },
+        {
+          "pageNo": 69,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 36,
+          "alphaRatio": 0.7448,
+          "wordCount": 45,
+          "dictionaryHitRatio": 0.1364,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence"
+          ]
+        },
+        {
+          "pageNo": 70,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 36,
+          "alphaRatio": 0.7345,
+          "wordCount": 60,
+          "dictionaryHitRatio": 0.0741,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence",
+            "low_dictionary_hit_ratio"
+          ]
+        },
+        {
+          "pageNo": 71,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 39,
+          "alphaRatio": 0.7823,
+          "wordCount": 79,
+          "dictionaryHitRatio": 0.0519,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence",
+            "low_dictionary_hit_ratio"
+          ]
+        },
+        {
+          "pageNo": 72,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 39,
+          "alphaRatio": 0.7386,
+          "wordCount": 73,
+          "dictionaryHitRatio": 0.1268,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence"
+          ]
+        },
+        {
+          "pageNo": 73,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 27,
+          "alphaRatio": 0.7974,
+          "wordCount": 54,
+          "dictionaryHitRatio": 0.1458,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence"
+          ]
+        },
+        {
+          "pageNo": 74,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 36,
+          "alphaRatio": 0.8191,
+          "wordCount": 37,
+          "dictionaryHitRatio": 0.0278,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence",
+            "low_dictionary_hit_ratio"
+          ]
+        },
+        {
+          "pageNo": 75,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 42,
+          "alphaRatio": 0.7701,
+          "wordCount": 110,
+          "dictionaryHitRatio": 0.1038,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence",
+            "low_dictionary_hit_ratio"
+          ]
+        },
+        {
+          "pageNo": 76,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 37,
+          "alphaRatio": 0.7576,
+          "wordCount": 73,
+          "dictionaryHitRatio": 0.0563,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence",
+            "low_dictionary_hit_ratio"
+          ]
+        },
+        {
+          "pageNo": 77,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 35,
+          "alphaRatio": 0.7654,
+          "wordCount": 73,
+          "dictionaryHitRatio": 0.1268,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence"
+          ]
+        },
+        {
+          "pageNo": 78,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 37,
+          "alphaRatio": 0.6125,
+          "wordCount": 75,
+          "dictionaryHitRatio": 0.1014,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence",
+            "low_dictionary_hit_ratio"
+          ]
+        }
+      ]
+    },
+    {
+      "label": "sample-2-59647b3b.pdf",
+      "kind": ".pdf",
+      "sizeBytes": 3027561,
+      "extractionStatus": "Ready",
+      "error": "",
+      "pageCount": 18,
+      "confidence": 71,
+      "lowQualityPageCount": 0,
+      "lowQualityPagesChunked": 0,
+      "lowQualityPagesSilentlyChunked": false,
+      "urduPageCount": 0,
+      "urduScriptDetectionCorrect": 0,
+      "urduRtlRepairedPages": 0,
+      "urduMissingGlyphPages": 0,
+      "urduMissingGlyphTotal": 0,
+      "chunksCreated": 19,
+      "chunksDiscardedByQualityFilter": 2,
+      "pageRows": [
+        {
+          "pageNo": 1,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 54,
+          "alphaRatio": 0.7987,
+          "wordCount": 75,
+          "dictionaryHitRatio": 0.0667,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 2,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 77,
+          "alphaRatio": 0.8312,
+          "wordCount": 52,
+          "dictionaryHitRatio": 0.1,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 3,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 74,
+          "alphaRatio": 0.7959,
+          "wordCount": 35,
+          "dictionaryHitRatio": 0.1429,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 4,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 72,
+          "alphaRatio": 0.8178,
+          "wordCount": 38,
+          "dictionaryHitRatio": 0.0811,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 5,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 61,
+          "alphaRatio": 0.7848,
+          "wordCount": 173,
+          "dictionaryHitRatio": 0.1623,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 6,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 82,
+          "alphaRatio": 0.6334,
+          "wordCount": 64,
+          "dictionaryHitRatio": 0.0612,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 7,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 74,
+          "alphaRatio": 0.5887,
+          "wordCount": 39,
+          "dictionaryHitRatio": 0.32,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 8,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 84,
+          "alphaRatio": 0.9188,
+          "wordCount": 97,
+          "dictionaryHitRatio": 0.2444,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 9,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 73,
+          "alphaRatio": 0.8929,
+          "wordCount": 39,
+          "dictionaryHitRatio": 0.1026,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 10,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 60,
+          "alphaRatio": 0.8708,
+          "wordCount": 76,
+          "dictionaryHitRatio": 0.0533,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 11,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 88,
+          "alphaRatio": 0.9551,
+          "wordCount": 63,
+          "dictionaryHitRatio": 0.2419,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 12,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 59,
+          "alphaRatio": 0.8502,
+          "wordCount": 79,
+          "dictionaryHitRatio": 0.0933,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 13,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 78,
+          "alphaRatio": 0.8948,
+          "wordCount": 68,
+          "dictionaryHitRatio": 0.1875,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 14,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 61,
+          "alphaRatio": 0.9028,
+          "wordCount": 130,
+          "dictionaryHitRatio": 0.1508,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 15,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 74,
+          "alphaRatio": 0.8834,
+          "wordCount": 67,
+          "dictionaryHitRatio": 0.1212,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 16,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 81,
+          "alphaRatio": 0.9637,
+          "wordCount": 26,
+          "dictionaryHitRatio": 0.3077,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 17,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 66,
+          "alphaRatio": 0.8902,
+          "wordCount": 75,
+          "dictionaryHitRatio": 0.2297,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 18,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 60,
+          "alphaRatio": 0.9118,
+          "wordCount": 75,
+          "dictionaryHitRatio": 0.0676,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        }
+      ]
+    },
+    {
+      "label": "sample-3-49cbb06f.pdf",
+      "kind": ".pdf",
+      "sizeBytes": 6895736,
+      "extractionStatus": "Ready",
+      "error": "",
+      "pageCount": 15,
+      "confidence": 64,
+      "lowQualityPageCount": 4,
+      "lowQualityPagesChunked": 0,
+      "lowQualityPagesSilentlyChunked": false,
+      "urduPageCount": 0,
+      "urduScriptDetectionCorrect": 0,
+      "urduRtlRepairedPages": 0,
+      "urduMissingGlyphPages": 0,
+      "urduMissingGlyphTotal": 0,
+      "chunksCreated": 15,
+      "chunksDiscardedByQualityFilter": 0,
+      "pageRows": [
+        {
+          "pageNo": 1,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 51,
+          "alphaRatio": 0.8841,
+          "wordCount": 22,
+          "dictionaryHitRatio": 0.2381,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 2,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 78,
+          "alphaRatio": 0.9359,
+          "wordCount": 50,
+          "dictionaryHitRatio": 0.0816,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 3,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 74,
+          "alphaRatio": 0.921,
+          "wordCount": 58,
+          "dictionaryHitRatio": 0.1053,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 4,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 32,
+          "alphaRatio": 0.8581,
+          "wordCount": 139,
+          "dictionaryHitRatio": 0.0448,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence",
+            "low_dictionary_hit_ratio"
+          ]
+        },
+        {
+          "pageNo": 5,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 73,
+          "alphaRatio": 0.9161,
+          "wordCount": 66,
+          "dictionaryHitRatio": 0.0606,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 6,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 54,
+          "alphaRatio": 0.8662,
+          "wordCount": 38,
+          "dictionaryHitRatio": 0.0263,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_dictionary_hit_ratio"
+          ]
+        },
+        {
+          "pageNo": 7,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 80,
+          "alphaRatio": 0.906,
+          "wordCount": 50,
+          "dictionaryHitRatio": 0.0625,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 8,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 73,
+          "alphaRatio": 0.8725,
+          "wordCount": 29,
+          "dictionaryHitRatio": 0.0357,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_dictionary_hit_ratio"
+          ]
+        },
+        {
+          "pageNo": 9,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 62,
+          "alphaRatio": 0.92,
+          "wordCount": 129,
+          "dictionaryHitRatio": 0.189,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 10,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 67,
+          "alphaRatio": 0.8862,
+          "wordCount": 113,
+          "dictionaryHitRatio": 0.1786,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 11,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 67,
+          "alphaRatio": 0.9134,
+          "wordCount": 71,
+          "dictionaryHitRatio": 0.0725,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 12,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 84,
+          "alphaRatio": 0.9497,
+          "wordCount": 54,
+          "dictionaryHitRatio": 0.0588,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 13,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 68,
+          "alphaRatio": 0.8696,
+          "wordCount": 84,
+          "dictionaryHitRatio": 0.0886,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 14,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 46,
+          "alphaRatio": 0.8851,
+          "wordCount": 169,
+          "dictionaryHitRatio": 0.1377,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence"
+          ]
+        },
+        {
+          "pageNo": 15,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 51,
+          "alphaRatio": 0.7845,
+          "wordCount": 78,
+          "dictionaryHitRatio": 0.0526,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        }
+      ]
+    },
+    {
+      "label": "sample-4-c5f1c808.pdf",
+      "kind": ".pdf",
+      "sizeBytes": 14427695,
+      "extractionStatus": "Ready",
+      "error": "",
+      "pageCount": 21,
+      "confidence": 65,
+      "lowQualityPageCount": 2,
+      "lowQualityPagesChunked": 0,
+      "lowQualityPagesSilentlyChunked": false,
+      "urduPageCount": 0,
+      "urduScriptDetectionCorrect": 0,
+      "urduRtlRepairedPages": 0,
+      "urduMissingGlyphPages": 0,
+      "urduMissingGlyphTotal": 0,
+      "chunksCreated": 19,
+      "chunksDiscardedByQualityFilter": 0,
+      "pageRows": [
+        {
+          "pageNo": 1,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 75,
+          "alphaRatio": 0.9545,
+          "wordCount": 8,
+          "dictionaryHitRatio": 0,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_dictionary_hit_ratio"
+          ]
+        },
+        {
+          "pageNo": 2,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 83,
+          "alphaRatio": 0.9182,
+          "wordCount": 45,
+          "dictionaryHitRatio": 0.1778,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 3,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 70,
+          "alphaRatio": 0.8706,
+          "wordCount": 45,
+          "dictionaryHitRatio": 0.1333,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 4,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 61,
+          "alphaRatio": 0.816,
+          "wordCount": 22,
+          "dictionaryHitRatio": 0.0909,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 5,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 78,
+          "alphaRatio": 0.9251,
+          "wordCount": 46,
+          "dictionaryHitRatio": 0.3043,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 6,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 63,
+          "alphaRatio": 0.9097,
+          "wordCount": 23,
+          "dictionaryHitRatio": 0.1818,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 7,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 56,
+          "alphaRatio": 0.8527,
+          "wordCount": 17,
+          "dictionaryHitRatio": 0.1765,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 8,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 58,
+          "alphaRatio": 0.9293,
+          "wordCount": 25,
+          "dictionaryHitRatio": 0.24,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 9,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 66,
+          "alphaRatio": 0.8988,
+          "wordCount": 29,
+          "dictionaryHitRatio": 0.16,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 10,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 74,
+          "alphaRatio": 0.887,
+          "wordCount": 21,
+          "dictionaryHitRatio": 0.2381,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 11,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 53,
+          "alphaRatio": 0.9123,
+          "wordCount": 21,
+          "dictionaryHitRatio": 0.1905,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 12,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 81,
+          "alphaRatio": 0.9502,
+          "wordCount": 41,
+          "dictionaryHitRatio": 0.2195,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 13,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 69,
+          "alphaRatio": 0.9253,
+          "wordCount": 34,
+          "dictionaryHitRatio": 0.2941,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 14,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 78,
+          "alphaRatio": 0.9333,
+          "wordCount": 43,
+          "dictionaryHitRatio": 0.186,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 15,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 44,
+          "alphaRatio": 0.7856,
+          "wordCount": 74,
+          "dictionaryHitRatio": 0.0282,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence",
+            "low_dictionary_hit_ratio"
+          ]
+        },
+        {
+          "pageNo": 16,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 53,
+          "alphaRatio": 0.8706,
+          "wordCount": 60,
+          "dictionaryHitRatio": 0.0667,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 17,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 62,
+          "alphaRatio": 0.9019,
+          "wordCount": 74,
+          "dictionaryHitRatio": 0.137,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 18,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 51,
+          "alphaRatio": 0.8781,
+          "wordCount": 164,
+          "dictionaryHitRatio": 0.1056,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 19,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 59,
+          "alphaRatio": 0.8784,
+          "wordCount": 70,
+          "dictionaryHitRatio": 0.1571,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 20,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 60,
+          "alphaRatio": 0.8729,
+          "wordCount": 50,
+          "dictionaryHitRatio": 0.1429,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 21,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 63,
+          "alphaRatio": 0.9055,
+          "wordCount": 42,
+          "dictionaryHitRatio": 0.119,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        }
+      ]
+    },
+    {
+      "label": "sample-5-e80c7ff6.pdf",
+      "kind": ".pdf",
+      "sizeBytes": 3397993,
+      "extractionStatus": "Ready",
+      "error": "",
+      "pageCount": 22,
+      "confidence": 71,
+      "lowQualityPageCount": 3,
+      "lowQualityPagesChunked": 0,
+      "lowQualityPagesSilentlyChunked": false,
+      "urduPageCount": 0,
+      "urduScriptDetectionCorrect": 0,
+      "urduRtlRepairedPages": 0,
+      "urduMissingGlyphPages": 0,
+      "urduMissingGlyphTotal": 0,
+      "chunksCreated": 19,
+      "chunksDiscardedByQualityFilter": 0,
+      "pageRows": [
+        {
+          "pageNo": 1,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 42,
+          "alphaRatio": 0.7824,
+          "wordCount": 43,
+          "dictionaryHitRatio": 0.0698,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence"
+          ]
+        },
+        {
+          "pageNo": 2,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 87,
+          "alphaRatio": 0.9264,
+          "wordCount": 47,
+          "dictionaryHitRatio": 0.2174,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 3,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 63,
+          "alphaRatio": 0.8622,
+          "wordCount": 53,
+          "dictionaryHitRatio": 0.1887,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 4,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 90,
+          "alphaRatio": 0.9282,
+          "wordCount": 29,
+          "dictionaryHitRatio": 0.2414,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 5,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 69,
+          "alphaRatio": 0.869,
+          "wordCount": 54,
+          "dictionaryHitRatio": 0.2778,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 6,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 68,
+          "alphaRatio": 0.8796,
+          "wordCount": 51,
+          "dictionaryHitRatio": 0.2041,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 7,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 52,
+          "alphaRatio": 0.8143,
+          "wordCount": 51,
+          "dictionaryHitRatio": 0.1739,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 8,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 70,
+          "alphaRatio": 0.9146,
+          "wordCount": 67,
+          "dictionaryHitRatio": 0.2537,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 9,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 65,
+          "alphaRatio": 0.8753,
+          "wordCount": 77,
+          "dictionaryHitRatio": 0.2329,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 10,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 86,
+          "alphaRatio": 0.9381,
+          "wordCount": 52,
+          "dictionaryHitRatio": 0.25,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 11,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 84,
+          "alphaRatio": 0.9426,
+          "wordCount": 38,
+          "dictionaryHitRatio": 0.2105,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 12,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 41,
+          "alphaRatio": 0.5867,
+          "wordCount": 19,
+          "dictionaryHitRatio": 0,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence",
+            "low_dictionary_hit_ratio"
+          ]
+        },
+        {
+          "pageNo": 13,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 69,
+          "alphaRatio": 0.8695,
+          "wordCount": 67,
+          "dictionaryHitRatio": 0.2154,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 14,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 87,
+          "alphaRatio": 0.9033,
+          "wordCount": 44,
+          "dictionaryHitRatio": 0.2273,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 15,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 55,
+          "alphaRatio": 0.7813,
+          "wordCount": 61,
+          "dictionaryHitRatio": 0.1636,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 16,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 94,
+          "alphaRatio": 0.9497,
+          "wordCount": 30,
+          "dictionaryHitRatio": 0.3333,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 17,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 51,
+          "alphaRatio": 0.8,
+          "wordCount": 27,
+          "dictionaryHitRatio": 0.2692,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 18,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 90,
+          "alphaRatio": 0.9317,
+          "wordCount": 53,
+          "dictionaryHitRatio": 0.2642,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 19,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 84,
+          "alphaRatio": 0.9382,
+          "wordCount": 33,
+          "dictionaryHitRatio": 0.3438,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 20,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 90,
+          "alphaRatio": 0.9385,
+          "wordCount": 33,
+          "dictionaryHitRatio": 0.3636,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 21,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 32,
+          "alphaRatio": 0.7407,
+          "wordCount": 60,
+          "dictionaryHitRatio": 0.0702,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence"
+          ]
+        },
+        {
+          "pageNo": 22,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 92,
+          "alphaRatio": 0.9379,
+          "wordCount": 46,
+          "dictionaryHitRatio": 0.1957,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        }
+      ]
+    },
+    {
+      "label": "sample-6-f0280876.pdf",
+      "kind": ".pdf",
+      "sizeBytes": 3384798,
+      "extractionStatus": "Ready",
+      "error": "",
+      "pageCount": 23,
+      "confidence": 76,
+      "lowQualityPageCount": 4,
+      "lowQualityPagesChunked": 0,
+      "lowQualityPagesSilentlyChunked": false,
+      "urduPageCount": 0,
+      "urduScriptDetectionCorrect": 0,
+      "urduRtlRepairedPages": 0,
+      "urduMissingGlyphPages": 0,
+      "urduMissingGlyphTotal": 0,
+      "chunksCreated": 21,
+      "chunksDiscardedByQualityFilter": 0,
+      "pageRows": [
+        {
+          "pageNo": 1,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 78,
+          "alphaRatio": 0.896,
+          "wordCount": 74,
+          "dictionaryHitRatio": 0.2192,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 2,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 55,
+          "alphaRatio": 0.8919,
+          "wordCount": 66,
+          "dictionaryHitRatio": 0.0769,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 3,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 84,
+          "alphaRatio": 0.9103,
+          "wordCount": 84,
+          "dictionaryHitRatio": 0.2375,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 4,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 80,
+          "alphaRatio": 0.9094,
+          "wordCount": 97,
+          "dictionaryHitRatio": 0.2258,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 5,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 54,
+          "alphaRatio": 0.8106,
+          "wordCount": 42,
+          "dictionaryHitRatio": 0.0476,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_dictionary_hit_ratio"
+          ]
+        },
+        {
+          "pageNo": 6,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 86,
+          "alphaRatio": 0.9362,
+          "wordCount": 18,
+          "dictionaryHitRatio": 0.0556,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 7,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 82,
+          "alphaRatio": 0.9405,
+          "wordCount": 28,
+          "dictionaryHitRatio": 0.0714,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 8,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 86,
+          "alphaRatio": 0.9393,
+          "wordCount": 47,
+          "dictionaryHitRatio": 0.1277,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 9,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 82,
+          "alphaRatio": 0.9453,
+          "wordCount": 72,
+          "dictionaryHitRatio": 0.1408,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 10,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 60,
+          "alphaRatio": 0.8966,
+          "wordCount": 5,
+          "dictionaryHitRatio": 0,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_dictionary_hit_ratio"
+          ]
+        },
+        {
+          "pageNo": 11,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 59,
+          "alphaRatio": 0.8609,
+          "wordCount": 75,
+          "dictionaryHitRatio": 0.0417,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_dictionary_hit_ratio"
+          ]
+        },
+        {
+          "pageNo": 12,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 60,
+          "alphaRatio": 0.8893,
+          "wordCount": 52,
+          "dictionaryHitRatio": 0.0612,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 13,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 84,
+          "alphaRatio": 0.9304,
+          "wordCount": 71,
+          "dictionaryHitRatio": 0.2609,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 14,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 49,
+          "alphaRatio": 0.8512,
+          "wordCount": 79,
+          "dictionaryHitRatio": 0.026,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence",
+            "low_dictionary_hit_ratio"
+          ]
+        },
+        {
+          "pageNo": 15,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 90,
+          "alphaRatio": 0.9636,
+          "wordCount": 64,
+          "dictionaryHitRatio": 0.0625,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 16,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 79,
+          "alphaRatio": 0.825,
+          "wordCount": 5,
+          "dictionaryHitRatio": 0,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 17,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 59,
+          "alphaRatio": 0.8863,
+          "wordCount": 71,
+          "dictionaryHitRatio": 0.0704,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 18,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 89,
+          "alphaRatio": 0.9514,
+          "wordCount": 51,
+          "dictionaryHitRatio": 0.098,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 19,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 90,
+          "alphaRatio": 0.9118,
+          "wordCount": 19,
+          "dictionaryHitRatio": 0.1765,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 20,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 80,
+          "alphaRatio": 0.9064,
+          "wordCount": 32,
+          "dictionaryHitRatio": 0.1875,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 21,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 86,
+          "alphaRatio": 0.9457,
+          "wordCount": 63,
+          "dictionaryHitRatio": 0.2063,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 22,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 87,
+          "alphaRatio": 0.8186,
+          "wordCount": 44,
+          "dictionaryHitRatio": 0.125,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 23,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 91,
+          "alphaRatio": 0.9703,
+          "wordCount": 40,
+          "dictionaryHitRatio": 0.075,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        }
+      ]
+    },
+    {
+      "label": "sample-7-e8350cd4.pdf",
+      "kind": ".pdf",
+      "sizeBytes": 3582623,
+      "extractionStatus": "Ready",
+      "error": "",
+      "pageCount": 25,
+      "confidence": 83,
+      "lowQualityPageCount": 2,
+      "lowQualityPagesChunked": 0,
+      "lowQualityPagesSilentlyChunked": false,
+      "urduPageCount": 0,
+      "urduScriptDetectionCorrect": 0,
+      "urduRtlRepairedPages": 0,
+      "urduMissingGlyphPages": 0,
+      "urduMissingGlyphTotal": 0,
+      "chunksCreated": 23,
+      "chunksDiscardedByQualityFilter": 0,
+      "pageRows": [
+        {
+          "pageNo": 1,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 89,
+          "alphaRatio": 0.84,
+          "wordCount": 43,
+          "dictionaryHitRatio": 0.2703,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 2,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 85,
+          "alphaRatio": 0.9078,
+          "wordCount": 16,
+          "dictionaryHitRatio": 0.125,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 3,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 88,
+          "alphaRatio": 0.8733,
+          "wordCount": 27,
+          "dictionaryHitRatio": 0.28,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 4,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 85,
+          "alphaRatio": 0.9525,
+          "wordCount": 48,
+          "dictionaryHitRatio": 0.2083,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 5,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 86,
+          "alphaRatio": 0.9192,
+          "wordCount": 45,
+          "dictionaryHitRatio": 0.2889,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 6,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 37,
+          "alphaRatio": 0.6724,
+          "wordCount": 14,
+          "dictionaryHitRatio": 0.25,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence"
+          ]
+        },
+        {
+          "pageNo": 7,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 87,
+          "alphaRatio": 0.9443,
+          "wordCount": 49,
+          "dictionaryHitRatio": 0.0638,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 8,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 88,
+          "alphaRatio": 0.8901,
+          "wordCount": 25,
+          "dictionaryHitRatio": 0.16,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 9,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 86,
+          "alphaRatio": 0.9147,
+          "wordCount": 38,
+          "dictionaryHitRatio": 0.2105,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 10,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 91,
+          "alphaRatio": 0.9435,
+          "wordCount": 51,
+          "dictionaryHitRatio": 0.1961,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 11,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 91,
+          "alphaRatio": 0.9602,
+          "wordCount": 53,
+          "dictionaryHitRatio": 0.283,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 12,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 28,
+          "alphaRatio": 0.5949,
+          "wordCount": 65,
+          "dictionaryHitRatio": 0.0476,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence",
+            "low_dictionary_hit_ratio"
+          ]
+        },
+        {
+          "pageNo": 13,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 86,
+          "alphaRatio": 0.9322,
+          "wordCount": 22,
+          "dictionaryHitRatio": 0.3182,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 14,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 81,
+          "alphaRatio": 0.8941,
+          "wordCount": 38,
+          "dictionaryHitRatio": 0.2368,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 15,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 85,
+          "alphaRatio": 0.89,
+          "wordCount": 45,
+          "dictionaryHitRatio": 0.186,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 16,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 87,
+          "alphaRatio": 0.9253,
+          "wordCount": 52,
+          "dictionaryHitRatio": 0.1538,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 17,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 91,
+          "alphaRatio": 0.9286,
+          "wordCount": 28,
+          "dictionaryHitRatio": 0.2143,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 18,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 87,
+          "alphaRatio": 0.9326,
+          "wordCount": 46,
+          "dictionaryHitRatio": 0.1957,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 19,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 86,
+          "alphaRatio": 0.9298,
+          "wordCount": 46,
+          "dictionaryHitRatio": 0.1957,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 20,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 87,
+          "alphaRatio": 0.9035,
+          "wordCount": 37,
+          "dictionaryHitRatio": 0.1081,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 21,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 88,
+          "alphaRatio": 0.8947,
+          "wordCount": 28,
+          "dictionaryHitRatio": 0.1786,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 22,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 90,
+          "alphaRatio": 0.8969,
+          "wordCount": 36,
+          "dictionaryHitRatio": 0.1176,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 23,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 87,
+          "alphaRatio": 0.918,
+          "wordCount": 26,
+          "dictionaryHitRatio": 0.2,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 24,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 86,
+          "alphaRatio": 0.9051,
+          "wordCount": 56,
+          "dictionaryHitRatio": 0.1818,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 25,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 85,
+          "alphaRatio": 0.9082,
+          "wordCount": 28,
+          "dictionaryHitRatio": 0.1786,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        }
+      ]
+    },
+    {
+      "label": "sample-8-7a84d2a4.pdf",
+      "kind": ".pdf",
+      "sizeBytes": 8069648,
+      "extractionStatus": "Needs Review",
+      "error": "Some pages could not be read reliably. Check the original and correct the text before summarizing or indexing.",
+      "pageCount": 20,
+      "confidence": 55,
+      "lowQualityPageCount": 13,
+      "lowQualityPagesChunked": 0,
+      "lowQualityPagesSilentlyChunked": false,
+      "urduPageCount": 0,
+      "urduScriptDetectionCorrect": 0,
+      "urduRtlRepairedPages": 0,
+      "urduMissingGlyphPages": 0,
+      "urduMissingGlyphTotal": 0,
+      "chunksCreated": 7,
+      "chunksDiscardedByQualityFilter": 0,
+      "pageRows": [
+        {
+          "pageNo": 1,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 49,
+          "alphaRatio": 0.815,
+          "wordCount": 80,
+          "dictionaryHitRatio": 0.141,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence"
+          ]
+        },
+        {
+          "pageNo": 2,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 50,
+          "alphaRatio": 0.8558,
+          "wordCount": 88,
+          "dictionaryHitRatio": 0.1807,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 3,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 58,
+          "alphaRatio": 0.8744,
+          "wordCount": 36,
+          "dictionaryHitRatio": 0.1429,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 4,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 46,
+          "alphaRatio": 0.8515,
+          "wordCount": 58,
+          "dictionaryHitRatio": 0.1636,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence"
+          ]
+        },
+        {
+          "pageNo": 5,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 33,
+          "alphaRatio": 0.761,
+          "wordCount": 107,
+          "dictionaryHitRatio": 0.0865,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence"
+          ]
+        },
+        {
+          "pageNo": 6,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 76,
+          "alphaRatio": 0.9363,
+          "wordCount": 29,
+          "dictionaryHitRatio": 0.25,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 7,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 40,
+          "alphaRatio": 0.7863,
+          "wordCount": 125,
+          "dictionaryHitRatio": 0.0504,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence"
+          ]
+        },
+        {
+          "pageNo": 8,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 39,
+          "alphaRatio": 0.8493,
+          "wordCount": 113,
+          "dictionaryHitRatio": 0.1402,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence"
+          ]
+        },
+        {
+          "pageNo": 9,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 59,
+          "alphaRatio": 0.8772,
+          "wordCount": 11,
+          "dictionaryHitRatio": 0,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_dictionary_hit_ratio"
+          ]
+        },
+        {
+          "pageNo": 10,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 74,
+          "alphaRatio": 0.9767,
+          "wordCount": 8,
+          "dictionaryHitRatio": 0,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_dictionary_hit_ratio"
+          ]
+        },
+        {
+          "pageNo": 11,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 62,
+          "alphaRatio": 0.8082,
+          "wordCount": 9,
+          "dictionaryHitRatio": 0,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_dictionary_hit_ratio"
+          ]
+        },
+        {
+          "pageNo": 12,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 31,
+          "alphaRatio": 0.8024,
+          "wordCount": 85,
+          "dictionaryHitRatio": 0.125,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence"
+          ]
+        },
+        {
+          "pageNo": 13,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 59,
+          "alphaRatio": 0.8367,
+          "wordCount": 20,
+          "dictionaryHitRatio": 0,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_dictionary_hit_ratio"
+          ]
+        },
+        {
+          "pageNo": 14,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 78,
+          "alphaRatio": 0.9508,
+          "wordCount": 14,
+          "dictionaryHitRatio": 0.2143,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 15,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 85,
+          "alphaRatio": 0.948,
+          "wordCount": 23,
+          "dictionaryHitRatio": 0.1364,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 16,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 28,
+          "alphaRatio": 0.6579,
+          "wordCount": 11,
+          "dictionaryHitRatio": 0.0909,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence"
+          ]
+        },
+        {
+          "pageNo": 17,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 39,
+          "alphaRatio": 0.8035,
+          "wordCount": 55,
+          "dictionaryHitRatio": 0.0769,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence"
+          ]
+        },
+        {
+          "pageNo": 18,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 38,
+          "alphaRatio": 0.76,
+          "wordCount": 7,
+          "dictionaryHitRatio": 0.1429,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": [
+            "low_ocr_confidence"
+          ]
+        },
+        {
+          "pageNo": 19,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 79,
+          "alphaRatio": 0.9148,
+          "wordCount": 42,
+          "dictionaryHitRatio": 0.1951,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        },
+        {
+          "pageNo": 20,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 80,
+          "alphaRatio": 0.9533,
+          "wordCount": 12,
+          "dictionaryHitRatio": 0.1667,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "missingGlyphCount": 0,
+          "urduRtlRepairedLines": 0,
+          "reasons": []
+        }
+      ]
+    },
+    {
+      "label": "sample-9-a80a4b4d.pdf",
+      "kind": ".pdf",
+      "sizeBytes": 56791,
+      "extractionStatus": "Ready",
+      "error": "",
+      "pageCount": 4,
+      "confidence": 95,
+      "lowQualityPageCount": 0,
+      "lowQualityPagesChunked": 0,
+      "lowQualityPagesSilentlyChunked": false,
+      "urduPageCount": 4,
+      "urduScriptDetectionCorrect": 4,
+      "urduRtlRepairedPages": 4,
+      "urduMissingGlyphPages": 4,
+      "urduMissingGlyphTotal": 340,
+      "chunksCreated": 9,
+      "chunksDiscardedByQualityFilter": 0,
+      "pageRows": [
+        {
+          "pageNo": 1,
+          "sourceQuality": "text_clean",
+          "flags": [
+            "urdu_rtl_repaired",
+            "urdu_missing_glyphs"
+          ],
+          "ocrLowQuality": false,
+          "ocrConfidence": 95,
+          "alphaRatio": 0.9823,
+          "wordCount": 282,
+          "dictionaryHitRatio": 0.1667,
+          "urduRatio": 0.9476,
+          "urduScriptDetected": true,
+          "detectedLanguage": "ur",
+          "missingGlyphCount": 143,
+          "urduRtlRepairedLines": 27,
+          "reasons": []
+        },
+        {
+          "pageNo": 2,
+          "sourceQuality": "text_clean",
+          "flags": [
+            "urdu_rtl_repaired",
+            "urdu_missing_glyphs"
+          ],
+          "ocrLowQuality": false,
+          "ocrConfidence": 95,
+          "alphaRatio": 0.9788,
+          "wordCount": 42,
+          "dictionaryHitRatio": 0,
+          "urduRatio": 0.9894,
+          "urduScriptDetected": true,
+          "detectedLanguage": "ur",
+          "missingGlyphCount": 16,
+          "urduRtlRepairedLines": 5,
+          "reasons": []
+        },
+        {
+          "pageNo": 3,
+          "sourceQuality": "text_clean",
+          "flags": [
+            "urdu_rtl_repaired",
+            "urdu_missing_glyphs"
+          ],
+          "ocrLowQuality": false,
+          "ocrConfidence": 95,
+          "alphaRatio": 0.9372,
+          "wordCount": 247,
+          "dictionaryHitRatio": 0,
+          "urduRatio": 0.9323,
+          "urduScriptDetected": true,
+          "detectedLanguage": "ur",
+          "missingGlyphCount": 116,
+          "urduRtlRepairedLines": 30,
+          "reasons": []
+        },
+        {
+          "pageNo": 4,
+          "sourceQuality": "text_clean",
+          "flags": [
+            "urdu_rtl_repaired",
+            "urdu_missing_glyphs"
+          ],
+          "ocrLowQuality": false,
+          "ocrConfidence": 95,
+          "alphaRatio": 0.9354,
+          "wordCount": 173,
+          "dictionaryHitRatio": 0,
+          "urduRatio": 0.8627,
+          "urduScriptDetected": true,
+          "detectedLanguage": "ur",
+          "missingGlyphCount": 65,
+          "urduRtlRepairedLines": 19,
+          "reasons": []
+        }
+      ]
+    }
+  ]
+}

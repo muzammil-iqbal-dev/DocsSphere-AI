@@ -294,8 +294,21 @@ class _AssistantScreenState extends State<AssistantScreen> {
                                     textDirection: _direction(s.quote),
                                     maxLines: 3,
                                     overflow: TextOverflow.ellipsis),
-                            trailing:
+                            trailing: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                IconButton(
+                                  tooltip: 'Show file location on laptop',
+                                  icon: const Icon(Icons.folder_open_outlined,
+                                      size: 18),
+                                  onPressed: () => c.revealDocLocation(
+                                    s.docId,
+                                    sourcePath: s.sourcePath,
+                                  ),
+                                ),
                                 const Icon(Icons.arrow_forward_ios, size: 14),
+                              ],
+                            ),
                             onTap: () =>
                                 _openDocRef(c, s.docId, name: s.name)))),
             ] else if (m.source != null) ...[
@@ -305,10 +318,23 @@ class _AssistantScreenState extends State<AssistantScreen> {
                   color: context.palette.surfaceSubtle,
                   borderRadius: BorderRadius.circular(AppRadius.sm),
                 ),
-                child: TextButton.icon(
-                  onPressed: () => c.openDoc(m.source!),
-                  icon: const Icon(Icons.source_outlined, size: 16),
-                  label: Text('Source: ${m.source!.name}'),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    TextButton.icon(
+                      onPressed: () => c.openDoc(m.source!),
+                      icon: const Icon(Icons.source_outlined, size: 16),
+                      label: Text('Source: ${m.source!.name}'),
+                    ),
+                    IconButton(
+                      tooltip: 'Show file location on laptop',
+                      icon: const Icon(Icons.folder_open_outlined, size: 18),
+                      onPressed: () => c.revealDocLocation(
+                        m.source!.id,
+                        doc: m.source,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],

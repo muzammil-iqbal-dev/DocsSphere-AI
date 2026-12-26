@@ -1,0 +1,65 @@
+{
+  "generatedAt": "2026-12-25T22:02:40.586Z",
+  "fix": 7,
+  "title": "Ensemble classification (filename + extension + keywords + optional LLM) with confidence threshold and docVersion cache",
+  "featureFlag": "RAG_CLASSIFICATION_THRESHOLD",
+  "files": [
+    "backend/src/services/classifierService.js",
+    "backend/src/services/semanticIndexService.js",
+    "backend/src/models/Document.js",
+    "backend/src/config/ragConfig.js"
+  ],
+  "before": {
+    "confidenceDistribution": "was not reported by ClassifierService.analyze",
+    "determinism": "not measured"
+  },
+  "after": {
+    "misclassificationRatePct": 16.7,
+    "determinismStabilityPct": 100,
+    "belowThresholdCount": 2,
+    "confidenceDistribution": {
+      "min": 0.48,
+      "p25": 0.88,
+      "median": 0.88,
+      "p75": 0.88,
+      "max": 0.98
+    },
+    "thresholdChecks": {
+      "llmAgreement": {
+        "category": "Identity",
+        "confidence": 0.98,
+        "belowThreshold": false,
+        "evidence": [
+          "keyword:Identity(3)",
+          "filename:Identity",
+          "llm:Identity(0.90)"
+        ]
+      },
+      "llmConflict": {
+        "category": "Identity",
+        "confidence": 0.88,
+        "belowThreshold": false,
+        "evidence": [
+          "keyword:Identity(3)",
+          "filename:Identity",
+          "llm:Finance(0.60)"
+        ]
+      },
+      "llmOnlyLow": {
+        "category": "uncategorized",
+        "confidence": 0.53,
+        "belowThreshold": true,
+        "evidence": [
+          "keyword:Academic(1)",
+          "llm:Academic(0.30)"
+        ]
+      }
+    }
+  },
+  "delta": {
+    "determinismStabilityPct": 100
+  },
+  "evidence": [
+    "docs/diagnostics/classification_quality.json"
+  ]
+}

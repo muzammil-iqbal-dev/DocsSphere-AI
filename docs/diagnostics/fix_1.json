@@ -1,0 +1,28 @@
+{
+  "generatedAt": "2026-12-25T22:02:40.444Z",
+  "fix": 1,
+  "title": "Metadata query sources include clickable openUrl (complete source links)",
+  "featureFlag": "RAG_METADATA_OPENURL",
+  "files": [
+    "backend/src/services/assistant/metadataQueryService.js"
+  ],
+  "before": {
+    "sourceLinkRatePct": 82.22,
+    "failedQuery51": true,
+    "baselinePassed": 64,
+    "baselineFailed": 7
+  },
+  "after": {
+    "sourceLinkRatePct": 100,
+    "failedQuery51": false,
+    "finalPassed": 70,
+    "finalFailed": 1
+  },
+  "delta": {
+    "sourceLinkRatePct": 17.78
+  },
+  "evidence": [
+    "docs/diagnostics/baseline.json (failures[#51])",
+    "docs/diagnostics/final.json (perQueryResults[#51].passed=true)"
+  ]
+}

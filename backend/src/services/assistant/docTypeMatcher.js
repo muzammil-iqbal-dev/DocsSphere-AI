@@ -2,6 +2,10 @@
 // Works for ANY document type in the user's library (not hardcoded to a fixed list),
 // while enforcing mutual exclusion between distinct primary identity documents.
 
+// Dynamic phrases are only treated as strict document-type filters when they look like a
+// document type. Topic phrases (e.g. "automata theory wali") must not hard-filter retrieval.
+const DYNAMIC_TYPE_HINTS = /(insurance|policy|ticket|itinerary|boarding|pnr|invoice|receipt|bill|statement|salary|payslip|offer letter|experience letter|loan|licen[cs]e|permit|card|passport|cnic|degree|diploma|certificate|transcript|resume|cv|contract|agreement|lease|tenancy|prescription|lab report|medical report|bank account)/i;
+
 const STRICT_DOC_TYPE_SYNONYMS = {
   passport: ['passport', 'pasport', 'پاسپورٹ'],
   cnic: ['cnic', 'national identity', 'identity card', 'id card', 'shanakhti', 'شناختی', 'nadra', 'b-form'],
@@ -109,6 +113,7 @@ function extractStrictDocTypes(understandingOrNull, rawText = '') {
   // Dynamic fallback for arbitrary document types (insurance, lease, ticket, salary slip, prescription, etc.)
   if (found.size === 0) {
     for (const phrase of extractDynamicPhrases(combinedQuery)) {
+      if (!DYNAMIC_TYPE_HINTS.test(phrase)) continue;
       const canon = normalizeToCanonical(phrase);
       if (canon) found.add(canon);
     }

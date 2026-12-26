@@ -49,5 +49,20 @@ module.exports = {
     chunkOverlapChars: 60,
     minChunkChars: 40,
   },
+
+  // OCR quality gate thresholds
+  ocr: {
+    minOcrConfidence: Number(process.env.RAG_OCR_MIN_CONFIDENCE) || 50,
+    minWordCount: 4,
+    minAlphaRatio: 0.45,
+    minDictionaryHitRatio: 0.05,
+    maxSymbolRatio: 0.45,
+  },
+
+  // Classification ensemble
+  classification: {
+    confidenceThreshold: Number(process.env.RAG_CLASSIFICATION_THRESHOLD) || 0.55,
+    uncategorizedCategory: 'uncategorized',
+  },
 };
 

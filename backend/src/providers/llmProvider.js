@@ -122,6 +122,10 @@ class LocalFallbackLlmProvider extends LlmProvider {
 }
 
 function getLlmProvider() {
+  // Deterministic offline mode for reproducible diagnostics/evaluation (embeddings still use their provider).
+  if (process.env.RAG_FORCE_OFFLINE_LLM === '1') {
+    return new LocalFallbackLlmProvider();
+  }
   if (ragConfig.llm.apiKey) {
     return new GeminiLlmProvider();
   }

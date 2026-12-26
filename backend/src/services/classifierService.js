@@ -1,4 +1,35 @@
 // Document Classifier & Metadata Extractor (UC06)
+const ragConfig = require('../config/ragConfig');
+
+const VALID_CATEGORIES = new Set([
+  'Academic', 'Research', 'Identity', 'Finance', 'Legal', 'Licence', 'Career', 'Presentations', 'Other', 'uncategorized',
+]);
+
+const CATEGORY_KEYWORDS = {
+  Academic: /\b(university|college|institute|degree|transcript|semester|course|lecture|notes?|assignment|lab|thesis|bscs?|gpa|finite-state|automata|formal language|state machine|recognizer)\b/gi,
+  Research: /\b(research|ieee|paper|journal|abstract|quantization|methodology|evaluation|authors?)\b/gi,
+  Identity: /\b(passport|cnic|national identity|identity card|nadra|date of birth|holder|father name)\b/gi,
+  Finance: /\b(bank|statement|balance|account|invoice|receipt|payment|salary|tax|pkr|amount)\b/gi,
+  Licence: /\b(driving licen[cs]e|traffic police|ltv)\b/gi,
+  Career: /\b(curriculum vitae|resume|skills|experience|employment|intern|career)\b/gi,
+  Presentations: /\b(slide deck|presentation|slides|pptx)\b/gi,
+  Legal: /\b(contract|agreement|lease|tenancy)\b/gi,
+};
+
+function filenameCategory(originalName, name = '') {
+  const f = `${originalName || ''} ${name || ''}`.toLowerCase();
+  if (/(^|[^a-z])(cv|resume)([^a-z]|$)/.test(f)) return 'Career';
+  if (/passport|pasport|پاسپورٹ/.test(f)) return 'Identity';
+  if (/cnic|nic|identity|shanakhti|شناختی/.test(f)) return 'Identity';
+  if (/bank|statement|invoice|bill|receipt/.test(f)) return 'Finance';
+  if (/licen[cs]e|driving/.test(f)) return 'Licence';
+  if (/research|paper|thesis|journal/.test(f)) return 'Research';
+  if (/slide|deck|presentation|ppt/.test(f)) return 'Presentations';
+  if (/degree|diploma|transcript|academic|notes/.test(f)) return 'Academic';
+  if (/contract|agreement|lease/.test(f)) return 'Legal';
+  return '';
+}
+
 class ClassifierService {
   /**
    * Sorts and extracts metadata from document text
@@ -221,6 +252,88 @@ class ClassifierService {
       expiry,
       summary,
       suggestedName,
+    };
+  }
+
+  /**
+   * Ensemble classification: filename + extension + keyword signals + optional LLM signal.
+   * Below confidence threshold -> 'uncategorized' (never poison retrieval filters with a guess).
+   */
+  static ensembleAnalyze({ text = '', originalName = '', name = '', llmCategory = '', llmConfidence = 0, llmEvidence = [] } = {}) {
+    const base = this.analyze(text, originalName || name);
+    const lower = String(text || '');
+    const evidence = [];
+    const signalCounts = {};
+
+    // 1) Keyword signals
+    let keywordCategory = '';
+    let keywordMatches = 0;
+    for (const [cat, rx] of Object.entries(CATEGORY_KEYWORDS)) {
+      const matches = (lower.match(rx) || []).length;
+      if (matches > 0) signalCounts[cat] = (signalCounts[cat] || 0) + matches;
+      if (matches > keywordMatches) {
+        keywordMatches = matches;
+        keywordCategory = cat;
+      }
+    }
+    if (keywordCategory) evidence.push(`keyword:${keywordCategory}(${keywordMatches})`);
+
+    // 2) Filename signal
+    const fNameCat = filenameCategory(originalName, name);
+    if (fNameCat) evidence.push(`filename:${fNameCat}`);
+
+    // 3) Extension signal
+    const ext = String(originalName || '').toLowerCase().match(/\.([a-z0-9]+)$/)?.[1] || '';
+    let extCategory = '';
+    if (['pptx', 'ppt', 'odp'].includes(ext)) extCategory = 'Presentations';
+    else if (['xlsx', 'xls', 'csv'].includes(ext)) extCategory = 'Finance';
+    if (extCategory) evidence.push(`extension:${extCategory}`);
+
+    // 4) LLM signal
+    const llmValid = llmCategory && VALID_CATEGORIES.has(llmCategory);
+    if (llmValid) evidence.push(`llm:${llmCategory}(${Number(llmConfidence || 0).toFixed(2)})`);
+
+    // Weighted vote
+    const scores = {};
+    const add = (cat, w) => { if (cat && cat !== 'Other') scores[cat] = (scores[cat] || 0) + w; };
+    if (keywordCategory) add(keywordCategory, 0.5 + Math.min(0.3, keywordMatches * 0.1));
+    if (fNameCat) add(fNameCat, 0.35);
+    if (extCategory) add(extCategory, 0.25);
+    if (llmValid) add(llmCategory, 0.5 * Math.max(0.2, Number(llmConfidence) || 0.5));
+    if (base.category && base.category !== 'Other' && !keywordCategory) add(base.category, 0.2);
+
+    const ranked = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+    let category = ranked.length > 0 ? ranked[0][0] : 'uncategorized';
+    let confidence = 0.2;
+
+    if (category !== 'uncategorized') {
+      const supporters = new Set();
+      if (keywordCategory === category) supporters.add('keyword');
+      if (fNameCat === category) supporters.add('filename');
+      if (extCategory === category) supporters.add('extension');
+      if (llmValid && llmCategory === category) supporters.add('llm');
+      if (base.category === category && base.category !== 'Other') supporters.add('rules');
+      const llmBoost = llmValid && llmCategory === category ? 0.15 * (Number(llmConfidence) || 0.5) : 0;
+      confidence = 0.38 + 0.1 * Math.min(3, keywordMatches) + (fNameCat === category ? 0.2 : 0) + (extCategory === category ? 0.1 : 0) + llmBoost;
+      if (supporters.size === 1 && keywordMatches <= 1) confidence = Math.min(confidence, 0.5);
+      if (ranked.length > 1 && ranked[0][1] - ranked[1][1] < 0.1) confidence -= 0.1;
+      confidence = Math.max(0.2, Math.min(0.98, Number(confidence.toFixed(2))));
+      if (supporters.size === 0) confidence = 0.2;
+    }
+
+    const threshold = ragConfig.classification.confidenceThreshold;
+    const belowThreshold = confidence < threshold || category === 'uncategorized';
+
+    return {
+      ...base,
+      category: belowThreshold ? 'uncategorized' : category,
+      candidateCategory: category,
+      confidence,
+      threshold,
+      belowThreshold,
+      evidence,
+      source: 'ensemble',
+      llmCategory: llmValid ? llmCategory : null,
     };
   }
 

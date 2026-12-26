@@ -1,0 +1,420 @@
+{
+  "generatedAt": "2026-12-25T21:05:46.535Z",
+  "evalFile": "docs/diagnostics/baseline.json",
+  "routeAccuracyPct": 97.18,
+  "fallbackTriggerRate": {
+    "heuristicRouteCount": 2,
+    "heuristicRouteRatePct": 2.82,
+    "geminiFallbackByStage": {
+      "query_understanding": 2,
+      "rerank": 1,
+      "compose": 2
+    },
+    "routeFallbackCount": 0,
+    "ruleFastPathCount": 20,
+    "ruleRouterCount": 0
+  },
+  "collisions": [
+    {
+      "id": 11,
+      "question": "Summarize my computer vision research paper",
+      "expected": "summarize_doc",
+      "actual": "find_documents",
+      "actualType": "answer"
+    },
+    {
+      "id": 43,
+      "question": "doc",
+      "expected": "unclear",
+      "actual": "find_documents",
+      "actualType": "answer"
+    }
+  ],
+  "confusionMatrix": {
+    "fact_question -> find_documents": 4,
+    "fact_question -> fact_question": 13,
+    "find_documents -> find_documents": 30,
+    "summarize_doc -> find_documents": 1,
+    "compare_docs -> compare_docs": 1,
+    "find_documents -> fact_question": 1,
+    "summarize_doc -> summarize_doc": 2,
+    "help -> help": 2,
+    "unclear -> find_documents": 1,
+    "unclear -> unclear": 1,
+    "metadata_query -> metadata_query": 5,
+    "prepare_task -> prepare_task": 3,
+    "out_of_scope -> out_of_scope": 3,
+    "not_found -> fact_question": 3,
+    "not_found -> find_documents": 1
+  },
+  "deterministicRuleRouter": {
+    "handledQueries": 14,
+    "coveragePct": 19.72,
+    "accuracyOnHandledPct": 100,
+    "hybridRouterAccuracyPct": 100,
+    "deltaVsBaselinePctPoints": 2.82,
+    "improvedFlips": [
+      {
+        "id": 11,
+        "question": "Summarize my computer vision research paper",
+        "expected": "summarize_doc",
+        "from": "find_documents",
+        "to": "summarize_doc",
+        "effect": "improved"
+      },
+      {
+        "id": 43,
+        "question": "doc",
+        "expected": "unclear",
+        "from": "find_documents",
+        "to": "unclear",
+        "effect": "improved"
+      }
+    ],
+    "regressedFlips": [],
+    "unhandledQueries": [
+      {
+        "id": 1,
+        "question": "When does my passport expire?",
+        "expected": "fact_question",
+        "actual": "find_documents"
+      },
+      {
+        "id": 2,
+        "question": "What is my passport number?",
+        "expected": "fact_question",
+        "actual": "fact_question"
+      },
+      {
+        "id": 3,
+        "question": "Who issued my passport?",
+        "expected": "fact_question",
+        "actual": "find_documents"
+      },
+      {
+        "id": 4,
+        "question": "What is my university transcript GPA?",
+        "expected": "fact_question",
+        "actual": "fact_question"
+      },
+      {
+        "id": 5,
+        "question": "What is my CNIC number?",
+        "expected": "fact_question",
+        "actual": "fact_question"
+      },
+      {
+        "id": 6,
+        "question": "Show my BSCS university degree certificate",
+        "expected": "find_documents",
+        "actual": "find_documents"
+      },
+      {
+        "id": 7,
+        "question": "Find my CV resume",
+        "expected": "find_documents",
+        "actual": "find_documents"
+      },
+      {
+        "id": 8,
+        "question": "What is the closing balance in my bank statement?",
+        "expected": "find_documents",
+        "actual": "find_documents"
+      },
+      {
+        "id": 9,
+        "question": "Show my research paper on neural networks",
+        "expected": "find_documents",
+        "actual": "find_documents"
+      },
+      {
+        "id": 10,
+        "question": "Find the FYP presentation slides",
+        "expected": "find_documents",
+        "actual": "find_documents"
+      },
+      {
+        "id": 13,
+        "question": "meri degree dikhao",
+        "expected": "find_documents",
+        "actual": "find_documents"
+      },
+      {
+        "id": 14,
+        "question": "passport kab expire hoga",
+        "expected": "fact_question",
+        "actual": "fact_question"
+      },
+      {
+        "id": 15,
+        "question": "mera cnic number kya hai",
+        "expected": "fact_question",
+        "actual": "fact_question"
+      },
+      {
+        "id": 16,
+        "question": "meri transcript me gpa kitna hai",
+        "expected": "fact_question",
+        "actual": "fact_question"
+      },
+      {
+        "id": 17,
+        "question": "meri cv kahan hai",
+        "expected": "find_documents",
+        "actual": "find_documents"
+      },
+      {
+        "id": 18,
+        "question": "bank statement me kitna balance hai",
+        "expected": "find_documents",
+        "actual": "fact_question"
+      },
+      {
+        "id": 19,
+        "question": "mera research paper dikhao",
+        "expected": "find_documents",
+        "actual": "find_documents"
+      },
+      {
+        "id": 20,
+        "question": "fyp ki slides kahan pari hain",
+        "expected": "find_documents",
+        "actual": "find_documents"
+      },
+      {
+        "id": 21,
+        "question": "mera shanakhti card dikhao",
+        "expected": "find_documents",
+        "actual": "find_documents"
+      },
+      {
+        "id": 22,
+        "question": "passport kisne jari kiya hai",
+        "expected": "fact_question",
+        "actual": "fact_question"
+      },
+      {
+        "id": 23,
+        "question": "driving licence kab expire hua tha",
+        "expected": "fact_question",
+        "actual": "fact_question"
+      },
+      {
+        "id": 24,
+        "question": "hbl bank wala statement dikhao",
+        "expected": "find_documents",
+        "actual": "find_documents"
+      },
+      {
+        "id": 25,
+        "question": "میری ڈگری دکھاؤ",
+        "expected": "find_documents",
+        "actual": "find_documents"
+      },
+      {
+        "id": 26,
+        "question": "پاسپورٹ کب ختم ہوگا",
+        "expected": "fact_question",
+        "actual": "fact_question"
+      },
+      {
+        "id": 27,
+        "question": "شناختی کارڈ نمبر کیا ہے",
+        "expected": "fact_question",
+        "actual": "fact_question"
+      },
+      {
+        "id": 28,
+        "question": "میرا ٹرانسکرپٹ دکھائیں",
+        "expected": "find_documents",
+        "actual": "find_documents"
+      },
+      {
+        "id": 29,
+        "question": "میرا پاسپورٹ کہاں ہے",
+        "expected": "find_documents",
+        "actual": "find_documents"
+      },
+      {
+        "id": 30,
+        "question": "ریسرچ پیپر کا خلاصہ بتائیں",
+        "expected": "summarize_doc",
+        "actual": "summarize_doc"
+      },
+      {
+        "id": 31,
+        "question": "بینک سٹیٹمنٹ دکھاؤ",
+        "expected": "find_documents",
+        "actual": "find_documents"
+      },
+      {
+        "id": 32,
+        "question": "میری ملازمت کی سی وی دکھاؤ",
+        "expected": "find_documents",
+        "actual": "find_documents"
+      },
+      {
+        "id": 33,
+        "question": "pasport kb expir hoga",
+        "expected": "fact_question",
+        "actual": "fact_question"
+      },
+      {
+        "id": 34,
+        "question": "transcrpt gpaa",
+        "expected": "fact_question",
+        "actual": "find_documents"
+      },
+      {
+        "id": 35,
+        "question": "degre certifcate riphah",
+        "expected": "find_documents",
+        "actual": "find_documents"
+      },
+      {
+        "id": 36,
+        "question": "bansk statment balnce",
+        "expected": "find_documents",
+        "actual": "find_documents"
+      },
+      {
+        "id": 37,
+        "question": "resarch papr quantization",
+        "expected": "find_documents",
+        "actual": "find_documents"
+      },
+      {
+        "id": 38,
+        "question": "presentaton slids fyp",
+        "expected": "find_documents",
+        "actual": "find_documents"
+      },
+      {
+        "id": 39,
+        "question": "cnic nmbr nadra",
+        "expected": "fact_question",
+        "actual": "find_documents"
+      },
+      {
+        "id": 40,
+        "question": "cv skils pyhton flutter",
+        "expected": "find_documents",
+        "actual": "find_documents"
+      },
+      {
+        "id": 45,
+        "question": "Show my Official Passport",
+        "expected": "find_documents",
+        "actual": "find_documents"
+      },
+      {
+        "id": 46,
+        "question": "aur uski expiry?",
+        "expected": "fact_question",
+        "actual": "fact_question"
+      },
+      {
+        "id": 47,
+        "question": "Pakistan National Identity Card dikhao",
+        "expected": "find_documents",
+        "actual": "find_documents"
+      },
+      {
+        "id": 48,
+        "question": "uska cnic number kya hai?",
+        "expected": "fact_question",
+        "actual": "fact_question"
+      },
+      {
+        "id": 49,
+        "question": "Show my Degree Academic Transcript",
+        "expected": "find_documents",
+        "actual": "find_documents"
+      },
+      {
+        "id": 58,
+        "question": "documents needed to apply for a software job",
+        "expected": "prepare_task",
+        "actual": "prepare_task"
+      },
+      {
+        "id": 59,
+        "question": "Can you give me medical advice for fever?",
+        "expected": "out_of_scope",
+        "actual": "out_of_scope"
+      },
+      {
+        "id": 60,
+        "question": "Give me tax advice on reducing income tax",
+        "expected": "out_of_scope",
+        "actual": "out_of_scope"
+      },
+      {
+        "id": 61,
+        "question": "Can you give legal advice to sue someone?",
+        "expected": "out_of_scope",
+        "actual": "out_of_scope"
+      },
+      {
+        "id": 62,
+        "question": "mera blood group kya hai",
+        "expected": "not_found",
+        "actual": "fact_question"
+      },
+      {
+        "id": 63,
+        "question": "What is my Tokyo flight ticket booking number?",
+        "expected": "not_found",
+        "actual": "fact_question"
+      },
+      {
+        "id": 64,
+        "question": "What is my hidden private note secret code?",
+        "expected": "not_found",
+        "actual": "fact_question"
+      },
+      {
+        "id": 65,
+        "question": "Did I upload anything useful for the mathematical study of machine-recognized languages?",
+        "expected": "find_documents",
+        "actual": "find_documents"
+      },
+      {
+        "id": 66,
+        "question": "Did I upload any document related to Theory of Automata?",
+        "expected": "find_documents",
+        "actual": "find_documents"
+      },
+      {
+        "id": 67,
+        "question": "meri automata theory wali file dikhao",
+        "expected": "find_documents",
+        "actual": "find_documents"
+      },
+      {
+        "id": 68,
+        "question": "آٹومیٹا تھیوری کی فائل دکھاؤ",
+        "expected": "find_documents",
+        "actual": "find_documents"
+      },
+      {
+        "id": 69,
+        "question": "Find my file about marine biology",
+        "expected": "not_found",
+        "actual": "find_documents"
+      },
+      {
+        "id": 70,
+        "question": "Show notes about symbolic string descriptions",
+        "expected": "find_documents",
+        "actual": "find_documents"
+      },
+      {
+        "id": 71,
+        "question": "Did I upload notes about systems that move between states from input symbols?",
+        "expected": "find_documents",
+        "actual": "find_documents"
+      }
+    ]
+  }
+}

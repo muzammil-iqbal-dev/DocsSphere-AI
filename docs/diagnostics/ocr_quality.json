@@ -1,0 +1,511 @@
+{
+  "generatedAt": "2026-12-25T21:09:56.024Z",
+  "sampleSource": "backend/uploads (testdata/real_samples was empty; read-only aggregate metrics, no content stored)",
+  "filesAnalyzed": 6,
+  "filesFailed": 0,
+  "pagesAnalyzed": 22,
+  "ocrPages": 3,
+  "textLayerPages": 19,
+  "lowQualityPages": 1,
+  "lowQualityPageReasons": {
+    "low_ocr_confidence": 1
+  },
+  "lowQualityPagesSilentlyChunked": 0,
+  "pagesWithGarbageChunks": 0,
+  "urduPagesDetected": 0,
+  "urduScriptDetectionCorrect": 0,
+  "metricsAggregate": {
+    "avgOcrConfidence": 92,
+    "avgAlphaRatio": 0.853,
+    "avgWordCount": 227.3,
+    "avgDictionaryHitRatio": 0.225
+  },
+  "geminiVisionComparison": {
+    "tried": 3,
+    "succeeded": 3,
+    "results": [
+      {
+        "label": "sample-3-664d589e.png",
+        "pageNo": 1,
+        "tesseract": {
+          "wordCount": 7,
+          "alphaRatio": 0.871,
+          "dictionaryHitRatio": 0.4286,
+          "lowQuality": true,
+          "reasons": [
+            "low_ocr_confidence"
+          ]
+        },
+        "geminiVision": {
+          "wordCount": 48,
+          "alphaRatio": 0.7935,
+          "dictionaryHitRatio": 0.7273,
+          "lowQuality": false,
+          "reasons": [],
+          "urduScriptDetected": false
+        },
+        "deltaWordCount": 41,
+        "deltaDictionaryHitRatio": 0.299
+      },
+      {
+        "label": "sample-1-6717a312.png",
+        "pageNo": 1,
+        "tesseract": {
+          "wordCount": 31,
+          "alphaRatio": 0.9755,
+          "dictionaryHitRatio": 0.4516,
+          "lowQuality": false,
+          "reasons": []
+        },
+        "geminiVision": {
+          "wordCount": 31,
+          "alphaRatio": 0.9755,
+          "dictionaryHitRatio": 0.4516,
+          "lowQuality": false,
+          "reasons": [],
+          "urduScriptDetected": false
+        },
+        "deltaWordCount": 0,
+        "deltaDictionaryHitRatio": 0
+      },
+      {
+        "label": "sample-2-2820837b.png",
+        "pageNo": 1,
+        "tesseract": {
+          "wordCount": 31,
+          "alphaRatio": 0.9755,
+          "dictionaryHitRatio": 0.4516,
+          "lowQuality": false,
+          "reasons": []
+        },
+        "geminiVision": {
+          "wordCount": 31,
+          "alphaRatio": 0.9755,
+          "dictionaryHitRatio": 0.4516,
+          "lowQuality": false,
+          "reasons": [],
+          "urduScriptDetected": false
+        },
+        "deltaWordCount": 0,
+        "deltaDictionaryHitRatio": 0
+      }
+    ],
+    "recommendation": "Gemini Vision OCR produced higher-quality text on the compared scanned pages; use it to augment/replace tesseract.js for scanned pages, keeping tesseract as offline fallback."
+  },
+  "perDoc": [
+    {
+      "label": "sample-1-6717a312.png",
+      "kind": ".png",
+      "sizeBytes": 21800,
+      "extractionStatus": "Ready",
+      "error": "",
+      "pageCount": 1,
+      "confidence": 95,
+      "lowQualityPageCount": 0,
+      "lowQualityPagesChunked": 0,
+      "lowQualityPagesSilentlyChunked": false,
+      "urduPageCount": 0,
+      "urduScriptDetectionCorrect": 0,
+      "chunksCreated": 1,
+      "pageRows": [
+        {
+          "pageNo": 1,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 95,
+          "alphaRatio": 0.9755,
+          "wordCount": 31,
+          "dictionaryHitRatio": 0.4516,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "reasons": []
+        }
+      ]
+    },
+    {
+      "label": "sample-2-2820837b.png",
+      "kind": ".png",
+      "sizeBytes": 21800,
+      "extractionStatus": "Ready",
+      "error": "",
+      "pageCount": 1,
+      "confidence": 95,
+      "lowQualityPageCount": 0,
+      "lowQualityPagesChunked": 0,
+      "lowQualityPagesSilentlyChunked": false,
+      "urduPageCount": 0,
+      "urduScriptDetectionCorrect": 0,
+      "chunksCreated": 1,
+      "pageRows": [
+        {
+          "pageNo": 1,
+          "sourceQuality": "ocr_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 95,
+          "alphaRatio": 0.9755,
+          "wordCount": 31,
+          "dictionaryHitRatio": 0.4516,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "reasons": []
+        }
+      ]
+    },
+    {
+      "label": "sample-3-664d589e.png",
+      "kind": ".png",
+      "sizeBytes": 1574158,
+      "extractionStatus": "Needs Review",
+      "error": "Some pages could not be read reliably. Check the original and correct the text before summarizing or indexing.",
+      "pageCount": 1,
+      "confidence": 30,
+      "lowQualityPageCount": 1,
+      "lowQualityPagesChunked": 0,
+      "lowQualityPagesSilentlyChunked": false,
+      "urduPageCount": 0,
+      "urduScriptDetectionCorrect": 0,
+      "chunksCreated": 0,
+      "pageRows": [
+        {
+          "pageNo": 1,
+          "sourceQuality": "ocr_low_quality",
+          "flags": [
+            "ocr_low_quality"
+          ],
+          "ocrLowQuality": true,
+          "ocrConfidence": 30,
+          "alphaRatio": 0.871,
+          "wordCount": 7,
+          "dictionaryHitRatio": 0.4286,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "reasons": [
+            "low_ocr_confidence"
+          ]
+        }
+      ]
+    },
+    {
+      "label": "sample-4-e602b001.pdf",
+      "kind": ".pdf",
+      "sizeBytes": 63762,
+      "extractionStatus": "Ready",
+      "error": "",
+      "pageCount": 7,
+      "confidence": 95,
+      "lowQualityPageCount": 0,
+      "lowQualityPagesChunked": 0,
+      "lowQualityPagesSilentlyChunked": false,
+      "urduPageCount": 0,
+      "urduScriptDetectionCorrect": 0,
+      "chunksCreated": 32,
+      "pageRows": [
+        {
+          "pageNo": 1,
+          "sourceQuality": "text_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 95,
+          "alphaRatio": 0.9444,
+          "wordCount": 169,
+          "dictionaryHitRatio": 0.3193,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "reasons": []
+        },
+        {
+          "pageNo": 2,
+          "sourceQuality": "text_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 95,
+          "alphaRatio": 0.9754,
+          "wordCount": 240,
+          "dictionaryHitRatio": 0.3,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "reasons": []
+        },
+        {
+          "pageNo": 3,
+          "sourceQuality": "text_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 95,
+          "alphaRatio": 0.9655,
+          "wordCount": 249,
+          "dictionaryHitRatio": 0.2816,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "reasons": []
+        },
+        {
+          "pageNo": 4,
+          "sourceQuality": "text_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 95,
+          "alphaRatio": 0.8993,
+          "wordCount": 239,
+          "dictionaryHitRatio": 0.2038,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "reasons": []
+        },
+        {
+          "pageNo": 5,
+          "sourceQuality": "text_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 95,
+          "alphaRatio": 0.9327,
+          "wordCount": 277,
+          "dictionaryHitRatio": 0.2755,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "reasons": []
+        },
+        {
+          "pageNo": 6,
+          "sourceQuality": "text_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 95,
+          "alphaRatio": 0.9569,
+          "wordCount": 376,
+          "dictionaryHitRatio": 0.2892,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "reasons": []
+        },
+        {
+          "pageNo": 7,
+          "sourceQuality": "text_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 95,
+          "alphaRatio": 0.9343,
+          "wordCount": 396,
+          "dictionaryHitRatio": 0.3003,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "reasons": []
+        }
+      ]
+    },
+    {
+      "label": "sample-5-ea684f96.pdf",
+      "kind": ".pdf",
+      "sizeBytes": 305264,
+      "extractionStatus": "Ready",
+      "error": "",
+      "pageCount": 6,
+      "confidence": 95,
+      "lowQualityPageCount": 0,
+      "lowQualityPagesChunked": 0,
+      "lowQualityPagesSilentlyChunked": false,
+      "urduPageCount": 0,
+      "urduScriptDetectionCorrect": 0,
+      "chunksCreated": 19,
+      "pageRows": [
+        {
+          "pageNo": 1,
+          "sourceQuality": "text_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 95,
+          "alphaRatio": 0.7313,
+          "wordCount": 109,
+          "dictionaryHitRatio": 0.1414,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "reasons": []
+        },
+        {
+          "pageNo": 2,
+          "sourceQuality": "text_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 95,
+          "alphaRatio": 0.7238,
+          "wordCount": 115,
+          "dictionaryHitRatio": 0.13,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "reasons": []
+        },
+        {
+          "pageNo": 3,
+          "sourceQuality": "text_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 95,
+          "alphaRatio": 0.4502,
+          "wordCount": 224,
+          "dictionaryHitRatio": 0.165,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "reasons": []
+        },
+        {
+          "pageNo": 4,
+          "sourceQuality": "text_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 95,
+          "alphaRatio": 0.5598,
+          "wordCount": 348,
+          "dictionaryHitRatio": 0.0945,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "reasons": []
+        },
+        {
+          "pageNo": 5,
+          "sourceQuality": "text_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 95,
+          "alphaRatio": 0.6748,
+          "wordCount": 234,
+          "dictionaryHitRatio": 0.1176,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "reasons": []
+        },
+        {
+          "pageNo": 6,
+          "sourceQuality": "text_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 95,
+          "alphaRatio": 0.53,
+          "wordCount": 377,
+          "dictionaryHitRatio": 0.1852,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "reasons": []
+        }
+      ]
+    },
+    {
+      "label": "sample-6-99e8142d.pdf",
+      "kind": ".pdf",
+      "sizeBytes": 316759,
+      "extractionStatus": "Ready",
+      "error": "",
+      "pageCount": 6,
+      "confidence": 95,
+      "lowQualityPageCount": 0,
+      "lowQualityPagesChunked": 0,
+      "lowQualityPagesSilentlyChunked": false,
+      "urduPageCount": 0,
+      "urduScriptDetectionCorrect": 0,
+      "chunksCreated": 25,
+      "pageRows": [
+        {
+          "pageNo": 1,
+          "sourceQuality": "text_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 95,
+          "alphaRatio": 0.9504,
+          "wordCount": 269,
+          "dictionaryHitRatio": 0.1466,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "reasons": []
+        },
+        {
+          "pageNo": 2,
+          "sourceQuality": "text_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 95,
+          "alphaRatio": 0.9647,
+          "wordCount": 218,
+          "dictionaryHitRatio": 0.1435,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "reasons": []
+        },
+        {
+          "pageNo": 3,
+          "sourceQuality": "text_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 95,
+          "alphaRatio": 0.894,
+          "wordCount": 245,
+          "dictionaryHitRatio": 0.1467,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "reasons": []
+        },
+        {
+          "pageNo": 4,
+          "sourceQuality": "text_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 95,
+          "alphaRatio": 0.9443,
+          "wordCount": 255,
+          "dictionaryHitRatio": 0.1129,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "reasons": []
+        },
+        {
+          "pageNo": 5,
+          "sourceQuality": "text_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 95,
+          "alphaRatio": 0.9702,
+          "wordCount": 263,
+          "dictionaryHitRatio": 0.1379,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "reasons": []
+        },
+        {
+          "pageNo": 6,
+          "sourceQuality": "text_clean",
+          "flags": [],
+          "ocrLowQuality": false,
+          "ocrConfidence": 95,
+          "alphaRatio": 0.95,
+          "wordCount": 328,
+          "dictionaryHitRatio": 0.1296,
+          "urduRatio": 0,
+          "urduScriptDetected": false,
+          "detectedLanguage": "en",
+          "reasons": []
+        }
+      ]
+    }
+  ]
+}

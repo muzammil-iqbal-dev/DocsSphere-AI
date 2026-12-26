@@ -47,3 +47,7 @@ app.*.map.json
 # User uploaded documents & vector database storage
 backend/uploads/
 qdrant_storage/
+
+# Real sample documents (private; do not commit)
+backend/testdata/real_samples/*
+!backend/testdata/real_samples/README.md

@@ -1,6 +1,67 @@
 // Embedding Provider Interface & Implementations
+const crypto = require('crypto');
+const fs = require('fs');
+const path = require('path');
 const { GoogleGenerativeAI, TaskType } = require('@google/generative-ai');
 const ragConfig = require('../config/ragConfig');
+
+// Opt-in on-disk embedding cache (used by evaluation/diagnostics to avoid burning daily API quota).
+// Enabled only when EMBEDDING_DISK_CACHE is set; keyed by model + dimension + query/document flag + text hash.
+const _diskCachePath = process.env.EMBEDDING_DISK_CACHE
+  ? path.resolve(process.cwd(), process.env.EMBEDDING_DISK_CACHE)
+  : '';
+let _diskCache = null;
+let _diskSaveTimer = null;
+
+function _loadDiskCache() {
+  if (!_diskCachePath) return null;
+  if (_diskCache) return _diskCache;
+  try {
+    _diskCache = JSON.parse(fs.readFileSync(_diskCachePath, 'utf8'));
+  } catch (_) {
+    _diskCache = {};
+  }
+  return _diskCache;
+}
+
+function _saveDiskCacheNow() {
+  if (!_diskCachePath || !_diskCache) return;
+  try {
+    fs.mkdirSync(path.dirname(_diskCachePath), { recursive: true });
+    fs.writeFileSync(_diskCachePath, JSON.stringify(_diskCache), 'utf8');
+  } catch (_) {}
+}
+
+function _saveDiskCacheSoon() {
+  if (!_diskCachePath || _diskSaveTimer) return;
+  _diskSaveTimer = setTimeout(() => {
+    _diskSaveTimer = null;
+    _saveDiskCacheNow();
+  }, 400);
+}
+
+if (_diskCachePath) {
+  process.on('exit', _saveDiskCacheNow);
+}
+
+function _diskKey(model, dim, isQuery, text) {
+  return `${model}:${dim}:${isQuery ? 'q' : 'd'}:${crypto.createHash('sha1').update(String(text || '')).digest('hex')}`;
+}
+
+function _diskGet(model, dim, isQuery, text) {
+  if (!_diskCachePath) return null;
+  const cache = _loadDiskCache();
+  const vec = cache[_diskKey(model, dim, isQuery, text)];
+  return Array.isArray(vec) ? vec : null;
+}
+
+function _diskSet(model, dim, isQuery, text, vector) {
+  if (!_diskCachePath) return;
+  const cache = _loadDiskCache();
+  if (Object.keys(cache).length > 5000) return;
+  cache[_diskKey(model, dim, isQuery, text)] = vector;
+  _saveDiskCacheSoon();
+}
 
 // LRU-style query embedding cache — avoids repeat Gemini API calls for same question
 // Key: normalized text string, Value: { timestamp, vector }
@@ -114,13 +175,23 @@ class GeminiEmbeddingProvider extends EmbeddingProvider {
     const modelKey = `${this.primaryModel}:${this.dimension}`;
     const cached = getCachedEmbedding(text, modelKey);
     if (cached) return cached;
+    const disk = _diskGet(this.primaryModel, this.dimension, true, text);
+    if (disk) {
+      setCachedEmbedding(text, disk, modelKey);
+      return disk;
+    }
     const vector = await this._embed(text, true);
     setCachedEmbedding(text, vector, modelKey);
+    _diskSet(this.primaryModel, this.dimension, true, text, vector);
     return vector;
   }
 
   async embedDocument(text) {
-    return this._embed(text, false);
+    const disk = _diskGet(this.primaryModel, this.dimension, false, text);
+    if (disk) return disk;
+    const vector = await this._embed(text, false);
+    _diskSet(this.primaryModel, this.dimension, false, text, vector);
+    return vector;
   }
 
   async embedDocuments(texts, signal) {

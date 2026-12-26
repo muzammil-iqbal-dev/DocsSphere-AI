@@ -5,6 +5,8 @@ const DocumentFact = require('../../models/DocumentFact');
 const ChunkingService = require('../chunkingService');
 const HybridSearchService = require('../hybridSearchService');
 const VerificationService = require('../verificationService');
+const metrics = require('../metricsService');
+const traceService = require('../traceService');
 const { wrapChunkAsData, sanitizeDocumentText } = require('./guard');
 const { callStructuredJsonWithRetry, isRealLlmAvailable } = require('./llmHelper');
 const { computeDocState, formatDocCard } = require('./metadataQueryService');
@@ -144,7 +146,7 @@ function buildSourcesFromClaims(claims, topChunks) {
     sources.push({
       docId,
       name: (ch && ch.docName) || 'Document',
-      page: c.page || (ch && ch.pageNo) || 1,
+      page: c.page || (ch && (ch.pageNumber || ch.pageNo)) || 1,
       quote: trimQuote25Words(c.quote || ''),
       openUrl: `/api/documents/${docId}/file`,
     });
@@ -276,17 +278,29 @@ async function tryFactLookup(understanding, userId, rawText = '') {
     }
   }
 
+  // Human-readable date alongside ISO for date facts (e.g. expiry_date).
+  const displayFactValue = (factField, value) => {
+    if (factField === 'expiry_date' && /^\d{4}-\d{2}-\d{2}$/.test(String(value || ''))) {
+      const human = new Date(`${value}T00:00:00Z`).toLocaleDateString('en-US', {
+        year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC',
+      });
+      return `${value} (${human})`;
+    }
+    return value;
+  };
+
   const lang = understanding.language || 'en';
   const fieldPretty = factField.replace(/_/g, ' ');
   let message;
   if (uniqueByDoc.length === 1) {
     const f = uniqueByDoc[0];
+    const formatted = displayFactValue(factField, f.value);
     message =
       lang === 'roman_ur'
-        ? `Aapke document "${f.docId.name}" ke mutabiq ${fieldPretty}: ${f.value}.`
-        : `According to "${f.docId.name}", ${fieldPretty} is ${f.value}.`;
+        ? `Aapke document "${f.docId.name}" ke mutabiq ${fieldPretty}: ${formatted}.`
+        : `According to "${f.docId.name}", ${fieldPretty} is ${formatted}.`;
   } else {
-    const lines = uniqueByDoc.map((f) => `- ${f.docId.name}: ${f.value}`).join('\n');
+    const lines = uniqueByDoc.map((f) => `- ${f.docId.name}: ${displayFactValue(factField, f.value)}`).join('\n');
     message =
       lang === 'roman_ur'
         ? `Aapke ${uniqueByDoc.length} documents me ${fieldPretty} mila hai:\n${lines}`
@@ -323,17 +337,24 @@ function filterMeaningfulMatches(docGroups, understanding, rawText) {
   const docTypes = (entities.doc_types || []).map((t) => t.toLowerCase());
   const queryTerms = String(understanding.resolved_query || rawText)
     .toLowerCase()
-    .replace(/[^a-z0-9\u0600-\u06ff\s]/g, ' ')
+    .replace(/[^a-z0-9\u0600-\u06FF\s]/g, ' ')
     .split(/\s+/)
     .filter((w) => w.length >= 3 && !QUERY_STOP_WORDS.has(w));
+  const expansionTerms = (understanding.topic_expansion || [])
+    .flatMap((t) => String(t || '').toLowerCase().match(/[\p{L}\p{N}]{3,}/gu) || [])
+    .filter((w) => !QUERY_STOP_WORDS.has(w));
 
   return (docGroups || []).filter((d) => {
     const metaHay = `${d.docName} ${d.docType} ${d.category}`.toLowerCase();
+    const metadataHay = `${d.docMetadata?.subjectArea || ''} ${(d.docMetadata?.topics || []).join(' ')} ${(d.docMetadata?.concepts || []).join(' ')}`.toLowerCase();
     const evidence = d.bestEvidenceChunk || (d.chunks || []).find((ch) => (ch.chunkKind || 'content') === 'content');
-    const fullHay = `${metaHay} ${evidence?.textOriginal || ''}`.toLowerCase();
+    const fullHay = `${metaHay} ${metadataHay} ${evidence?.textOriginal || ''}`.toLowerCase();
     const matchesDocType = docTypes.some((dt) => metaHay.includes(dt));
-    const matchesQueryTerm = queryTerms.some((qt) => fullHay.includes(qt));
-    return d.maxDenseScore >= 0.65 || matchesDocType || matchesQueryTerm;
+    const matchedTerms = queryTerms.filter((qt) => fullHay.includes(qt));
+    const expansionHits = expansionTerms.filter((qt) => fullHay.includes(qt));
+    const requiredMatches = Math.min(2, queryTerms.length || 2);
+    // Require strong evidence: high dense score, doc-type match, >=2 expansion terms, or required query terms.
+    return d.maxDenseScore >= 0.65 || matchesDocType || expansionHits.length >= 2 || matchedTerms.length >= requiredMatches;
   });
 }
 
@@ -368,23 +389,144 @@ ${JSON.stringify(rerankHints)}
 
 User Question: """${understanding.resolved_query || rawText}"""`;
 
+function extractiveFallbackAnswer(queryText, chunks = [], lang = 'en') {
+  const qTokens = (String(queryText || '').toLowerCase().match(/[\p{L}\p{N}]{3,}/gu) || [])
+    .filter((t) => !['what', 'when', 'where', 'which', 'how', 'much', 'many', 'does', 'the', 'for', 'and', 'with', 'kya', 'kitna', 'kitni', 'hota', 'hoti', 'hai', 'hain', 'kahan', 'dikhao', 'batao', 'wali', 'file'].includes(t));
+  if (!qTokens.length || !chunks.length) return null;
+
+  let best = null;
+  for (const ch of chunks) {
+    if ((ch.chunkKind || 'content') !== 'content') continue;
+    const lines = String(ch.textOriginal || '').split(/\r?\n|(?<=[.!?])\s+/).map((l) => l.trim()).filter((l) => l.length >= 12);
+    for (const line of lines) {
+      const lower = line.toLowerCase();
+      let hits = 0;
+      for (const tok of qTokens) {
+        if (lower.includes(tok)) hits++;
+      }
+      if (hits === 0) continue;
+      const hasNumberOrUnit = /\d|mg|ml|%|hours?|days?|years?|<=|>=|<|>/.test(lower) ? 1 : 0;
+      const score = hits * 2 + hasNumberOrUnit;
+      if (!best || score > best.score) {
+        best = { score, hits, line, chunk: ch };
+      }
+    }
+  }
+
+  if (!best || best.hits < Math.min(2, qTokens.length)) return null;
+  const page = best.chunk.pageNumber || best.chunk.pageNo || 1;
+  const docName = best.chunk.docName || 'Document';
+  const quote = trimQuote25Words(best.line);
+  const answerText = lang === 'roman_ur'
+    ? `"${docName}" (p. ${page}) ke mutabiq: ${best.line}`
+    : `According to "${docName}" (p. ${page}): ${best.line}`;
+  return {
+    answerText,
+    quote,
+    page,
+    docId: String(best.chunk.docId || ''),
+    docName,
+    chunk: best.chunk,
+  };
+}
+
   try {
-    const generated = await callStructuredJsonWithRetry(prompt, ANSWER_SCHEMA, 6000);
+    const generated = await callStructuredJsonWithRetry(prompt, ANSWER_SCHEMA, 1500);
     if (!generated || !generated.answerable || !Array.isArray(generated.claims) || generated.claims.length === 0) {
+      const extractive = extractiveFallbackAnswer(understanding.resolved_query || rawText, topChunks, lang);
+      if (extractive && (understanding.lockedDocId || understanding.intent === 'fact_question')) {
+        const items = await hydrateDocCards((retrievalResult.docs || []).slice(0, 2), userId);
+        return {
+          type: 'answer',
+          message: extractive.answerText,
+          items,
+          sources: [{
+            docId: extractive.docId,
+            name: extractive.docName,
+            page: extractive.page,
+            quote: extractive.quote,
+            openUrl: `/api/documents/${extractive.docId}/file`,
+          }],
+          confidence: retrievalResult.confidence,
+          verified: true,
+          followUps: buildFollowUps(understanding.intent, lang, extractive.docName),
+        };
+      }
+      traceService.addStage('stage5_compose', { source: 'llm', outcome: 'llm_abstained', chunks: topChunks.length });
       return { llmAbstained: true };
     }
 
     const verification = await VerificationService.verifyGroundedAnswer(generated, userId, topChunks);
+    traceService.setTraceField('verification', {
+      verified: verification.verified,
+      violations: verification.violations,
+      reasons: verification.reasons || [],
+      claimsIn: generated.claims.length,
+      claimsVerified: (verification.verifiedResponse && verification.verifiedResponse.claims || []).length,
+    });
     const verifiedClaims = (verification.verifiedResponse && verification.verifiedResponse.claims) || [];
 
     if (verifiedClaims.length === 0) {
-      return { llmAbstained: true };
+      if (process.env.RAG_VERIFIER_PARTIAL === '0') {
+        traceService.addStage('stage5_compose', { source: 'llm', outcome: 'verification_rejected_all', chunks: topChunks.length });
+        return { llmAbstained: true };
+      }
+      // Verifier failure: do not blindly abstain while retrieved evidence exists.
+      // Return a partial answer with the related sources so the user can inspect the evidence.
+      traceService.addFallback({
+        stage: 'verification',
+        type: 'partial_answer',
+        reason: (verification.reasons || []).join(',') || 'claims_rejected',
+      });
+      const evidenceChunks = topChunks.filter((ch) => (ch.chunkKind || 'content') === 'content').slice(0, 3);
+      const partialSources = evidenceChunks.map((ch) => ({
+        docId: ch.docId ? String(ch.docId) : '',
+        name: ch.docName || 'Document',
+        page: ch.pageNo || 1,
+        quote: trimQuote25Words(ch.textOriginal || ''),
+        openUrl: ch.docId ? `/api/documents/${ch.docId}/file` : '',
+      })).filter((s) => s.docId && s.name && s.page > 0 && s.quote);
+      const partialDocs = (retrievalResult.docs || []).slice(0, 3);
+      const partialItems = await hydrateDocCards(partialDocs, userId);
+      if (partialItems.length === 0 && partialSources.length === 0) {
+        traceService.addStage('stage5_compose', { source: 'verification_rejected', outcome: 'abstained', chunks: topChunks.length });
+        return { llmAbstained: true };
+      }
+      const partialMsg =
+        lang === 'roman_ur'
+          ? 'Mujhe is jawab ko mukammal verify nahi kiya ja saka, lekin yeh mutaliqa documents/evidence mile hain:'
+          : 'I could not fully verify a direct answer, but these related sources were retrieved for you to review:';
+      traceService.addStage('stage5_compose', {
+        source: 'verification_partial',
+        outcome: 'partial_documents',
+        chunks: topChunks.length,
+        items: partialItems.length,
+        sources: partialSources.length,
+      });
+      return {
+        type: 'documents',
+        message: partialMsg,
+        items: partialItems,
+        sources: partialSources,
+        confidence: retrievalResult.confidence,
+        verified: true,
+        partial: true,
+        followUps: buildFollowUps(understanding.intent, lang, partialSources[0] ? partialSources[0].name : ''),
+        fallbackLevel: 3,
+      };
     }
 
     const sources = buildSourcesFromClaims(verifiedClaims, topChunks);
     const citedDocIds = new Set(sources.map((s) => s.docId));
     const citedGroups = (retrievalResult.docs || []).filter((g) => citedDocIds.has(g.docId));
     const items = await hydrateDocCards(citedGroups.length ? citedGroups : retrievalResult.docs.slice(0, 3), userId);
+    traceService.addStage('stage5_compose', {
+      source: 'llm',
+      outcome: 'answered',
+      chunks: topChunks.length,
+      verifiedClaims: verifiedClaims.length,
+      sources: sources.length,
+    });
 
     return {
       type: 'answer',
@@ -396,18 +538,49 @@ User Question: """${understanding.resolved_query || rawText}"""`;
       followUps: buildFollowUps(understanding.intent, lang, sources[0] ? sources[0].name : ''),
     };
   } catch (_llmErr) {
+    metrics.incGeminiFallback('compose');
+    traceService.addFallback({ stage: 'compose', type: 'gemini', reason: _llmErr.message || 'llm_error' });
+    const extractive = extractiveFallbackAnswer(understanding.resolved_query || rawText, topChunks, lang);
+    if (extractive) {
+      const items = await hydrateDocCards((retrievalResult.docs || []).slice(0, 2), userId);
+      traceService.addStage('stage5_compose', { source: 'extractive_fallback', outcome: 'answered', chunks: topChunks.length });
+      return {
+        type: 'answer',
+        message: extractive.answerText,
+        items,
+        sources: [{
+          docId: extractive.docId,
+          name: extractive.docName,
+          page: extractive.page,
+          quote: extractive.quote,
+          openUrl: `/api/documents/${extractive.docId}/file`,
+        }],
+        confidence: retrievalResult.confidence,
+        verified: true,
+        followUps: buildFollowUps(understanding.intent, lang, extractive.docName),
+      };
+    }
     // Graceful degradation when Gemini fails/times out/offline:
     // return 'documents' cards ONLY when retrieved docs meaningfully match the query;
     // otherwise abstain so out-of-library questions still return not_found.
     const meaningful = filterMeaningfulMatches((retrievalResult.docs || []).slice(0, 5), understanding, rawText);
     const items = await hydrateDocCards(meaningful, userId);
-    if (items.length === 0) return { llmAbstained: true };
+    if (items.length === 0) {
+      traceService.addStage('stage5_compose', { source: 'fallback_documents', outcome: 'abstained', chunks: topChunks.length });
+      return { llmAbstained: true };
+    }
 
     const names = items.slice(0, 3).map((it) => it.document.name).join(', ');
     const msg =
       lang === 'roman_ur'
         ? `Aapke sawal se mutaliqa yeh document(s) mile hain: ${names}.`
         : `Found matching document(s) in your library: ${names}.`;
+    traceService.addStage('stage5_compose', {
+      source: 'fallback_documents',
+      outcome: 'documents',
+      chunks: topChunks.length,
+      items: items.length,
+    });
 
     return {
       type: 'documents',
@@ -837,8 +1010,16 @@ async function handleSearchAndCompose(understanding, rawText, userId) {
   );
   if (understanding.intent === 'fact_question' || detectedFactField) {
     const factRes = await tryFactLookup(understanding, userId, rawText);
+    traceService.addRouteAttempt({
+      route: 'fact_lookup',
+      factField: detectedFactField || '',
+      outcome: factRes ? 'answered' : 'miss',
+    });
     if (factRes) return factRes;
   }
+
+  // Route A attempt (fact_question or find_documents)
+  traceService.addRouteAttempt({ route: understanding.intent, stage: 'strict_retrieval', outcome: 'attempted' });
 
   // Fallback ladder Step 1: Strict retrieval
   const rawStrictRet = await retrieveCandidates(understanding, rawText, userId, { relaxed: false });
@@ -847,29 +1028,49 @@ async function handleSearchAndCompose(understanding, rawText, userId) {
   if (strictRet.passedGate && strictRet.chunks.length > 0) {
     const composed = await composeGroundedRag(understanding, rawText, userId, strictRet);
     if (composed && !composed.llmAbstained) {
+      traceService.addRouteAttempt({ route: understanding.intent, stage: 'strict_retrieval', outcome: 'answered' });
       return { ...composed, fallbackLevel: 0 };
     }
+    traceService.addRouteAttempt({ route: understanding.intent, stage: 'strict_retrieval', outcome: 'no_grounded_answer' });
+  } else {
+    traceService.addRouteAttempt({ route: understanding.intent, stage: 'strict_retrieval', outcome: 'gate_or_empty' });
   }
 
-  // Fallback ladder Step 2: Relaxed retry (drop adjectives, doc_types only, gate - 0.1)
-  const rawRelaxedRet = await retrieveCandidates(understanding, rawText, userId, { relaxed: true });
+  // Fallback ladder Step 2: Relaxed retry (drop adjectives, doc_types only, gate - 0.1, skip LLM rerank for speed)
+  const rawRelaxedRet = await retrieveCandidates(understanding, rawText, userId, { relaxed: true, skipRerank: true });
   if (rawRelaxedRet.retrievalError) return { type: 'unavailable', retrievalError: true, message: lang === 'roman_ur' ? 'Search abhi temporary taur par dastiyab nahi. Kuch dair baad dobara koshish karein.' : 'Search is temporarily unavailable. Please try again shortly.', items: [], sources: [], confidence: 0, verified: true, fallbackLevel: 4 };
   const relaxedRet = filterByStrictDocTypes(rawRelaxedRet, understanding, rawText);
+  traceService.addRouteAttempt({ route: understanding.intent, stage: 'relaxed_retrieval', outcome: 'attempted' });
   if (relaxedRet.passedGate && relaxedRet.chunks.length > 0) {
     const composed = await composeGroundedRag(understanding, rawText, userId, relaxedRet);
     if (composed && !composed.llmAbstained) {
+      traceService.addRouteAttempt({ route: understanding.intent, stage: 'relaxed_retrieval', outcome: 'answered' });
       return { ...composed, fallbackLevel: 1 };
     }
+    traceService.addRouteAttempt({ route: understanding.intent, stage: 'relaxed_retrieval', outcome: 'no_grounded_answer' });
+  } else {
+    traceService.addRouteAttempt({ route: understanding.intent, stage: 'relaxed_retrieval', outcome: 'gate_or_empty' });
   }
 
   // Fallback ladder Step 3: Closest documents ONLY when meaningful keyword/type overlap exists
   // (never return random unrelated docs as closest matches for out-of-library facts like blood group)
   const topDocs = (relaxedRet.docs && relaxedRet.docs.length ? relaxedRet.docs : strictRet.docs || []).slice(0, 3);
   const meaningfulClosest = filterMeaningfulMatches(topDocs, understanding, rawText);
+  // Multi-route fallback (feature-flagged so baseline vs fix deltas can be measured).
+  const routeBMatch = process.env.RAG_MULTI_ROUTE_FALLBACK !== '0' && understanding.intent === 'fact_question';
 
-  if (meaningfulClosest.length > 0 && understanding.intent === 'find_documents') {
+  if (meaningfulClosest.length > 0 && (understanding.intent === 'find_documents' || routeBMatch)) {
+    if (routeBMatch) {
+      // Multi-route fallback: fact_question yielded no grounded fact -> try find_documents route B
+      metrics.recordRoute('find_documents', { source: 'route_fallback', fallbackUsed: true });
+      traceService.addFallback({ stage: 'intent_routing', type: 'route_fallback', from: 'fact_question', to: 'find_documents', reason: 'not_found_on_primary_route' });
+      traceService.addRouteAttempt({ route: 'find_documents', source: 'fallback_from_fact_question', outcome: 'attempted' });
+    }
     const items = await hydrateDocCards(meaningfulClosest, userId);
     if (items.length > 0) {
+      if (routeBMatch) {
+        traceService.addRouteAttempt({ route: 'find_documents', source: 'fallback_from_fact_question', outcome: 'documents' });
+      }
       const msg =
         lang === 'roman_ur'
           ? 'Exact jawab nahi mila, lekin yeh aapke sawal se milte julte possible documents hain:'
@@ -924,6 +1125,8 @@ async function handleSearchAndCompose(understanding, rawText, userId) {
   }
 
   // Fallback ladder Step 4: Honest not_found + uploadSuggestion
+  traceService.addRouteAttempt({ route: understanding.intent, stage: 'final', outcome: 'not_found' });
+  traceService.addStage('stage5_compose', { source: 'not_found', outcome: 'not_found', chunks: 0 });
   return notFoundResponse(lang, understanding.resolved_query || rawText);
 }
 

@@ -1,0 +1,59 @@
+{
+  "generatedAt": "2026-12-25T22:02:40.575Z",
+  "fix": 5,
+  "title": "Per-page OCR quality gate (flag + exclude ocr_low_quality pages) + OCR text normalization",
+  "featureFlag": "ragConfig.ocr thresholds",
+  "files": [
+    "backend/src/services/pageQuality.js",
+    "backend/src/services/scannedPages.js",
+    "backend/src/services/ocrService.js",
+    "backend/src/models/Document.js"
+  ],
+  "before": {
+    "lowQualityPagesChunked": "unknown (before gate)",
+    "scannedSamples": 6,
+    "pagesAnalyzed": 22,
+    "lowQualityPages": 1,
+    "silentlyChunked": 0
+  },
+  "after": {
+    "lowQualityPages": 1,
+    "lowQualityPagesSilentlyChunked": 0,
+    "pagesWithGarbageChunks": 0,
+    "geminiVisionComparison": [
+      {
+        "label": "sample-3-664d589e.png",
+        "tesseractWords": 7,
+        "tesseractLowQuality": true,
+        "geminiWords": 48,
+        "geminiLowQuality": false,
+        "deltaWords": 41
+      },
+      {
+        "label": "sample-1-6717a312.png",
+        "tesseractWords": 31,
+        "tesseractLowQuality": false,
+        "geminiWords": 31,
+        "geminiLowQuality": false,
+        "deltaWords": 0
+      },
+      {
+        "label": "sample-2-2820837b.png",
+        "tesseractWords": 31,
+        "tesseractLowQuality": false,
+        "geminiWords": 31,
+        "geminiLowQuality": false,
+        "deltaWords": 0
+      }
+    ],
+    "recommendation": "Gemini Vision OCR produced higher-quality text on the compared scanned pages; use it to augment/replace tesseract.js for scanned pages, keeping tesseract as offline fallback."
+  },
+  "delta": {
+    "ocrLowQualityPageCounter": 1,
+    "lowQualityPagesSilentlyChunked": 0
+  },
+  "evidence": [
+    "docs/diagnostics/ocr_quality.json",
+    "docs/diagnostics/ocr_quality_run.log"
+  ]
+}

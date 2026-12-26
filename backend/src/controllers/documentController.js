@@ -1,6 +1,7 @@
 // UC04, UC05, UC06, UC07: Document Controller
 const path = require('path');
 const fs = require('fs');
+const { spawn } = require('child_process');
 const Document = require('../models/Document');
 const Chunk = require('../models/Chunk');
 const DocumentFact = require('../models/DocumentFact');
@@ -597,6 +598,71 @@ exports.getFile = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: error.message || 'Server error retrieving file.',
+    });
+  }
+};
+
+// @desc    Reveal document location in local OS File Explorer (Windows/macOS/Linux)
+// @route   POST /api/documents/:id/reveal
+// @access  Private (Owner)
+exports.revealDocumentLocation = async (req, res) => {
+  try {
+    const doc = await Document.findOne({
+      _id: req.params.id,
+      userId: req.user.id,
+      deleted: false,
+    });
+
+    if (!doc) {
+      return res.status(404).json({
+        success: false,
+        message: 'Document not found.',
+      });
+    }
+
+    const candidates = [doc.sourcePath, doc.filePath]
+      .map((p) => (p ? String(p).trim() : ''))
+      .filter(Boolean);
+    const target = candidates.find((p) => fs.existsSync(p));
+
+    if (!target) {
+      return res.status(404).json({
+        success: false,
+        message: 'Document file is not available on local disk.',
+      });
+    }
+
+    const absPath = path.resolve(target);
+    if (process.platform === 'win32') {
+      const winPath = absPath.replace(/\//g, '\\');
+      const child = spawn('explorer.exe', [`/select,${winPath}`], {
+        detached: true,
+        stdio: 'ignore',
+      });
+      child.unref();
+    } else if (process.platform === 'darwin') {
+      const child = spawn('open', ['-R', absPath], {
+        detached: true,
+        stdio: 'ignore',
+      });
+      child.unref();
+    } else {
+      const child = spawn('xdg-open', [path.dirname(absPath)], {
+        detached: true,
+        stdio: 'ignore',
+      });
+      child.unref();
+    }
+
+    return res.status(200).json({
+      success: true,
+      revealedPath: absPath,
+      message: `Opened in File Explorer: ${path.basename(absPath)}`,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: error.message || 'Server error revealing file location.',
     });
   }
 };

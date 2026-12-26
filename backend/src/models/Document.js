@@ -94,6 +94,11 @@ const documentSchema = new mongoose.Schema(
         title: { type: String, default: '' },
         text: { type: String, default: '' },
         edited: { type: Boolean, default: false },
+        quality: { type: mongoose.Schema.Types.Mixed, default: null },
+        sourceQuality: { type: String, default: 'text_clean' },
+        ocrLowQuality: { type: Boolean, default: false },
+        isOcr: { type: Boolean, default: false },
+        flags: { type: [String], default: [] },
         blocks: [
           {
             type: {
@@ -189,6 +194,8 @@ const documentSchema = new mongoose.Schema(
     secondaryCategories: { type: [String], default: [] },
     classificationConfidence: { type: Number, default: 0 },
     classificationEvidence: { type: [String], default: [] },
+    classificationDocVersion: { type: Number, default: 0 },
+    classificationSource: { type: String, default: '' },
     manuallyClassified: { type: Boolean, default: false, index: true },
     contentHash: { type: String, default: '', index: true },
   },

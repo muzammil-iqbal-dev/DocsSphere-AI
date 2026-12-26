@@ -5,6 +5,7 @@ import '../data/demo_data.dart';
 import '../models/models.dart';
 import '../services/auth_service.dart';
 import '../services/document_service.dart';
+import '../services/file_reveal.dart';
 import '../services/admin_service.dart';
 import '../theme/app_theme.dart';
 
@@ -448,6 +449,58 @@ class WorkspaceController extends ChangeNotifier {
         notifyListeners();
       }).catchError((_) {});
     }
+  }
+
+  Future<void> revealDocLocation(
+    String docId, {
+    Doc? doc,
+    String? sourcePath,
+  }) async {
+    var resolvedPath = (sourcePath ?? '').trim();
+    if (resolvedPath.isEmpty && doc != null) {
+      resolvedPath = doc.sourcePath.trim();
+    }
+    if (resolvedPath.isEmpty && docId.isNotEmpty) {
+      final idx = docs.indexWhere((d) => d.id == docId);
+      if (idx >= 0) {
+        resolvedPath = docs[idx].sourcePath.trim();
+      }
+    }
+    final token = currentSession?.token;
+    if (resolvedPath.isEmpty &&
+        docId.isNotEmpty &&
+        token != null &&
+        token.isNotEmpty) {
+      try {
+        final fresh = await DocumentService.fetchDocument(docId, token);
+        final idx = docs.indexWhere((d) => d.id == fresh.id);
+        if (idx >= 0) docs[idx] = fresh;
+        resolvedPath = fresh.sourcePath.trim();
+      } catch (_) {}
+    }
+
+    final result = await revealFileInExplorer(resolvedPath);
+    if (result.ok) {
+      toast(result.message);
+      return;
+    }
+
+    // Fallback for Chrome/Web or when sourcePath wasn't captured: ask local backend to open Explorer
+    if (docId.isNotEmpty && token != null && token.isNotEmpty) {
+      try {
+        final msg = await DocumentService.revealDocumentLocation(
+          docId,
+          token: token,
+        );
+        toast(msg);
+        return;
+      } catch (e) {
+        toast(e.toString().replaceFirst('Exception: ', ''), error: true);
+        return;
+      }
+    }
+
+    toast(result.message, error: true);
   }
 
   Future<void> loadDocuments() async {

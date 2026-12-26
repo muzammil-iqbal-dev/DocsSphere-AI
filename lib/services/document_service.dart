@@ -24,6 +24,7 @@ class DocumentService {
     final uri = Uri.parse('${ApiConfig.baseUrl}/documents/upload');
     final request = http.MultipartRequest('POST', uri);
     request.headers['Authorization'] = 'Bearer $token';
+    request.fields['sourcePath'] = filePath;
 
     final file = File(filePath);
     final bytes = await file.readAsBytes();
@@ -142,6 +143,35 @@ class DocumentService {
     } else {
       throw Exception(data['message'] ?? 'Failed to correct document text.');
     }
+  }
+
+  /// Reveal document file location in local File Explorer via local backend
+  static Future<String> revealDocumentLocation(
+    String id, {
+    required String token,
+  }) async {
+    final uri = Uri.parse('${ApiConfig.baseUrl}/documents/$id/reveal');
+    final response = await client
+        .post(uri, headers: _headers(token))
+        .timeout(ApiConfig.timeout);
+    dynamic data;
+    try {
+      data = jsonDecode(response.body);
+    } catch (_) {
+      if (response.statusCode == 404) {
+        throw Exception(
+          'Backend route not active yet. Please restart the backend server (cd backend; npm start).',
+        );
+      }
+      throw Exception(
+        'Unexpected server response (${response.statusCode}).',
+      );
+    }
+    if (response.statusCode == 200 && data is Map && data['success'] == true) {
+      return (data['message'] ?? 'Opened in File Explorer.').toString();
+    }
+    final msg = data is Map ? data['message']?.toString() : null;
+    throw Exception(msg ?? 'Failed to open file location.');
   }
 
   /// Edit document details (name, category, type, author, expiry)
@@ -509,6 +539,7 @@ class AssistantV2Source {
   final int page;
   final String quote;
   final String openUrl;
+  final String sourcePath;
 
   const AssistantV2Source({
     required this.docId,
@@ -516,6 +547,7 @@ class AssistantV2Source {
     this.page = 1,
     this.quote = '',
     this.openUrl = '',
+    this.sourcePath = '',
   });
 
   factory AssistantV2Source.fromJson(Map<String, dynamic> json) {
@@ -525,6 +557,7 @@ class AssistantV2Source {
       page: (json['page'] as num?)?.toInt() ?? 1,
       quote: (json['quote'] ?? '').toString(),
       openUrl: (json['openUrl'] ?? '').toString(),
+      sourcePath: (json['sourcePath'] ?? '').toString(),
     );
   }
 }

@@ -1,0 +1,29 @@
+{
+  "generatedAt": "2026-12-25T22:02:40.593Z",
+  "fix": 9,
+  "title": "Expiry-date human formatting in fact lookup + fast-path stem exclusion (expire/summarize)",
+  "featureFlag": "none",
+  "files": [
+    "backend/src/services/assistant/orchestrator.js",
+    "backend/src/services/assistant/composer.js"
+  ],
+  "before": {
+    "exactAnswerAccuracyPct": 0,
+    "query1Passed": false,
+    "query1Type": "documents"
+  },
+  "after": {
+    "exactAnswerAccuracyPct": 50,
+    "query1Passed": true,
+    "query1Type": "answer",
+    "query1MessageContainsExpectedDate": true
+  },
+  "delta": {
+    "exactAnswerAccuracyPct": 50,
+    "passRatePct": 8.45
+  },
+  "evidence": [
+    "docs/diagnostics/baseline.json (perQueryResults[#1])",
+    "docs/diagnostics/final.json (perQueryResults[#1])"
+  ]
+}
