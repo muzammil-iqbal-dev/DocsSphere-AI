@@ -47,6 +47,16 @@ app.*.map.json
 # User uploaded documents & vector database storage
 backend/uploads/
 qdrant_storage/
+Files/
+
+# Environment & local caches / temp outputs
+.env
+.env.local
+.env.*.local
+.agent-cache/
+node_modules/
+*.tmp
+document-test-output*.txt
 
 # Real sample documents (private; do not commit)
 backend/testdata/real_samples/*
